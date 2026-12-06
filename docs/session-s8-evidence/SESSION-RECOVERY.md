@@ -28,7 +28,8 @@
 | ۳ | Batch 2 — تکمیل CF-B14: ممیزی ویرایشگر بصری + ۶ تکمیل (جستجوی بلوک، انتخاب‌گر رسانهٔ عمومی، ۵ کنترل استایل جدید، کلید Delete، تنظیمات صفحه، تست رجیستری) | `a53b821` |
 | ۴ | Batch 3 — شش‌گانهٔ سازندهٔ مصوب (video، accordion، gallery، cta-media، contact-form + بلوک‌های ذخیره‌شده) + اصلاح allowlist بک‌اند + Pass 1 بازبینی UX | `687a3a5` |
 | ۵ | Pass 2 UX با مرورگر واقعی — رفع سرریز RTL هدر (S8-UX-008/008b)، SSE passthrough (S8-UX-011)، هدر X-File-Name (S8-UX-013)، دراپ‌داون پروفایل متصل (S8-UX-012)، مقاوم‌سازی E2E (009/010) — ران مرجع 54/54 + backend 123/123 + vitest 112/112 | `53fdc4c` |
-| ۶ | Pass 2–4 تکمیل — ممیزی جامع ۵۵ مسیر (ابزار `frontend/tools/page-audit.mjs`) و رفع ۶ یافتهٔ جدید: کرش /panel/reports (S8-UX-014، DsKpiCard)، سرریز @320 در exams/notifications/profile/chat (015)، a11y کنترل‌های بی‌نام Home/Teacher/Profile (016)، دو h1 در /login (017)، h1 ویرایشگر (018)، sitemap صفحات CMS منتشرشده + endpoint عمومی public-index (019) — ممیزی 60/60 تمیز، ران مرجع نهایی 54/54 روی DB تازه | همین کامیت |
+| ۶ | Pass 2–4 تکمیل — ممیزی جامع ۵۵ مسیر (ابزار `frontend/tools/page-audit.mjs`) و رفع ۶ یافتهٔ جدید: کرش /panel/reports (S8-UX-014، DsKpiCard)، سرریز @320 در exams/notifications/profile/chat (015)، a11y کنترل‌های بی‌نام Home/Teacher/Profile (016)، دو h1 در /login (017)، h1 ویرایشگر (018)، sitemap صفحات CMS منتشرشده + endpoint عمومی public-index (019) — ممیزی 60/60 تمیز، ران مرجع 54/54 روی DB تازه | `1cdf6ae` |
+| ۷ | تثبیت — رجیستری بازنویسی شد (۲۰ شناسه: ۱۷ اصلاح + ۲ قابل‌قبول + ۱ PENDING؛ P1×3/P2×5/P3×10 با نگاشت کامیت/تست)؛ تست‌های رگرسیون جدید: چرخهٔ کامل شش‌گانه (`zz-sixpack-cycles.spec.ts`، دو ران متوالی سبز)، رگرسیون کرش reports (تست چهارم final-qa-gate)، sitemap CMS (`zz-next-modules`)؛ ران مرجع نهایی **57/57** روی DB تازه | همین کامیت |
 
 **تصمیم‌های بعدی مالک (همین نشست):** پوستر CSS ویدیوی معرفی نهایی شد؛ تعریف OBS-17/OBS-5 در انتظار ارسال متن توسط مالک؛ فهرست ۱۳ مورد سازنده توسط ایجنت پیشنهاد و پس از تأیید مالک اجرا می‌شود.
 

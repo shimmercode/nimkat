@@ -20,3 +20,11 @@ test('admin analytics uses live ledger definitions and student publication conse
 test('public teacher SSR no longer invents reviews or verified counts',async({browser})=>{
  const ctx=await browser.newContext({baseURL,javaScriptEnabled:false,viewport:{width:375,height:812}});try{const page=await ctx.newPage();await page.goto('/teachers/1');await expect(page.getByRole('heading',{name:'رضایت‌های منتشرشدهٔ شاگردها',exact:true})).toBeVisible();await expect(page.getByText(/نمایندهٔ همهٔ نظرات یا رتبه‌بندی بی‌طرفانه نیست/)).toBeVisible();await expect(page.getByText('زهرا کریمی',{exact:true})).toHaveCount(0);await expect(page.getByText('همه‌ی ۳۲۰ نظر',{exact:true})).toHaveCount(0);}finally{await ctx.close();}
 });
+
+test('sitemap includes published CMS pages and never draft or non-CMS slugs',async({request})=>{
+ const xml=await(await request.get('/sitemap.xml')).text();
+ expect(xml).toContain('/p/editor-advanced'); // published by zz-editor-advanced earlier in this run
+ expect(xml).not.toContain('/p/club'); // draft CMS page must stay out of the sitemap
+ expect(xml).toContain('/classes/');
+ expect(xml).toContain('/blog/');
+});

@@ -252,3 +252,12 @@ test.describe('Final QA Gate — Real Chromium 153 Playwright E2E Verification (
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'b7-mobile-rtl-home.png') });
   });
 });
+
+test('panel reports renders the real academic dashboard without crash (DsKpiCard dual icon contract)', async ({ page }) => {
+  await loginViaRealBrowserUI(page, '09121111111');
+  await page.goto('/panel/reports');
+  await expect(page.getByRole('heading', { name: 'گزارش تحصیلی هشت‌شاخصی' })).toBeVisible();
+  await expect(page.locator('.nk-ds-kpi')).toHaveCount(4);
+  await expect(page.locator('.nk-indicator-card')).toHaveCount(8);
+  await expect(page.locator('.nk-reports-pill').first()).toContainText('میانگین کل');
+});
