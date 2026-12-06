@@ -37,7 +37,9 @@ jobs:
       - name: Create, deploy (pinned commit) and verify nimkat-staging
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        shell: bash            # F4: bash shell → -eo pipefail semantics for this step
         run: |
+          set -o pipefail      # F4: a script failure must fail the step through tee
           cd releases/nimkat-v1.10.0-rc.1
           LOG="staging-run-$(date -u +%Y%m%dT%H%M%SZ).log"
           ./render-create-staging.sh 2>&1 | tee "$LOG"

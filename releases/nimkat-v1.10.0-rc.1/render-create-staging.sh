@@ -11,6 +11,26 @@
 # name already exists → hard abort (owner step 1: nothing existing is
 # replaced). The Demo service `nimkat-backend` is never touched.
 #
+# SECURITY HARDENING (post-audit patches F1/F1b/F2b/F2c/F3):
+#   F1  — API key lives ONLY in a 0600 temp file handed to curl via `-H @file`;
+#         it never expands into a command-line argument → never in the
+#         process list.
+#   F1b — every printed API error body passes a stronger redactor (rnd_* of
+#         any shape, Bearer values, KEY= assignments) before logging.
+#   F2b — env-vars: PATCH first with a REAL PUT fallback (dead code removed);
+#         both paths mock-tested.
+#   F2c — HTTP status plumbing moved to a 0600 temp file: shell variables set
+#         inside command substitution (subshell) cannot propagate to the
+#         parent — the previous variable-based plumbing would have crashed
+#         after the FIRST successful API call (latent bug found during this
+#         patch round; never fired before because only dry-run/blocked
+#         network paths had been executed).
+#   F3  — EXIT/INT/TERM traps remove all temp files on every exit path.
+#
+# Test hooks (offline mock tests ONLY — leave unset in production):
+#   NIMKAT_RENDER_API_BASE  default https://api.render.com/v1
+#   NIMKAT_HEALTH_WAIT_SEC  default 10 (sleep between health retries)
+#
 # Requirements: bash, curl, jq.   Network: must run where api.render.com AND
 # the staging *.onrender.com domain are reachable — NOT from the agent
 # sandbox (its egress allowlist blocks Render: verified curl exit 35).
@@ -38,6 +58,7 @@ ROOT_DIR="frontend"
 BUILD_CMD="npm ci --ignore-scripts && npm run build"
 START_CMD="npm start"
 MAX_DEPLOY_WAIT_SEC="${MAX_DEPLOY_WAIT_SEC:-3600}"
+HEALTH_WAIT_SEC="${NIMKAT_HEALTH_WAIT_SEC:-10}"
 DRY_RUN=0
 [ "${1:-}" = "--dry-run" ] && DRY_RUN=1
 
@@ -48,40 +69,56 @@ command -v curl >/dev/null || die "curl is required"
 command -v jq    >/dev/null || die "jq is required (apt install jq / brew install jq)"
 
 # ---------------------------------------------------------------------------
-# Secret hygiene: the API key is read from the environment only, is never
-# placed in a URL or command line, and any API error body is passed through
-# a redactor that masks Render token shapes before printing.
-# (Required only for a real run; --dry-run needs no key and no network.)
+# Secret hygiene (F1/F1b/F3): the key is read from the environment only,
+# written to a 0600 temp file and handed to curl as `-H @file` (never in
+# argv/process list); HTTP status codes travel via a second 0600 temp file
+# (F2c); printed API error bodies pass the redactor (F1b); EXIT/INT/TERM
+# traps clean everything up (F3). Required only for a real run; --dry-run
+# needs no key and no network.
 # ---------------------------------------------------------------------------
-if [ "$DRY_RUN" = "0" ] && [ -z "${RENDER_API_KEY:-}" ]; then
-  die "RENDER_API_KEY is not set. Export it in your shell (do NOT pass it as a CLI argument — it would leak into logs)."
+AUTHF=""; CODEF=""
+if [ "$DRY_RUN" = "0" ]; then
+  if [ -z "${RENDER_API_KEY:-}" ]; then
+    die "RENDER_API_KEY is not set. Export it in your shell (do NOT pass it as a CLI argument — it would leak into logs)."
+  fi
+  AUTHF=$(mktemp); chmod 600 "$AUTHF"
+  CODEF=$(mktemp); chmod 600 "$CODEF"
+  # no trailing newline → exactly one header line for `-H @file`
+  printf 'Authorization: Bearer %s' "$RENDER_API_KEY" > "$AUTHF"
+  trap 'rm -f "$AUTHF" "$CODEF"' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
 fi
-redact(){ sed -E 's/(rnd_[A-Za-z0-9]{4})[A-Za-z0-9]+/\1…REDACTED/g; s/(Bearer +)[A-Za-z0-9_-]+/\1…REDACTED/g'; }
 
-API="https://api.render.com/v1"
-RAPI_CODE=""
-rapi_soft(){ # rapi_soft <METHOD> <path> [json-body] → body on stdout, code in RAPI_CODE
+redact(){ sed -E 's/rnd_[A-Za-z0-9_.-]+/rnd_…REDACTED/g; s/(Bearer +)[^[:space:]]+/\1…REDACTED/g; s/(RENDER_API_KEY[=:])[^[:space:]]+/\1…REDACTED/g'; }
+
+API="${NIMKAT_RENDER_API_BASE:-https://api.render.com/v1}"
+
+rapi_soft(){ # <METHOD> <path> [json-body] — body→stdout, HTTP code→$CODEF file; network fail → code 000 + return 1
   local m="$1" p="$2" body="${3:-}" out
   if [ -n "$body" ]; then
-    out=$(curl -sS -m 90 -X "$m" \
-      -H "Authorization: Bearer $RENDER_API_KEY" \
+    out=$(curl -sS -m 90 -X "$m" -H @"$AUTHF" \
       -H 'content-type: application/json' -H 'accept: application/json' \
-      -w $'\n%{http_code}' -d "$body" "$API$p") || { RAPI_CODE="000"; echo ""; return 1; }
+      -w $'\n%{http_code}' -d "$body" "$API$p") || { printf '000' > "$CODEF"; echo ""; return 1; }
   else
-    out=$(curl -sS -m 90 -X "$m" \
-      -H "Authorization: Bearer $RENDER_API_KEY" \
+    out=$(curl -sS -m 90 -X "$m" -H @"$AUTHF" \
       -H 'accept: application/json' \
-      -w $'\n%{http_code}' "$API$p") || { RAPI_CODE="000"; echo ""; return 1; }
+      -w $'\n%{http_code}' "$API$p") || { printf '000' > "$CODEF"; echo ""; return 1; }
   fi
-  RAPI_CODE=$(printf '%s' "$out" | tail -n1)
+  printf '%s' "$out" | tail -n1 > "$CODEF"
   printf '%s' "$out" | sed '$d'
 }
-rapi(){ # rapi <METHOD> <path> [json-body] — dies on HTTP error
-  local out
+rapi_code(){ # <METHOD> <path> [json-body] → prints only the HTTP code (body discarded)
+  rapi_soft "$@" >/dev/null || true
+  cat "$CODEF" 2>/dev/null || echo 000
+}
+rapi(){ # <METHOD> <path> [json-body] — prints body; dies on network or HTTP error
+  local out code
   out=$(rapi_soft "$@") || die "network error calling $2 (exit 35-style firewall block?)"
-  if [ "$RAPI_CODE" -lt 200 ] || [ "$RAPI_CODE" -ge 300 ]; then
+  code=$(cat "$CODEF" 2>/dev/null || echo 000)
+  if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
     printf '%s' "$out" | redact >&2
-    die "API $1 $2 → HTTP $RAPI_CODE"
+    die "API $1 $2 → HTTP $code"
   fi
   printf '%s' "$out"
 }
@@ -147,7 +184,7 @@ if [ "$DRY_RUN" = "1" ]; then
   say "Phase-2 env vars (after domain assignment):"
   printf '%s\n' "$(full_env_body "nimkat-staging-XXXX.onrender.com")" | jq -r '.envVars[-3:][] | "  \(.key)=\(.value)"'
   say "Sequence: owners → name-collision abort check → create (domain auto-assigned) →"
-  say "          cancel non-pinned auto-deploy → env PATCH (domain) → pinned deploy → wait live →"
+  say "          cancel non-pinned auto-deploy → env PATCH (PUT fallback) → pinned deploy → wait live →"
   say "          service-config assert (free/no-disk) → health → staging-smoke.sh → render-security-battery.sh"
   say "DRY-RUN OK — payload JSON validated."
   exit 0
@@ -173,18 +210,24 @@ say "no name collision — safe to create a NEW service."
 # ---------------------------------------------------------------------------
 # Phase 1 — create service (domain is auto-assigned immediately)
 # ---------------------------------------------------------------------------
+create_service(){ # $1 = payload → prints created JSON; fail-closed on any non-2xx
+  local out code
+  out=$(rapi_soft POST "/services" "$1") || true
+  code=$(cat "$CODEF" 2>/dev/null || echo 000)
+  if [ "$code" = "400" ] && printf '%s' "$out" | grep -qi 'healthCheckPath'; then
+    say "healthCheckPath rejected by API — retrying without it (health is verified manually anyway)"
+    out=$(rapi_soft POST "/services" "$(create_body 0)") || true
+    code=$(cat "$CODEF" 2>/dev/null || echo 000)
+  fi
+  if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
+    printf '%s' "$out" | redact >&2
+    die "service create → HTTP $code (free tier refused / card or upgrade requested? → per owner authorization: STOP, report, do not work around)"
+  fi
+  printf '%s' "$out"
+}
+
 say "Phase 1: creating NEW free web service 'nimkat-staging'…"
-BODY=$(create_body 1)
-CREATED=$(rapi_soft POST "/services" "$BODY") || die "network error on create"
-if [ "$RAPI_CODE" = "400" ] && printf '%s' "$CREATED" | grep -qi 'healthCheckPath'; then
-  say "healthCheckPath rejected by API — retrying without it (health verified manually anyway)"
-  BODY=$(create_body 0)
-  CREATED=$(rapi POST "/services" "$BODY")
-fi
-if [ "$RAPI_CODE" -lt 200 ] || [ "$RAPI_CODE" -ge 300 ]; then
-  printf '%s' "$CREATED" | redact >&2
-  die "service create → HTTP $RAPI_CODE"
-fi
+CREATED=$(create_service "$(create_body 1)")
 SVC=$(printf '%s' "$CREATED" | jq -r '(.service // .).id')
 [ -n "$SVC" ] || die "create response had no service id"
 say "CREATED service id: $SVC  (only THIS id is ever mutated below)"
@@ -203,9 +246,20 @@ say "staging URL: $BASE"
 # ---------------------------------------------------------------------------
 # Phase 2 — env with REAL domain, then ONE pinned deploy (single build)
 # ---------------------------------------------------------------------------
+env_set(){ # $1 = envVars payload — PATCH first, REAL PUT fallback (F2b); dies only on total failure
+  local body="$1" code
+  code=$(rapi_code PATCH "/services/$SVC/env-vars" "$body")
+  case "$code" in 2*) say "env-vars set via PATCH (HTTP $code)"; return 0 ;; esac
+  say "PATCH env-vars → HTTP $code — trying PUT fallback (older API surface)…"
+  code=$(rapi_code PUT "/services/$SVC/env-vars" "$body")
+  case "$code" in
+    2*) say "env-vars set via PUT (HTTP $code)"; return 0 ;;
+    *)  die "could not set env-vars (PATCH and PUT both failed; last HTTP $code)" ;;
+  esac
+}
+
 say "Phase 2: setting APP_ORIGINS/PUBLIC_SITE_URL/SITE_URL → $BASE"
-rapi PATCH "/services/$SVC/env-vars" "$(full_env_body "$DOMAIN")" >/dev/null \
-  || rapi PUT "/services/$SVC/env-vars" "$(full_env_body "$DOMAIN")" >/dev/null
+env_set "$(full_env_body "$DOMAIN")"
 
 say "Phase 2: cancelling any auto-triggered deploy that is not the pinned commit…"
 sleep 5
@@ -247,9 +301,10 @@ rapi GET "/services/$SVC" | jq '{id:(.service//.).id, name:(.service//.).name,
 say "Phase 3: health check…"
 hcode=""
 for i in $(seq 1 30); do
-  hcode=$(curl -sS -m 30 -o /dev/null -w '%{http_code}' "$BASE/" || echo 000)
+  hcode=$(curl -sS -m 30 -o /dev/null -w '%{http_code}' "$BASE/" || true)
+  : "${hcode:=000}"
   [ "$hcode" = "200" ] && break
-  sleep 10
+  sleep "$HEALTH_WAIT_SEC"
 done
 [ "$hcode" = "200" ] || die "health check failed (last=$hcode)"
 say "health: / → 200"

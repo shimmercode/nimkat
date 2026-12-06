@@ -102,6 +102,9 @@ done
 
 # T7 admin login → session cookie flags ---------------------------------------
 AJ=$(mktemp); hdr=$(mktemp)
+trap 'rm -f "${AJ:-}" "${hdr:-}"' EXIT      # F3: clean session temp files on any exit path
+trap 'exit 130' INT
+trap 'exit 143' TERM
 otp=$(T -X POST "$BASE/api/auth/otp/request" -H 'content-type: application/json' -d '{"mobile":"09120000000"}')
 devcode=$(printf '%s' "$otp" | num '.devCode')
 if [ -n "$devcode" ]; then

@@ -10,6 +10,11 @@ T(){ curl -s --max-time 25 "$@"; }
 TC(){ curl -s --max-time 25 -o /dev/null -w '%{http_code}' "$@"; }
 num(){ node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);const v=eval('j'+process.argv[1]);console.log(v===undefined?'':v)}catch(e){console.log('')}})" "$1"; }
 csrf_from(){ grep nk_csrf "$1" 2>/dev/null | awk '{print $7}' | head -1; }
+# F3: clean session temp files on any exit path (success, failure, signal)
+AJ=$(mktemp); hdr=""; TJ=""
+trap 'rm -f "${AJ:-}" "${hdr:-}" "${TJ:-}"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 echo "== Nimkat staging smoke — BASE=$BASE — $(date -u +%FT%TZ) =="
 
@@ -26,7 +31,6 @@ cls=$(T "$BASE/api/classes" | num '.classes.length'); [ -n "$cls" ] && res PASS 
 # 2. admin auth + session + cookies
 otp=$(T -X POST "$BASE/api/auth/otp/request" -H 'content-type: application/json' -d '{"mobile":"09120000000"}')
 devcode=$(printf '%s' "$otp" | num '.devCode')
-AJ=$(mktemp)
 if [ -n "$devcode" ]; then
   hdr=$(mktemp)
   T -c "$AJ" -D "$hdr" -X POST "$BASE/api/auth/otp/verify" -H 'content-type: application/json' -d "{\"mobile\":\"09120000000\",\"code\":\"$devcode\",\"role\":\"admin\"}" >/dev/null
