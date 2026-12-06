@@ -405,6 +405,26 @@ export default function Home({ initialSchema = null, user = null, preview = fals
         </div>
       </section>
 
+      {/* ============ INTRO VIDEO (text-free placeholder — thumbnail + play only) ============ */}
+      <section className="section-tight" id="intro-video">
+        <div className="container">
+          <div className="nk-video-frame" data-testid="intro-video-placeholder">
+            <span className="nk-video-blob nk-video-blob--green" aria-hidden="true" />
+            <span className="nk-video-blob nk-video-blob--orange" aria-hidden="true" />
+            <button
+              type="button"
+              className="nk-video-play"
+              aria-label="پخش ویدیوی معرفی نیمکت"
+              onClick={() => toast('ویدیوی معرفی به‌زودی در همین بخش پخش می‌شود', 'ok')}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M8.5 5.7c0-1.1 1.2-1.8 2.1-1.2l9 6.3c.9.6.9 1.9 0 2.5l-9 6.3c-.9.6-2.1-.1-2.1-1.2V5.7Z" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
       {/* ============ BOOKING PROCESS (visual steps) ============ */}
       <section className="section-tight" id="how">
         <div className="container">

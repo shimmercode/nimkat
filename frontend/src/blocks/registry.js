@@ -5,6 +5,7 @@ import {
   SpacerBlock, spacerSpec, CtaBandBlock, ctaBandSpec,
 } from './generic.jsx';
 import { HeroBlock, heroSpec, BookingStepsBlock, bookingStepsSpec, StatsBandBlock, statsBandSpec, TopTeachersBlock, topTeachersSpec, TopStudentsBlock, topStudentsSpec } from './home-blocks-1.jsx';
+import { IntroVideoBlock, introVideoSpec } from './intro-video.jsx';
 import { GroupClassesBlock, groupClassesSpec, ClubBandBlock, clubBandSpec, PromoDuoBlock, promoDuoSpec, TestimonialsBlock, testimonialsSpec, MagazineBlock, magazineSpec, FaqBlock, faqSpec, CallbackBlock, callbackSpec } from './home-blocks-2.jsx';
 
 import {LayoutBlock,layoutSpec,SlotBlock,slotSpec} from './layout.jsx';
@@ -15,6 +16,7 @@ export const registry = {
   'blog-feed':{...slotSpec,component:SlotBlock},
   ...nativeRegistry,
   hero: { ...heroSpec, component: HeroBlock },
+  'intro-video': { ...introVideoSpec, component: IntroVideoBlock },
   'booking-steps': { ...bookingStepsSpec, component: BookingStepsBlock },
   'stats-band': { ...statsBandSpec, component: StatsBandBlock },
   'top-teachers': { ...topTeachersSpec, component: TopTeachersBlock },

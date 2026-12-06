@@ -9,7 +9,7 @@ export function defaultHomeSchema() {
       props: { title: 'صفحه اصلی نیمکت' },
       style: { desktop: {}, tablet: {}, mobile: {} },
       children: [
-        'hero', 'booking-steps', 'stats-band', 'top-teachers', 'top-students',
+        'hero', 'intro-video', 'booking-steps', 'stats-band', 'top-teachers', 'top-students',
         'group-classes', 'club-band', 'promo-duo', 'testimonials', 'magazine',
         'faq', 'callback', 'cta-band',
       ].map((t) => createNode(t)),
