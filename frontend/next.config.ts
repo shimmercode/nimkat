@@ -1,11 +1,22 @@
 import type { NextConfig } from 'next';
 
-const apiOrigin = process.env.API_INTERNAL_URL || 'http://127.0.0.1:8000';
 const config: NextConfig = {
   allowedDevOrigins: ['*.e2b.app'],
-  async headers(){return [{source:'/sw.js',headers:[{key:'Cache-Control',value:'no-cache, no-store, must-revalidate'},{key:'Service-Worker-Allowed',value:'/'}]}];},
-  async rewrites() {
-    return [{ source: '/api/:path*', destination: `${apiOrigin}/api/:path*` }];
+  async headers() {
+    return [
+      {
+        source: '/sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Service-Worker-Allowed', value: '/' },
+        ],
+      },
+      {
+        // Fallback pages must never be served stale by an intermediary cache.
+        source: '/:fallback(offline|service-unavailable).html',
+        headers: [{ key: 'Cache-Control', value: 'no-cache' }],
+      },
+    ];
   },
 };
 export default config;

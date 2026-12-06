@@ -2,6 +2,8 @@
 import ClubTeaser from '../components/ClubTeaser.jsx';
 import BlogTeasers from '../components/BlogTeasers.jsx';
 import HeroSearch from '../components/HeroSearch.jsx';
+import HorizontalCarousel from '../components/HorizontalCarousel.jsx';
+import FirstRegistrationPromoModal from '../components/FirstRegistrationPromoModal.jsx';
 import { useState, useEffect } from 'react';
 import PageRenderer from '../render/PageRenderer.jsx';
 import { Link } from '../routing/navigation';
@@ -21,6 +23,7 @@ import {
 import { faNum, faPrice } from '../utils/fa.js';
 import { api } from '../api.js';
 import { toast } from '../utils/toast.js';
+import { teacherAvatarUrl, studentAvatarUrl } from '../utils/avatars.js';
 
 /* ---------------- data (per Home page.pdf) ---------------- */
 const QUICK_LINKS = [
@@ -57,11 +60,16 @@ const TOP_TEACHERS = [
 ];
 
 const TOP_STUDENTS = [
-  { name: 'آرمین رستمی', letter: 'آ', color: 'orange', grade: 'پایه نهم', score: '۴٫۹۵', classes: '۴۸', rank: 1 },
-  { name: 'یسنا کریمی', letter: 'ی', color: 'green', grade: 'پایه هشتم', score: '۴٫۹', classes: '۴۲', rank: 2 },
-  { name: 'پرهام نوری', letter: 'پ', color: 'green', grade: 'پایه هفتم', score: '۴٫۸۸', classes: '۳۷', rank: 3 },
-  { name: 'رعنا سلطانی', letter: 'ر', color: 'green', grade: 'پایه ششم', score: '۴٫۹۲', classes: '۳۵', rank: null },
-  { name: 'بردیا مهدوی', letter: 'ب', color: 'orange', grade: 'پایه نهم', score: '۴٫۸۵', classes: '۳۱', rank: null },
+  { name: 'آرمین رستمی', letter: 'آ', color: 'orange', grade: 'پایه نهم', score: '۴٫۹۵', classes: '۴۸', rank: 1, avatar: '/images/avatars/student-1.svg' },
+  { name: 'یسنا کریمی', letter: 'ی', color: 'green', grade: 'پایه هشتم', score: '۴٫۹', classes: '۴۲', rank: 2, avatar: '/images/avatars/student-2.svg' },
+  { name: 'پرهام نوری', letter: 'پ', color: 'green', grade: 'پایه هفتم', score: '۴٫۸۸', classes: '۳۷', rank: 3, avatar: '/images/avatars/student-3.svg' },
+  { name: 'رعنا سلطانی', letter: 'ر', color: 'green', grade: 'پایه ششم', score: '۴٫۹۲', classes: '۳۵', rank: null, avatar: '/images/avatars/student-4.svg' },
+  { name: 'بردیا مهدوی', letter: 'ب', color: 'orange', grade: 'پایه نهم', score: '۴٫۸۵', classes: '۳۱', rank: null, avatar: '/images/avatars/student-5.svg' },
+  { name: 'سارینا محمدی', letter: 'س', color: 'green', grade: 'پایه دهم', score: '۴٫۹۴', classes: '۳۶', rank: null, avatar: '/images/avatars/student-6.svg' },
+  { name: 'کیانوش فرهادی', letter: 'ک', color: 'orange', grade: 'پایه یازدهم', score: '۴٫۸۹', classes: '۳۴', rank: null, avatar: '/images/avatars/student-7.svg' },
+  { name: 'ملیکا حسینی', letter: 'م', color: 'green', grade: 'پایه دوازدهم', score: '۴٫۹۶', classes: '۴۴', rank: null, avatar: '/images/avatars/student-8.svg' },
+  { name: 'امیرعلی کاظمی', letter: 'ا', color: 'green', grade: 'پایه هشتم', score: '۴٫۸۷', classes: '۲۹', rank: null, avatar: '/images/avatars/student-9.svg' },
+  { name: 'درسا احمدی', letter: 'د', color: 'orange', grade: 'پایه هفتم', score: '۴٫۹۱', classes: '۳۳', rank: null, avatar: '/images/avatars/student-10.svg' },
 ];
 
 const TESTIMONIALS = [
@@ -129,17 +137,17 @@ function Stars({ n = 5 }) {
 }
 
 function TeacherCard({ t }) {
+  const avatarSrc = teacherAvatarUrl(t);
   return (
     <div className="t-card">
       <div className="head">
-        {t.rank ? (
-          <span className={`rank-pin ${t.rank > 1 ? 'green' : ''}`}>{faNum(t.rank)}</span>
-        ) : null}
-        <div style={{ flex: 1 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
           <div className="name">{t.name}</div>
           <div className="subject">{t.subject}</div>
         </div>
-        <div className={`avatar sq-64 ${t.color}`}>{t.letter}</div>
+        <div className={`avatar sq-64 ${t.color} has-photo`}>
+          <img src={avatarSrc} alt={t.name} className="nk-avatar-img" loading="lazy" />
+        </div>
       </div>
       <div className="badges">
         {t.badges.map((b) => (
@@ -170,28 +178,51 @@ function TeacherCard({ t }) {
   );
 }
 
-function StudentCard({ s }) {
+function StudentCard({ s, index = 0 }) {
+  const isRank1 = Number(s.rank) === 1;
+  const isTop3 = Boolean(s.rank && Number(s.rank) <= 3);
+  const avatarSrc = studentAvatarUrl(s, index);
   return (
-    <div className="s-card">
-      <div className="s-avatar-wrap">
-        {s.rank && s.rank <= 3 && (
-          <span className="s-crown">
+    <div
+      className={`s-card ${isRank1 ? 's-card--rank1' : ''} ${isTop3 ? 's-card--top3' : ''}`.trim()}
+      data-testid={`top-student-card-${s.rank || s.name}`}
+    >
+      <div className="s-avatar-wrap student-avatar-ring-wrap">
+        <span
+          className={`student-avatar-ring ${isRank1 ? 'student-avatar-ring--rank1' : ''}`}
+          aria-hidden="true"
+        />
+        <div
+          className={`s-avatar ${s.color === 'green' ? 's-avatar--green' : 's-avatar--orange'} has-photo`}
+          style={{
+            background: s.color === 'green' ? 'var(--secondary)' : 'var(--accent)',
+            position: 'relative',
+            zIndex: 1,
+            overflow: 'hidden',
+          }}
+        >
+          <img src={avatarSrc} alt={s.name} className="nk-avatar-img" loading="lazy" />
+        </div>
+        {isTop3 && (
+          <span className={`s-crown ${isRank1 ? 's-crown--gold' : ''}`.trim()} aria-hidden="true">
             <IconCrown size={16} />
           </span>
         )}
-        <div className={`s-avatar ${s.color === 'green' ? '' : ''}`} style={{ background: s.color === 'green' ? 'var(--secondary)' : 'var(--accent)' }}>
-          {s.letter}
-        </div>
       </div>
-      <b style={{ fontSize: 15.5 }}>{s.name}</b>
-      <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{s.grade}</span>
+      <div className="s-card__identity">
+        <b className="s-card__name">{s.name}</b>
+        <span className="s-card__grade">{s.grade}</span>
+      </div>
       <div className="stats">
         <div>
-          <div className="v">{s.score}</div>
+          <div className="v num" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <IconStar size={13} style={{ color: 'var(--accent)' }} />
+            {s.score}
+          </div>
           <div className="l">امتیاز</div>
         </div>
         <div>
-          <div className="v">{s.classes}</div>
+          <div className="v num">{s.classes}</div>
           <div className="l">کلاس</div>
         </div>
       </div>
@@ -250,11 +281,31 @@ function SeatGrid({ selected, onSelect, taken = [1, 2, 4, 5, 6, 9, 10, 12], book
 
 /* ---------------- page ---------------- */
 /** @param {{ initialSchema?: import('../types/page-builder').PageSchema | null }} [props] */
-export default function Home({ initialSchema = null } = {}) {
+export default function Home({ initialSchema = null, user = null, preview = false } = {}) {
   const [pubSchema, setPubSchema] = useState(initialSchema);
+  const [homePromo, setHomePromo] = useState(null);
+
   useEffect(() => {
-    api('/pages/home').then((d) => { if (d.page?.schema) setPubSchema(d.page.schema); }).catch(() => {});
-  }, []);
+    let active = true;
+    Promise.all([
+      api('/pages/home').catch(() => null),
+      api('/promotions/home').catch(() => null),
+    ])
+      .then(([pageRes, promoRes]) => {
+        if (!active) return;
+        const next = pageRes?.page?.schema || null;
+        if (next) {
+          setPubSchema((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+        }
+        if (promoRes?.firstRegistrationDiscount) {
+          setHomePromo(promoRes.firstRegistrationDiscount);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [preview]);
   const [subject, setSubject] = useState('همه');
   const [faqOpen, setFaqOpen] = useState(0);
   const [seat, setSeat] = useState(7);
@@ -281,7 +332,14 @@ export default function Home({ initialSchema = null } = {}) {
   const discount = sessions >= 8 ? 0.1 : 0;
   const total = perSession * sessions * (1 - discount);
 
-  if (pubSchema) return <PageRenderer schema={pubSchema} />;
+  if (pubSchema) {
+    return (
+      <>
+        <PageRenderer schema={pubSchema} />
+        <FirstRegistrationPromoModal promo={homePromo} user={user} preview={preview} />
+      </>
+    );
+  }
 
   return (
     <>
@@ -455,7 +513,7 @@ export default function Home({ initialSchema = null } = {}) {
         </div>
       </section>
 
-      {/* ============ TOP STUDENTS ============ */}
+      {/* ============ TOP STUDENTS (horizontal carousel on every device) ============ */}
       <section className="section-tight" id="top-students">
         <div className="container">
           <div className="section-head">
@@ -466,15 +524,17 @@ export default function Home({ initialSchema = null } = {}) {
               </h2>
             </div>
             <div style={{ display: 'flex', gap: 10 }}>
-              <button className="btn-icon-round" type="button" onClick={(e) => e.currentTarget.closest('.container')?.querySelector('.row-scroll')?.scrollBy({ left: 320, behavior: 'smooth' })}><IconArrowRight size={18} /></button>
-              <button className="btn-icon-round" type="button" onClick={(e) => e.currentTarget.closest('.container')?.querySelector('.row-scroll')?.scrollBy({ left: -320, behavior: 'smooth' })}><IconArrowLeft size={18} /></button>
+              <button className="btn-icon-round" type="button" aria-label="نوابغ قبلی" onClick={(e) => e.currentTarget.closest('.container')?.querySelector('.nk-carousel__track')?.scrollBy({ left: 320, behavior: 'smooth' })}><IconArrowRight size={18} /></button>
+              <button className="btn-icon-round" type="button" aria-label="نوابغ بعدی" onClick={(e) => e.currentTarget.closest('.container')?.querySelector('.nk-carousel__track')?.scrollBy({ left: -320, behavior: 'smooth' })}><IconArrowLeft size={18} /></button>
             </div>
           </div>
-          <div className="row-scroll">
-            {TOP_STUDENTS.map((s) => (
-              <StudentCard s={s} key={s.name} />
-            ))}
-          </div>
+          <HorizontalCarousel className="nk-carousel--students">
+            <div className="row-scroll">
+              {TOP_STUDENTS.map((s, idx) => (
+                <StudentCard s={s} index={idx} key={s.name} />
+              ))}
+            </div>
+          </HorizontalCarousel>
         </div>
       </section>
 
@@ -529,7 +589,7 @@ export default function Home({ initialSchema = null } = {}) {
                 <div className="price-line">
                   <span className="l">تعداد جلسات</span>
                   <div className="stepper">
-                    <button type="button" onClick={() => setSessions(Math.max(4, sessions - 1))}>−</button>
+                    <button type="button" onClick={() => setSessions(Math.max(1, sessions - 1))}>−</button>
                     <span className="val num">{faNum(sessions)}</span>
                     <button type="button" onClick={() => setSessions(Math.min(16, sessions + 1))}>+</button>
                   </div>
@@ -799,6 +859,7 @@ export default function Home({ initialSchema = null } = {}) {
           </div>
         </div>
       </section>
+      <FirstRegistrationPromoModal promo={homePromo} user={user} preview={preview} />
     </>
   );
 }

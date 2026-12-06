@@ -3,6 +3,7 @@ import {safeMarkup} from './safe-markup.js';
 /* Home page blocks — ported 1:1 from Home.jsx so visuals stay identical */
 import { HeroFrame, HeroEyebrow } from '../components/ui/twenty-first/hero-frame.jsx';
 import HeroSearch from '../components/HeroSearch.jsx';
+import HorizontalCarousel from '../components/HorizontalCarousel.jsx';
 import { useState } from 'react';
 import { Link } from '../routing/navigation';
 import heroStudent from '../assets/hero-student.png';
@@ -21,6 +22,7 @@ import {
 import { faNum, faPrice } from '../utils/fa.js';
 import { api } from '../api.js';
 import { toast } from '../utils/toast.js';
+import { teacherAvatarUrl, studentAvatarUrl } from '../utils/avatars.js';
 
 const Ic = ({ name, size = 20, ...rest }) => {
   const map = {
@@ -275,12 +277,13 @@ export function TopTeachersBlock({ node }) {
           {(d.teachers || []).filter((t) => subject === 'همه' || t.subjectKey === subject).map((t) => (
             <div className="t-card" key={t.name}>
               <div className="head">
-                {t.rank ? <span className={`rank-pin ${Number(String(t.rank).replace(/[۰-۹]/g, (x) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(x))) > 1 ? 'green' : ''}`}>{t.rank}</span> : null}
-                <div style={{ flex: 1 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="name">{t.name}</div>
                   <div className="subject">{t.subject}</div>
                 </div>
-                <div className={`avatar sq-64 ${t.color}`}>{t.letter}</div>
+                <div className={`avatar sq-64 ${t.color} has-photo`}>
+                  <img src={teacherAvatarUrl(t)} alt={t.name} className="nk-avatar-img" loading="lazy" />
+                </div>
               </div>
               <div className="badges">
                 {(t.badges || []).map((b) => <span className="chip" key={b}>{b}</span>)}
@@ -356,28 +359,64 @@ export function TopStudentsBlock({ node }) {
             <h2 className="section-title" dangerouslySetInnerHTML={{ __html: safeMarkup(d.title) }} />
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
-            <button className="btn-icon-round" type="button" onClick={(e) => e.currentTarget.closest('.container')?.querySelector('.row-scroll')?.scrollBy({ left: 320, behavior: 'smooth' })}><IconArrowRight size={18} /></button>
-            <button className="btn-icon-round" type="button" onClick={(e) => e.currentTarget.closest('.container')?.querySelector('.row-scroll')?.scrollBy({ left: -320, behavior: 'smooth' })}><IconArrowLeft size={18} /></button>
+            <button className="btn-icon-round" type="button" aria-label="نوابغ قبلی" onClick={(e) => e.currentTarget.closest('.container')?.querySelector('.nk-carousel__track')?.scrollBy({ left: 320, behavior: 'smooth' })}><IconArrowRight size={18} /></button>
+            <button className="btn-icon-round" type="button" aria-label="نوابغ بعدی" onClick={(e) => e.currentTarget.closest('.container')?.querySelector('.nk-carousel__track')?.scrollBy({ left: -320, behavior: 'smooth' })}><IconArrowLeft size={18} /></button>
           </div>
         </div>
+        <HorizontalCarousel className="nk-carousel--students">
         <div className="row-scroll">
-          {(d.students || []).map((s) => (
-            <div className="s-card" key={s.name}>
-              <div className="s-avatar-wrap">
-                {s.rank && Number(String(s.rank).replace(/[۰-۹]/g, (x) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(x))) <= 3 && (
-                  <span className="s-crown"><IconCrown size={16} /></span>
-                )}
-                <div className="s-avatar" style={{ background: s.color === 'green' ? 'var(--secondary)' : 'var(--accent)' }}>{s.letter}</div>
+          {(d.students && d.students.length > 5 ? d.students : topStudentsSpec.defaults.students).map((s, idx) => {
+            const numericRank = Number(String(s.rank || '').replace(/[۰-۹]/g, (x) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(x)));
+            const isRank1 = numericRank === 1;
+            const isTop3 = Boolean(s.rank && numericRank <= 3);
+            const avatarSrc = studentAvatarUrl(s, idx);
+            return (
+              <div
+                className={`s-card ${isRank1 ? 's-card--rank1' : ''} ${isTop3 ? 's-card--top3' : ''}`.trim()}
+                key={s.name}
+                data-testid={`top-student-card-${numericRank || s.name}`}
+              >
+                <div className="s-avatar-wrap student-avatar-ring-wrap">
+                  <span
+                    className={`student-avatar-ring ${isRank1 ? 'student-avatar-ring--rank1' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <div
+                    className="s-avatar has-photo"
+                    style={{
+                      background: s.color === 'green' ? 'var(--secondary)' : 'var(--accent)',
+                      position: 'relative',
+                      zIndex: 1,
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <img src={avatarSrc} alt={s.name} className="nk-avatar-img" loading="lazy" />
+                  </div>
+                  {isTop3 && (
+                    <span className={`s-crown ${isRank1 ? 's-crown--gold' : ''}`.trim()} aria-hidden="true">
+                      <IconCrown size={16} />
+                    </span>
+                  )}
+                </div>
+                <div className="s-card__identity">
+                  <b className="s-card__name">{s.name}</b>
+                  <span className="s-card__grade">{s.grade}</span>
+                </div>
+                <div className="stats">
+                  <div>
+                    <div className="v num" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      <IconStar size={13} style={{ color: 'var(--accent)' }} />
+                      {s.score}
+                    </div>
+                    <div className="l">امتیاز</div>
+                  </div>
+                  <div><div className="v num">{s.classes}</div><div className="l">کلاس</div></div>
+                </div>
               </div>
-              <b style={{ fontSize: 15.5 }}>{s.name}</b>
-              <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{s.grade}</span>
-              <div className="stats">
-                <div><div className="v">{s.score}</div><div className="l">امتیاز</div></div>
-                <div><div className="v">{s.classes}</div><div className="l">کلاس</div></div>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
+        </HorizontalCarousel>
       </div>
     </section>
   );
@@ -388,11 +427,16 @@ export const topStudentsSpec = {
   defaults: {
     eyebrow: 'نوابغ ماه', title: 'دانش‌آموزان <span class="hl-orange">برتر</span> این ماه',
     students: [
-      { name: 'آرمین رستمی', letter: 'آ', color: 'orange', grade: 'پایه نهم', score: '۲٬۹۵۰', classes: '۸۸', rank: '۱' },
-      { name: 'یسنا کریمی', letter: 'ی', color: 'green', grade: 'پایه هشتم', score: '۲٬۹۰۰', classes: '۸۲', rank: '۲' },
-      { name: 'پرهام نوری', letter: 'پ', color: 'green', grade: 'پایه هفتم', score: '۲٬۸۸۰', classes: '۷۸', rank: '۳' },
-      { name: 'رعنا سلطانی', letter: 'ر', color: 'green', grade: 'پایه ششم', score: '۲٬۹۶۰', classes: '۸۵', rank: '' },
-      { name: 'بردیا مهدوی', letter: 'ب', color: 'orange', grade: 'پایه نهم', score: '۲٬۸۵۰', classes: '۷۵', rank: '' },
+      { name: 'آرمین رستمی', letter: 'آ', color: 'orange', grade: 'پایه نهم', score: '۴٫۹۵', classes: '۴۸', rank: '۱', avatar: '/images/avatars/student-1.svg' },
+      { name: 'یسنا کریمی', letter: 'ی', color: 'green', grade: 'پایه هشتم', score: '۴٫۹', classes: '۴۲', rank: '۲', avatar: '/images/avatars/student-2.svg' },
+      { name: 'پرهام نوری', letter: 'پ', color: 'green', grade: 'پایه هفتم', score: '۴٫۸۸', classes: '۳۷', rank: '۳', avatar: '/images/avatars/student-3.svg' },
+      { name: 'رعنا سلطانی', letter: 'ر', color: 'green', grade: 'پایه ششم', score: '۴٫۹۲', classes: '۳۵', rank: '', avatar: '/images/avatars/student-4.svg' },
+      { name: 'بردیا مهدوی', letter: 'ب', color: 'orange', grade: 'پایه نهم', score: '۴٫۸۵', classes: '۳۱', rank: '', avatar: '/images/avatars/student-5.svg' },
+      { name: 'سارینا محمدی', letter: 'س', color: 'green', grade: 'پایه دهم', score: '۴٫۹۴', classes: '۳۶', rank: '', avatar: '/images/avatars/student-6.svg' },
+      { name: 'کیانوش فرهادی', letter: 'ک', color: 'orange', grade: 'پایه یازدهم', score: '۴٫۸۹', classes: '۳۴', rank: '', avatar: '/images/avatars/student-7.svg' },
+      { name: 'ملیکا حسینی', letter: 'م', color: 'green', grade: 'پایه دوازدهم', score: '۴٫۹۶', classes: '۴۴', rank: '', avatar: '/images/avatars/student-8.svg' },
+      { name: 'امیرعلی کاظمی', letter: 'ا', color: 'green', grade: 'پایه هشتم', score: '۴٫۸۷', classes: '۲۹', rank: '', avatar: '/images/avatars/student-9.svg' },
+      { name: 'درسا احمدی', letter: 'د', color: 'orange', grade: 'پایه هفتم', score: '۴٫۹۱', classes: '۳۳', rank: '', avatar: '/images/avatars/student-10.svg' },
     ],
   },
   fields: [
