@@ -4,7 +4,7 @@ import { NavLink, Link, useNavigate, useLocation } from '../routing/navigation';
 import { useAuth } from '../auth.jsx';
 import { api } from '../api.js';
 import { faPrice } from '../utils/fa.js';
-import { IconBench, IconSearch, IconUser, IconWallet, IconChevronDown, IconX } from './icons.jsx';
+import { IconBench, IconSearch, IconUser, IconWallet, IconChevronDown, IconX, IconFile, IconLogout } from './icons.jsx';
 import { MobileNavigation } from './ui/twenty-first/navigation.jsx';
 import LiveSearch from './LiveSearch.jsx';
 
@@ -250,16 +250,18 @@ export default function Header() {
                 )}
               </div>
               {user?.role === 'admin' && (
-                <Link to="/editor/home" className="btn btn-primary btn-sm">
-                  ویرایشگر صفحات
+                <Link to="/editor/home" className="btn btn-primary btn-sm nk-editor-link" aria-label="ویرایشگر صفحات">
+                  <IconFile size={16} />
+                  <span className="nk-editor-link__label">ویرایشگر صفحات</span>
                 </Link>
               )}
-              <Link to={panelPath} className="btn btn-outline">
+              <Link to={panelPath} className="btn btn-outline nk-user-chip" aria-label={`پنل کاربری ${user.name || ''}`.trim()}>
                 <IconUser size={18} />
-                {user.name || 'پنل من'}
+                <span className="nk-user-chip__name">{user.name || 'پنل من'}</span>
               </Link>
-              <button className="btn btn-ghost btn-sm site-header-logout" type="button" onClick={() => logout()}>
-                خروج
+              <button className="btn btn-ghost btn-sm site-header-logout" type="button" aria-label="خروج از حساب" onClick={() => logout()}>
+                <IconLogout size={16} />
+                <span className="site-header-logout__label">خروج</span>
               </button>
             </>
           ) : (

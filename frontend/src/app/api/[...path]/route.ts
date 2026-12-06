@@ -13,6 +13,7 @@ const ALLOWED_REQUEST_HEADERS = [
   'authorization',
   'idempotency-key',
   'x-idempotency-key',
+  'x-file-name',
 ];
 
 const ALLOWED_RESPONSE_HEADERS = [
@@ -122,6 +123,20 @@ async function proxy(req: NextRequest, context: { params: Promise<{ path?: strin
       : [];
   for (const cookie of setCookies) {
     resHeaders.append('set-cookie', cookie);
+  }
+
+  // S8-UX-011: Server-Sent Events (live chat, notifications, presence) must
+  // stream through the proxy untouched — buffering the body would keep the
+  // client waiting forever and silently kill all real-time features.
+  if (contentType.includes('text/event-stream') && upstreamRes.body) {
+    resHeaders.set('content-type', 'text/event-stream');
+    resHeaders.set('cache-control', 'no-cache, no-transform');
+    resHeaders.set('x-accel-buffering', 'no');
+    return new Response(upstreamRes.body, {
+      status: upstreamRes.status,
+      statusText: upstreamRes.statusText,
+      headers: resHeaders,
+    });
   }
 
   const responseBuffer = req.method === 'HEAD' ? null : await upstreamRes.arrayBuffer();

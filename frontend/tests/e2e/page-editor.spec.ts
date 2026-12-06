@@ -138,9 +138,9 @@ test('OTP form uses cookies, survives reload and logout revokes the session', as
   for (let i = 0; i < 5; i++) await inputs.nth(i).fill('۰۱۲۳۴۵۶۷۸۹'[Number(otp.devCode[i])]);
   await page.getByRole('button', { name: 'تأیید و ورود', exact: true }).click();
   await expect(page).toHaveURL(/\/panel$/);
-  await expect(page.getByRole('button', { name: 'خروج از حساب', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'خروج از حساب کاربری', exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('button', { name: 'خروج از حساب', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'خروج از حساب کاربری', exact: true })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('nimkat_token'))).toBeNull();
   const documentCookie = await page.evaluate(() => document.cookie);
   expect(documentCookie).not.toContain('nk_access=');
@@ -149,7 +149,7 @@ test('OTP form uses cookies, survives reload and logout revokes the session', as
   expect(session).toHaveLength(2);
   expect(session.every((c) => c.httpOnly)).toBeTruthy();
   const capturedCookie = session.map((c) => `${c.name}=${c.value}`).join('; ');
-  await page.getByRole('button', { name: 'خروج از حساب', exact: true }).click();
+  await page.getByRole('button', { name: 'خروج از حساب کاربری', exact: true }).click();
   await expect(page).toHaveURL(/\/login/);
   const replay = await request.get('/api/panel/student', { headers: { Cookie: capturedCookie } });
   expect(replay.status()).toBe(401);
