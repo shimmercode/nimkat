@@ -66,13 +66,27 @@ function Layers({ store }) {
 function BlockLibrary({ store }) {
   const { addBlock, selectedId } = store;
   const [openCat, setOpenCat] = useState('ویژه');
-  const items = Object.entries(registry).filter(([, s]) => s.category === openCat);
+  const [query, setQuery] = useState('');
+  const q = query.trim();
+  const items = Object.entries(registry).filter(([, s]) => (
+    q ? String(s.label || '').includes(q) || String(s.type).toLowerCase().includes(q.toLowerCase()) : s.category === openCat
+  ));
   return (
     <div className="lib">
       <div className="panel-title">افزودن بلوک</div>
+      <div className="lib-search">
+        <input
+          className="insp-input"
+          placeholder="جستجوی بلوک…"
+          aria-label="جستجوی بلوک در کتابخانه"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        {q && <span className="t-caption t-muted">{items.length} مورد</span>}
+      </div>
       <div className="lib-cats">
         {categories.map((c) => (
-          <button key={c} type="button" className={openCat === c ? 'is-on' : ''} onClick={() => setOpenCat(c)}>{c}</button>
+          <button key={c} type="button" className={openCat === c && !q ? 'is-on' : ''} onClick={() => { setQuery(''); setOpenCat(c); }}>{c}</button>
         ))}
       </div>
       <div className="lib-items">
@@ -113,7 +127,7 @@ export default function Editor() {
   const [adminSwitching, setAdminSwitching] = useState(false);
   const [pageReady,setPageReady]=useState(false);
   const store = useEditorStore(slugDefaults[slug] ? slugDefaults[slug]() : defaultApplicationSchema(slug));
-  const { schema, loadSchema, undo, redo, canUndo, canRedo, dirty, setDirty, selectedId, setSelectedId, addBlock } = store;
+  const { schema, loadSchema, undo, redo, canUndo, canRedo, dirty, setDirty, selectedId, setSelectedId, addBlock, removeNode } = store;
   const [breakpoint, setBreakpoint] = useState('desktop');
   const [status, setStatus] = useState('draft');
   const [modal, setModal] = useState(null); // 'versions' | 'templates' | 'saveTemplate'
@@ -169,7 +183,7 @@ export default function Editor() {
 
   useEffect(()=>{const leave=e=>{if(dirty){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',leave);return()=>window.removeEventListener('beforeunload',leave);},[dirty]);
   useEffect(()=>{if(!dirty||!user)return;const timer=setTimeout(()=>{try{localStorage.setItem(recoveryKey,JSON.stringify({schema,revision:revisionRef.current,time:Date.now()}));}catch{/* Storage may be unavailable; manual save remains available. */}},500);return()=>clearTimeout(timer);},[schema,dirty,recoveryKey,user]);
-  const onKey=e=>{const typing=e.target?.matches?.('input,textarea,select,[contenteditable="true"]');if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save();}else if(!typing&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}else if(!typing&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}};
+  const onKey=e=>{const typing=e.target?.matches?.('input,textarea,select,[contenteditable="true"]');if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save();}else if(!typing&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}else if(!typing&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}else if(!typing&&!modal&&(e.key==='Delete'||e.key==='Backspace')&&selectedId){e.preventDefault();removeNode(selectedId);}};
   useEffect(()=>{window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);});
   async function persist(publishing=false){if(busyRef.current)return;busyRef.current=true;setBusy(true);const current=schemaRef.current;try{const saved=await api(`/pages/${slug}`,{method:'PUT',body:{schema:current,title:current.root?.props?.title||slug,revision:revisionRef.current}});revisionRef.current=saved.page.revision;if(publishing){const result=await api(`/pages/${slug}/publish`,{method:'POST',body:{revision:revisionRef.current}});revisionRef.current=result.revision;setStatus('published');}if(JSON.stringify(current)===JSON.stringify(schemaRef.current)){setDirty(false);try{localStorage.removeItem(recoveryKey);}catch{}}toast(publishing?'صفحه منتشر شد ✓':'پیش‌نویس ذخیره شد ✓');}catch(e){toast(e.message||'ذخیره انجام نشد','err');}finally{busyRef.current=false;setBusy(false);}}
   const save=()=>persist(false),publish=()=>persist(true);

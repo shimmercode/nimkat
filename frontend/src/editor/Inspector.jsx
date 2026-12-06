@@ -13,28 +13,33 @@ const TOKEN_COLORS = [
 const STYLE_FIELDS = [
   ['width','عرض (px یا درصد)','text'],
   ['minHeight','حداقل ارتفاع (px)','number'],
+  ['maxWidth', 'حداکثر عرض (px)', 'number'],
+  ['paddingTop', 'فاصله بالا (px)', 'number'],
+  ['paddingBottom', 'فاصله پایین (px)', 'number'],
   ['paddingLeft','فاصله چپ (px)','number'],
   ['paddingRight','فاصله راست (px)','number'],
+  ['marginTop', 'حاشیه بالا (px)', 'number'],
+  ['marginBottom', 'حاشیه پایین (px)', 'number'],
   ['gap','فاصله فرزندان (px)','number'],
+  ['columnGap','فاصله ستون‌ها (px)','number'],
+  ['rowGap','فاصله ردیف‌ها (px)','number'],
   ['fontSize','اندازه قلم (حداقل ۱۲px)','number'],
   ['fontWeight','وزن قلم','number'],
   ['lineHeight','ارتفاع خط (نسبت)','number'],
+  ['opacity','شفافیت (۰ تا ۱)','number'],
   ['borderWidth','ضخامت کادر (px)','number'],
+  ['borderStyle','نوع کادر','select',['','solid','dashed','dotted','none']],
+  ['borderRadius', 'گردی گوشه (px)', 'number'],
   ['borderColor','رنگ کادر','color'],
   ['backgroundColor', 'رنگ پس‌زمینه', 'color'],
   ['color', 'رنگ متن', 'color'],
-  ['paddingTop', 'فاصله بالا (px)', 'number'],
-  ['paddingBottom', 'فاصله پایین (px)', 'number'],
-  ['marginTop', 'حاشیه بالا (px)', 'number'],
-  ['marginBottom', 'حاشیه پایین (px)', 'number'],
-  ['borderRadius', 'گردی گوشه (px)', 'number'],
-  ['maxWidth', 'حداکثر عرض (px)', 'number'],
+  ['overflow','سرریز محتوا','select',['','visible','hidden','auto']],
   ['boxShadow', 'سایه (CSS)', 'text'],
   ['textAlign', 'چیدمان متن', 'align'],
 ];
 
 function Field({ field, value, onChange }) {
-  if(field.key==='src')return <MediaField label={field.label} value={value} onChange={onChange}/>;
+  if (field.type === 'media' || field.key === 'src') return <MediaField label={field.label} value={value} onChange={onChange}/>;
   if (field.type === 'toggle') {
     return (
       <label className="insp-row">
@@ -157,7 +162,20 @@ export default function Inspector({ store, breakpoint, setBreakpoint }) {
         <div className="insp-empty-msg">
           <b>ویرایشگر صفحه</b>
           <p>روی یک بلوک در صفحه یا لایه‌ها کلیک کنید تا ویرایشش کنید.</p>
-          <p className="t-caption t-muted">نکته: Ctrl+Z برای بازگردانی، Ctrl+S برای ذخیره.</p>
+          <p className="t-caption t-muted">نکته: Ctrl+Z برای بازگردانی، Ctrl+S برای ذخیره، Delete برای حذف بلوک انتخاب‌شده.</p>
+        </div>
+        <div className="insp-section">
+          <div className="insp-section-title">تنظیمات صفحه</div>
+          <label className="insp-col">
+            <span>عنوان صفحه</span>
+            <input
+              className="insp-input"
+              aria-label="عنوان صفحه"
+              value={(schema.root?.props?.title) || ''}
+              onChange={(e) => store.apply((s) => { if (s.root?.props) s.root.props.title = e.target.value; })}
+            />
+          </label>
+          <p className="ed-hint">این عنوان هنگام ذخیره و انتشار صفحه ثبت می‌شود و در فهرست صفحات ویرایشگر نمایش داده می‌شود.</p>
         </div>
       </div>
     );
@@ -192,11 +210,11 @@ export default function Inspector({ store, breakpoint, setBreakpoint }) {
       </div>
 
       <div className="insp-section">
-        {registry[node.type]?.container&&<><Field field={{label:'نوع چیدمان',type:'select',options:['','block','flex','grid']}} value={style.display} onChange={v=>setStyle(node.id,breakpoint,'display',v)}/><Field field={{label:'جهت چیدمان',type:'select',options:['','row','column','row-reverse','column-reverse']}} value={style.flexDirection} onChange={v=>setStyle(node.id,breakpoint,'flexDirection',v)}/><Field field={{label:'شکستن ردیف',type:'select',options:['','wrap','nowrap']}} value={style.flexWrap} onChange={v=>setStyle(node.id,breakpoint,'flexWrap',v)}/><Field field={{label:'ستون‌های شبکه (CSS)',type:'text'}} value={style.gridTemplateColumns} onChange={v=>setStyle(node.id,breakpoint,'gridTemplateColumns',v)}/><Field field={{label:'تراز محتوا',type:'select',options:['','start','center','end','space-between','space-around']}} value={style.justifyContent} onChange={v=>setStyle(node.id,breakpoint,'justifyContent',v)}/></>}
+        {registry[node.type]?.container&&<><Field field={{label:'نوع چیدمان',type:'select',options:['','block','flex','grid']}} value={style.display} onChange={v=>setStyle(node.id,breakpoint,'display',v)}/><Field field={{label:'جهت چیدمان',type:'select',options:['','row','column','row-reverse','column-reverse']}} value={style.flexDirection} onChange={v=>setStyle(node.id,breakpoint,'flexDirection',v)}/><Field field={{label:'شکستن ردیف',type:'select',options:['','wrap','nowrap']}} value={style.flexWrap} onChange={v=>setStyle(node.id,breakpoint,'flexWrap',v)}/><Field field={{label:'ستون‌های شبکه (CSS)',type:'text'}} value={style.gridTemplateColumns} onChange={v=>setStyle(node.id,breakpoint,'gridTemplateColumns',v)}/><Field field={{label:'تراز محتوا',type:'select',options:['','start','center','end','space-between','space-around']}} value={style.justifyContent} onChange={v=>setStyle(node.id,breakpoint,'justifyContent',v)}/><Field field={{label:'تراز فرزندان (محور عمودی)',type:'select',options:['','start','center','end','stretch','baseline']}} value={style.alignItems} onChange={v=>setStyle(node.id,breakpoint,'alignItems',v)}/></>}
         <label className="insp-row">نمایش در این دستگاه<input type="checkbox" checked={node.visibility?.[breakpoint]!==false} onChange={e=>store.apply(s=>{const f=findNode(s.root,node.id);f.node.visibility={...f.node.visibility,[breakpoint]:e.target.checked};})}/></label>
         <button type="button" className="insp-mini-btn" onClick={()=>store.resetStyle(node.id,breakpoint)}>پاک‌کردن استایل همین دستگاه</button>
         <div className="insp-section-title">استایل ({breakpoint === 'desktop' ? 'دسکتاپ' : breakpoint === 'tablet' ? 'تبلت' : 'موبایل'})</div>
-        {STYLE_FIELDS.map(([k, label, type]) => (
+        {STYLE_FIELDS.map(([k, label, type, options]) => (
           <div key={k}>
             {type === 'color' ? (
               <label className="insp-col">
@@ -216,7 +234,7 @@ export default function Inspector({ store, breakpoint, setBreakpoint }) {
                 </select>
               </label>
             ) : (
-              <Field field={{ key: k, label, type }} value={style[k]} onChange={(v) => setStyle(node.id, breakpoint, k, v)} />
+              <Field field={{ key: k, label, type, options }} value={style[k]} onChange={(v) => setStyle(node.id, breakpoint, k, v)} />
             )}
           </div>
         ))}

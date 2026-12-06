@@ -55,7 +55,7 @@ export const introVideoSpec = {
     ariaLabel: 'پخش ویدیوی معرفی نیمکت',
   },
   fields: [
-    { key: 'poster', label: 'آدرس تصویر پوستر (اختیاری — خالی = پوستر برند)', type: 'text' },
+    { key: 'poster', label: 'تصویر پوستر (اختیاری — خالی = پوستر برند بدون متن)', type: 'media' },
     { key: 'videoHref', label: 'لینک ویدیو (اختیاری)', type: 'text' },
     { key: 'heading', label: 'عنوان (پیش‌فرض خالی = بدون نوشته)', type: 'text' },
     { key: 'ariaLabel', label: 'برچسب دسترس‌پذیری دکمه پخش', type: 'text' },
