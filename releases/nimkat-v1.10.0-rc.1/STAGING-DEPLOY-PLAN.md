@@ -31,7 +31,7 @@
 |---|---|---|
 | Repository | `shimmercode/nimkat` | — |
 | Branch | `arena/a0252607-nimkat` | Auto-Deploy خاموش |
-| Commit | **HEAD جدید شاخه (کامیت ممیزی امنیتی)** — نه `d64dda9`/`fccf0f4` (ناقص: فیکس تماس + coercion در بعد وجود دارد) | دقیق پس از push گزارش می‌شود |
+| Commit | **`56ac3d8258b42a9b25026568df8a7e644fc35c7d`** (کامیت ممیزی امنیتی — مبنای مصوب staging) — نه `d64dda9`/`fccf0f4` (ناقص: فیکس تماس + coercion در بعد وجود دارند) | پین‌شده به‌صورت پیش‌فرض در `render-create-staging.sh` (`NIMKAT_STAGING_COMMIT` برای بازنویسی) |
 | Root Directory | `frontend` | — |
 | Build Command | `npm ci --ignore-scripts && npm run build` | `npm run build` شامل `prepare-embedded-backend.cjs` است → بک‌اند embedded کپی می‌شود (اجرای واقعی PASS) |
 | Start Command | `npm start` | = `node scripts/start-render.cjs`؛ **`npx start` کار نمی‌کند** (تست شد — bin ندارد)؛ اجرای واقعی: بک‌اند embedded روی `127.0.0.1:$BACKEND_INTERNAL_PORT` + Next روی `$PORT` |
@@ -52,15 +52,16 @@
 - مسیر پیشنهادی staging: **۲ یا ۱ سرویس Web رایگان جدید** (بدون دامنهٔ جدید، بدون PostgreSQL پولی) ⇒ بدون هزینه. هر تغییر پولی (Persistent Disk، دامنهٔ اختصاصی، سرویس paid) → **توقف و تأیید مالک**.
 - اجرای Deploy/Smoke از سندباکس ایجنت: غیرممکن (بلاک شبکه) ⇒ یا مالک اجرا می‌کند، یا خروجی را به ایجنت می‌دهد.
 
-## ۶. دو گزینهٔ اجرا (انتخاب با مالک)
+## ۶. مسیرهای اجرا (به‌روز — مبنای مصوب: `56ac3d8258b42a9b25026568df8a7e644fc35c7d`)
 
-**گزینه A (توصیه‌شده — بدون هزینه):** مالک در داشبورد Render یک سرویس Web جدید «nimkat-staging» می‌سازد:
-- Repo: `shimmercode/nimkat` · Branch: `arena/a0252607-nimkat` · Commit: `d64dda9` (Auto-Deploy خاموش؛ Deploy Commit دستی)
-- Runtime: Node · Build: `cd frontend && npm ci --ignore-scripts && npm run build` · Start: `cd frontend && npm start`
-- Env: طبق بند ۳ + `BACKEND_INTERNAL_PORT=8000`
-- سپس `staging-smoke.sh` را روی دامنهٔ staging اجرا (خودش PASS/FAIL/BLOCKED هر بند را چاپ می‌کند) و خروجی به ایجنت برمی‌گرداند؛ ایجنت گزارش نهایی را صادر می‌کند.
+اجرای deploy از سندباکس ایجنت **غیرممکن** است (پروب ۲۰۲۶-۱۲-۰۶: `api.render.com` و `onrender.com` هر دو exit 35 — فایروال egress؛ بدون `RENDER_API_KEY`؛ کانکتور Render در Arena موجود نیست). سه مسیر سازگار با مجوز:
 
-**گزینه B:** مالک کلید API با محدودهٔ staging (بدون دسترسی به سرویس Demo) فراهم و مسیر شبکهٔ سندباکس را باز می‌کند — در وضعیت فعلی فایروال، اجرای خودکار همچنان ممکن نیست.
+- **مسیر A — توصیه‌شده (کلید هرگز از ماشین مالک خارج نمی‌شود):** اسکریپت آمادهٔ `render-create-staging.sh` — روی هر ماشین متصل اجرا کنید:
+  `export RENDER_API_KEY=... && ./render-create-staging.sh` (یا اول `--dry-run`).
+  اسکریپت **فقط سرویس جدید می‌سازد** (در صورت وجود هم‌نام: توقف بدون تغییر)، §۳.ب را دقیق پیاده می‌کند، Commit را به `56ac3d8` پین می‌کند، auto-deploy غیرپین‌شده را لغو می‌کند، env دومرحله‌ای را با دامنهٔ واقعی ست می‌کند، منتظر live می‌ماند و سپس health + `staging-smoke.sh` + باتری امنیتی را اجرا و خلاصهٔ گزارش می‌دهد. کلید فقط از env خوانده و هرگز چاپ/لاگ نمی‌شود.
+- **مسیر C — GitHub Actions (اختیاری):** workflow آمادهٔ `.github/workflows/staging-deploy.yml` (فقط `workflow_dispatch` با گارد تأیید) — مالک secret با نام `RENDER_API_KEY` را در تنظیمات Actions مخزن اضافه می‌کند (مسیر امن؛ هرگز در چت نمی‌آید)؛ خروجی به‌صورت artifact ثبت می‌شود. توجه: مخزن عمومی است → لاگ‌ها عمومی‌اند (URL staging در لاگ دیده می‌شود؛ کلید هرگز).
+- **مسیر B — باز شدن egress سندباکس به `api.render.com`/`*.onrender.com` + فراهم شدن کلید:** در وضعیت فعلی فایروال پلتفرم، غیرممکن است.
+- پس از هر مسیر: خروجی کامل (بدون secret) به ایجنت برگردد تا گزارش ده‌بندی + رجیستری تکمیل شود. Staging فقط پس از سبز بودن آزمون‌های واقعی «تأییدشده» اعلام می‌شود، نه صرفاً به‌دلیل موفقیت deploy.
 
 ## ۷. Rollback
 
