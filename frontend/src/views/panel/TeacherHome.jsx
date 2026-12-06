@@ -498,6 +498,7 @@ export default function TeacherHome() {
                   <input
                     className="input"
                     placeholder="پاسخ کوتاه به این نظر…"
+                    aria-label="پاسخ به نظر دانش‌آموز"
                     style={{ flex: 1 }}
                     value={replyText[r.id] || ''}
                     onChange={(e) => setReplyText((t) => ({ ...t, [r.id]: e.target.value }))}

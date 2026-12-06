@@ -92,7 +92,7 @@ export default function Notifications() {
             بستن اعلان فقط نمایش آن را از این فهرست جمع می‌کند و هیچ تراکنش مالی، رزرو یا سابقهٔ آموزشی را حذف نمی‌کند.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           {unreadCount > 0 && (
             <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={markAllRead}>
               <IconCheck size={16} /> خواندن همه ({faNum(unreadCount)})

@@ -861,3 +861,32 @@ select,option,optgroup {font-family:'YekanBakh',var(--font),Tahoma,sans-serif !i
   }
 }
 
+
+/* ==========================================================================
+   Pass 2 mobile fixes (S8-UX-014..018)
+   ========================================================================== */
+@media (max-width: 1100px) {
+  /* chat grid must never let nowrap content force a track wider than the viewport */
+  .chat-wrap { grid-template-columns: minmax(0, 1fr); }
+  .chat-side-panel, .chat-main { min-width: 0; max-width: 100%; }
+}
+
+@media (max-width: 720px) {
+  .segmented { width: 100%; flex-wrap: wrap; }
+  .segmented button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 12px;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (max-width: 460px) {
+  .btn { white-space: normal; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 460px) {
+  .nk-profile-hero__progress .chip { white-space: normal; overflow-wrap: anywhere; }
+  .nk-profile-hero__progress > div { flex-wrap: wrap; }
+}

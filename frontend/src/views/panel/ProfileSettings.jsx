@@ -278,6 +278,7 @@ export default function ProfileSettings() {
                     ref={fileInputRef}
                     type="file"
                     accept="image/*"
+                    aria-label="انتخاب تصویر پروفایل"
                     onChange={handlePhotoUpload}
                     style={{ display: 'none' }}
                   />

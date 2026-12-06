@@ -12,6 +12,11 @@ const snapshot = (slug, schema, label, uid) =>
   db.prepare('INSERT INTO page_versions (page_slug, schema_json, label, created_by) VALUES (?,?,?,?)')
     .run(slug, JSON.stringify(schema), label || '', uid || null).lastInsertRowid;
 
+app.get('/api/pages/public-index', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ pages: db.prepare("SELECT slug, published_title AS title FROM pages WHERE status='published' ORDER BY slug LIMIT 500").all() });
+});
+
 app.get('/api/pages/:slug', (req, res) => {
   res.set('Cache-Control', 'no-store');
   const { slug } = req.params;

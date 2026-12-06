@@ -157,14 +157,17 @@ export function DsLoadingState({ label = 'در حال دریافت اطلاعا�
   );
 }
 
-export function DsKpiCard({ label, value, sub, tone = 'primary', icon: Icon, className = '' }) {
+export function DsKpiCard({ label, value, sub, tone = 'primary', icon, className = '' }) {
+  const Comp = icon;
+  // icon may be a component reference (Analytics/Finance) or a ready JSX element (AcademicReport).
+  const iconNode = typeof icon === 'function' ? <Comp size={18} /> : icon;
   return (
     <div className={`nk-ds-kpi nk-ds-kpi--${tone} ${className}`.trim()}>
       <div className="nk-ds-kpi__top">
         <span className="nk-ds-kpi__label">{label}</span>
-        {Icon && (
+        {iconNode && (
           <span className="nk-ds-kpi__icon" aria-hidden="true">
-            <Icon size={18} />
+            {iconNode}
           </span>
         )}
       </div>

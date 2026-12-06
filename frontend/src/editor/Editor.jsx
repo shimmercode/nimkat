@@ -309,7 +309,7 @@ export default function Editor() {
     <div className="editor">
       <div className="ed-topbar">
         <div className="ed-top-right">
-          <Link to="/" className="ed-logo">نیمکت <span>· ویرایشگر</span></Link>
+          <h1 className="ed-logo-h1"><Link to="/" className="ed-logo">نیمکت <span>· ویرایشگر</span></Link></h1>
           <select aria-label="انتخاب صفحه برای ویرایش" className="ed-page-select" value={slug} onChange={(e) => {
             if (dirty && !window.confirm('تغییرات ذخیره نشده‌اند. از این صفحه خارج می‌شوید؟')) return;
             navigate(`/editor/${e.target.value}`);

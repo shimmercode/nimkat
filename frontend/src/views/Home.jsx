@@ -506,8 +506,8 @@ export default function Home({ initialSchema = null, user = null, preview = fals
               </h2>
             </div>
             <div className="head-arrows" style={{ display: 'flex', gap: 10 }}>
-              <button className="btn-icon-round" type="button" onClick={(e) => e.currentTarget.closest('.container')?.querySelector('.row-scroll')?.scrollBy({ left: 320, behavior: 'smooth' })}><IconArrowRight size={18} /></button>
-              <button className="btn-icon-round" type="button" onClick={(e) => e.currentTarget.closest('.container')?.querySelector('.row-scroll')?.scrollBy({ left: -320, behavior: 'smooth' })}><IconArrowLeft size={18} /></button>
+              <button className="btn-icon-round" type="button" aria-label="اساتید برتر: جلسهٔ پیش" onClick={(e) => e.currentTarget.closest('.container')?.querySelector('.row-scroll')?.scrollBy({ left: 320, behavior: 'smooth' })}><IconArrowRight size={18} /></button>
+              <button className="btn-icon-round" type="button" aria-label="اساتید برتر: جلسهٔ بعد" onClick={(e) => e.currentTarget.closest('.container')?.querySelector('.row-scroll')?.scrollBy({ left: -320, behavior: 'smooth' })}><IconArrowLeft size={18} /></button>
             </div>
           </div>
 
@@ -596,7 +596,7 @@ export default function Home({ initialSchema = null, user = null, preview = fals
                     <div className="t-small t-muted">تا ۵ نفر با یک پرداخت؛ برای هر دوست پیامک دعوت ارسال می‌شود</div>
                   </div>
                 </div>
-                <button type="button" className={`toggle ${friend ? 'is-on' : ''}`} onClick={() => setFriend(!friend)} />
+                <button type="button" className={`toggle ${friend ? 'is-on' : ''}`} onClick={() => setFriend(!friend)} role="switch" aria-checked={friend} aria-label="رزرو دوستانه" />
               </div>
 
               <hr className="divider" />
@@ -857,9 +857,10 @@ export default function Home({ initialSchema = null, user = null, preview = fals
                   </div>
                 ) : (
                   <>
-                    <label className="field-label">شماره موبایل</label>
+                    <label className="field-label" htmlFor="callback-phone">شماره موبایل</label>
                     <div className="callback-form" style={{ marginTop: 8 }}>
                       <input
+                        id="callback-phone"
                         className="input num"
                         placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰"
                         value={phone}

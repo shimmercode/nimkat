@@ -2297,10 +2297,22 @@ optgroup {
   display: flex;
   align-items: center;
   gap: 16px;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
   background: var(--n50, #F3F6F4);
   border: 1px solid var(--border, #D9E1DE);
   border-radius: 16px;
   padding: 14px;
+}
+
+.nk-profile-avatar-preview > div {
+  min-width: 0;
+}
+
+.nk-profile-avatar-preview .chip {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .nk-profile-avatar-preview img {

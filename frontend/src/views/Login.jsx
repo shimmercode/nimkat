@@ -168,7 +168,7 @@ export default function Login() {
 
           {step === 1 && (
             <>
-              <h1 className="t-h2">شماره موبایلت را وارد کن</h1>
+          <h2 className="t-h2">شماره موبایلت را وارد کن</h2>
               <p className="t-muted" style={{ marginTop: 10, lineHeight: 2 }}>
                 کد تأیید ۵ رقمی برایت پیامک می‌شود. حساب نداری؟ همین شماره حساب می‌سازد.
               </p>
@@ -212,7 +212,7 @@ export default function Login() {
 
           {step === 2 && (
             <>
-              <h1 className="t-h2">کد تأیید را وارد کنید</h1>
+              <h2 className="t-h2">کد تأیید را وارد کنید</h2>
               <p className="t-muted" style={{ marginTop: 10, lineHeight: 2 }}>
                 کد ۵ رقمی به شماره‌ی <b className="num" style={{ color: 'var(--ink)' }}>{faNum(mobile)}</b> ارسال شد.{' '}
                 <button type="button" style={{ color: 'var(--primary)', fontWeight: 800 }} onClick={() => setStep(1)}>
@@ -286,7 +286,7 @@ export default function Login() {
 
           {step === 3 && (
             <>
-              <h1 className="t-h2">تکمیل پروفایل</h1>
+              <h2 className="t-h2">تکمیل پروفایل</h2>
               <p className="t-muted" style={{ marginTop: 10, lineHeight: 2 }}>
                 فقط چند قدم دیگر مانده تا اولین نیمکتت را رزرو کنی.
               </p>

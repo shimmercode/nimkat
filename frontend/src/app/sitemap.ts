@@ -22,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/sitemap',
   ].map((p) => ({ url: `${site}${p}`, changeFrequency: 'weekly' }));
 
-  const [blog, classes, teachers] = await Promise.allSettled([
+  const [blog, classes, teachers, publicPages] = await Promise.allSettled([
     blogData('/feed'),
     fetch(`${origin}/api/classes`, { cache: 'no-store', signal: AbortSignal.timeout(4000) }).then((r) =>
       r.ok ? r.json() : null
@@ -30,7 +30,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     fetch(`${origin}/api/teachers`, { cache: 'no-store', signal: AbortSignal.timeout(4000) }).then((r) =>
       r.ok ? r.json() : null
     ),
+    fetch(`${origin}/api/pages/public-index`, { cache: 'no-store', signal: AbortSignal.timeout(4000) }).then((r) =>
+      r.ok ? r.json() : null
+    ),
   ]);
+
+  if (publicPages.status === 'fulfilled' && publicPages.value) {
+    base.push(
+      ...(publicPages.value.pages || []).map((p: { slug: string }) => ({
+        url: `${site}/p/${encodeURIComponent(p.slug)}`,
+        changeFrequency: 'weekly' as const,
+      }))
+    );
+  }
 
   if (blog.status === 'fulfilled' && blog.value) {
     base.push(
