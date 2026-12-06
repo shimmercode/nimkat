@@ -72,9 +72,17 @@ async function proxy(req: NextRequest, context: { params: Promise<{ path?: strin
     }
     forwardHeaders.set('user-agent', 'Nimkat-Next-Proxy/1.0');
 
-    if (req.headers.get('origin')) {
-      forwardHeaders.set('origin', targetUrl.origin);
-    }
+    // S8-UX-020: preserve the client's real identity for the backend —
+    // forwarding the original Origin + the public Host keeps the backend
+    // origin guard and per-IP rate limits effective behind the proxy.
+    const clientHost = req.headers.get('host');
+    if (clientHost) forwardHeaders.set('x-forwarded-host', clientHost);
+    const clientOrigin = req.headers.get('origin');
+    if (clientOrigin) forwardHeaders.set('origin', clientOrigin);
+    const clientXff = req.headers.get('x-forwarded-for');
+    if (clientXff) forwardHeaders.set('x-forwarded-for', clientXff);
+    const clientRealIp = req.headers.get('x-real-ip');
+    if (clientRealIp) forwardHeaders.set('x-real-ip', clientRealIp);
 
     try {
       const res = await fetch(targetUrl.toString(), {
