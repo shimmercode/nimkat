@@ -408,10 +408,10 @@ export function FaqBlock({ node }) {
         <div style={{ gridColumn: 2, gridRow: 1 }}>
           {(d.items || []).map((f, i) => (
             <div className={`faq-item ${open === i ? 'is-open' : ''}`} key={f.q} style={{ marginBottom: 12 }}>
-              <div className="faq-q" onClick={() => setOpen(open === i ? -1 : i)}>
+              <button type="button" className="faq-q" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
                 <span>{f.q}</span>
-                <span className="pm">{open === i ? '−' : '+'}</span>
-              </div>
+                <span className="pm" aria-hidden="true">{open === i ? '−' : '+'}</span>
+              </button>
               <div className="faq-a">{f.a}</div>
             </div>
           ))}

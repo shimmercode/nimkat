@@ -33,6 +33,7 @@ export default function PageTransition({ children }) {
       initial={shouldAnimate ? { opacity: 0.92 } : false}
       animate={{ opacity: 1 }}
       transition={{ duration: shouldAnimate ? 0.18 : 0, ease: [0.22, 1, 0.36, 1] }}
+      id="nk-main"
       className="tw:min-w-0 nk-page-transition"
     >
       {children}

@@ -799,10 +799,10 @@ export default function Home({ initialSchema = null, user = null, preview = fals
           <div style={{ gridColumn: 2, gridRow: 1 }}>
             {FAQS.map((f, i) => (
               <div className={`faq-item ${faqOpen === i ? 'is-open' : ''}`} key={f.q} style={{ marginBottom: 12 }}>
-                <div className="faq-q" onClick={() => setFaqOpen(faqOpen === i ? -1 : i)}>
+                <button type="button" className="faq-q" aria-expanded={faqOpen === i} onClick={() => setFaqOpen(faqOpen === i ? -1 : i)}>
                   <span>{f.q}</span>
-                  <span className="pm">{faqOpen === i ? '−' : '+'}</span>
-                </div>
+                  <span className="pm" aria-hidden="true">{faqOpen === i ? '−' : '+'}</span>
+                </button>
                 <div className="faq-a">{f.a}</div>
               </div>
             ))}
