@@ -13,7 +13,7 @@
 | `NIMKAT_SETTINGS_KEY` | **ضروری در prod** | دقیقاً ۶۴ کاراکتر hex | کلید AES-256-GCM تنظیمات سرویس؛ نامعتبر/ناموجود در prod → **بوت نشد**؛ جدا پشتیبان‌گیری شود (از دست رفتن آن، تنظیمات رمزشده را غیرقابل خواندن می‌کند) |
 | `NIMKAT_DATA_DIR` | اختیاری | مسیر مطلق | پوشهٔ SQLite (`nimkat.db` + WAL)؛ پیش‌فرض پوشهٔ data بک‌اند؛ روی دیسک پایدار باشد |
 | `APP_ORIGINS` | ضروری در prod | لیست با کاما، مبدأ دقیق، بدون wildcard | مرجع مجاز CORS؛ POST با Origin خارج از فهرست → 403 |
-| `TRUST_PROXY` | اختیاری | `loopback` / تعداد hop | فقط برای پروکسی مطمئن که هدرهای forwarded را بازنویسی می‌کند |
+| `TRUST_PROXY` | **=1 (اجباری در معماری embedded؛ start-render خودکار ست می‌کند؛ برای بک‌اند مستقل صریحاً تنظیم شود)** | `1` / `loopback` / CIDR | تعداد hop مورد اعتماد از سرور. **هشدار S8-UX-020:** عدد باید معتبر باشد — رشتهٔ `'1'` در Express 5 به‌عنوان subnet تفسیر و نادیده گرفته می‌شد (coercion عددی اضافه شد)؛ `true` ممنوع است (اعتماد به چپ‌ترین XFF قابل‌جعل). مقدار درست = دقیقاً یک hop (پراکسی Next روی loopback)؛ هویت per-IP لیمترها = ورودی append‌شده توسط edge (Render/Nginx) |
 | `PUBLIC_SITE_URL` | ضروری برای پرداخت | مبدأ HTTPS بدون مسیر | مبنای callback پرداخت |
 | `COOKIE_SECURE` | prod: true | true/false | بدون true، کوکی‌های Secure ارسال نمی‌شوند (ورود تحت HTTPS خراب می‌شود) |
 | `COOKIE_SAME_SITE` | اختیاری | none/lax | `none` فقط برای iframe cross-site |

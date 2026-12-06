@@ -8,7 +8,14 @@ const db = require('./db');
 
 const app = express();
 // Configure only for a controlled reverse proxy that overwrites forwarded headers.
-if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY);
+// S8-UX-020: Express 5 + proxy-addr interpret a numeric STRING like '1' as a subnet
+// rule (trusts nothing), so numeric env values are coerced to real numbers — the
+// embedded single-service deployment passes TRUST_PROXY='1' as a string.
+if (process.env.TRUST_PROXY) {
+  const rawTrustProxy = String(process.env.TRUST_PROXY).trim();
+  const coercedTrustProxy = /^\d+$/.test(rawTrustProxy) ? Number(rawTrustProxy) : rawTrustProxy;
+  app.set('trust proxy', coercedTrustProxy);
+}
 const PORT = process.env.PORT || 8000;
 
 app.use(express.json({ limit: '256kb',verify:(req,res,buf)=>{req.rawBody=buf;} }));

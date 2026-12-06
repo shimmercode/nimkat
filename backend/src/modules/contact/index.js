@@ -14,7 +14,11 @@ module.exports = function registerContactRoutes(app, { db, auth, requireRole }) 
   const LIMIT = Math.max(1, Number(process.env.CONTACT_RATE_LIMIT || 5));
   const hits = new Map();
   const clean = (now) => { for (const [k, v] of hits) if (v.resetAt <= now) hits.delete(k); };
-  const clientKey = (req) => String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim().slice(0, 64);
+  // S8-UX-020: key on the trust-proxy-aware client address (req.ip), never on
+  // client-supplied header entries. With TRUST_PROXY=1 the effective address is
+  // the one appended by the trusted edge (rightmost XFF entry), so spoofed
+  // client-supplied XFF/X-Real-IP values cannot rotate the rate-limit bucket.
+  const clientKey = (req) => String(req.ip || req.socket?.remoteAddress || 'unknown').slice(0, 64);
 
   app.post('/api/contact', (req, res) => {
     const now = Date.now();

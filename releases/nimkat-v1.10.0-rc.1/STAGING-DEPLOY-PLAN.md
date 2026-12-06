@@ -23,7 +23,24 @@
 ## ۳. نیازمندی‌های Persistent Disk و متغیرها
 
 - **Disk:** در پلن رایگان Render دیسک موقت است → دیتابیس staging با هر restart/deploy از seed ساخته می‌شود. برای Smoke کافی است؛ برای دادهٔ واقعی، Persistent Disk (پولی) لازم است ⇒ **نیازمند تأیید هزینه از مالک**.
-- **متغیرهای staging (پروفایل غیر-production، سازگار با smoke):** `NODE_ENV=development`, `NIMKAT_OTP_IP_LIMIT=500` (فعال‌سازی devCode برای آزمون), `COOKIE_SECURE=true COOKIE_SAME_SITE=none COOKIE_PARTITIONED=true`, `APP_ORIGINS=<دامنهٔ staging فرانت>`, `PUBLIC_SITE_URL=<دامنهٔ staging>` و در فرانت `SITE_URL=<دامنهٔ staging>` — فهرست کامل: `ENV-VARIABLES.md`. بدون SMS/درگاه/ClamAV واقعی (ممنوع به‌موجب بند ۷).
+- **متغیرهای staging (پروفایل غیر-production، سازگار با smoke):** `NODE_ENV=development`, `NIMKAT_OTP_IP_LIMIT=500` (فعال‌سازی devCode برای آزمون), `TRUST_PROXY=1` (اجباری — start-render خودکار ست می‌کند؛ سقف per-IP صحیح), `COOKIE_SECURE=true COOKIE_SAME_SITE=none COOKIE_PARTITIONED=true`, `APP_ORIGINS=<دامنهٔ staging فرانت>`, `PUBLIC_SITE_URL=<دامنهٔ staging>` و در فرانت `SITE_URL=<دامنهٔ staging>` — فهرست کامل: `ENV-VARIABLES.md`. بدون SMS/درگاه/ClamAV واقعی (ممنوع به‌موجب بند ۷).
+
+## ۳.ب. تنظیمات دقیق سرویس Staging (تأییدشده با اجرای واقعی، نه صرفاً نام دستورات)
+
+| مورد | مقدار دقیق | یادداشت |
+|---|---|---|
+| Repository | `shimmercode/nimkat` | — |
+| Branch | `arena/a0252607-nimkat` | Auto-Deploy خاموش |
+| Commit | **HEAD جدید شاخه (کامیت ممیزی امنیتی)** — نه `d64dda9`/`fccf0f4` (ناقص: فیکس تماس + coercion در بعد وجود دارد) | دقیق پس از push گزارش می‌شود |
+| Root Directory | `frontend` | — |
+| Build Command | `npm ci --ignore-scripts && npm run build` | `npm run build` شامل `prepare-embedded-backend.cjs` است → بک‌اند embedded کپی می‌شود (اجرای واقعی PASS) |
+| Start Command | `npm start` | = `node scripts/start-render.cjs`؛ **`npx start` کار نمی‌کند** (تست شد — bin ندارد)؛ اجرای واقعی: بک‌اند embedded روی `127.0.0.1:$BACKEND_INTERNAL_PORT` + Next روی `$PORT` |
+| Port / Health Check | Port=`$PORT` (پیش‌فرض Render)؛ Health Check Path=`/` | Next `/` → 200 |
+| ارتباط FE↔BE | پروکسی داخلی `/api/*` → `127.0.0.1:BACKEND_INTERNAL_PORT` (پیش‌فرض 8000)؛ بک‌اند فقط loopback (`BIND_HOST=127.0.0.1` توسط start-render) — تنها `$PORT` از بیرون دیده می‌شود | بک‌اند مستقیم از اینترنت در دسترس نیست (ایزوله شبکه) |
+| Env (بخش staging) | جدول بند ۳ + `TRUST_PROXY=1` | `NIMKAT_SECRET/SETTINGS_KEY` در پروفایل development اجباری نیست؛ برای آماده‌سازی prod: طبق SETUP.md |
+| Persistent Disk | **نداده شود در smoke** — دیسک موقت کافی است؛ در صورت نیاز دادهٔ ماندگار: Disk پولی → تأیید مالک | SQLite تک‌فایل؛ WAL؛ مسیر `NIMKAT_DATA_DIR` |
+| CORS / Cookie | `APP_ORIGINS=<دامنهٔ staging>` + trio `COOKIE_SECURE/SAME_SITE=none/PARTITIONED` | تست 403 evil-origin در smoke |
+| Rollback | Deploy Commit قبلی در داشبورد (immutable deploys) | هیچ وابستگی migration ندارند (SQLite خودکار) |
 
 ## ۴. پشتیبان از اطلاعات و تنظیمات موجود
 
