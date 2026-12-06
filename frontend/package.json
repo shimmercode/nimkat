@@ -1,7 +1,7 @@
 {
   "name": "nimkat-frontend",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.10.0-rc.1",
   "type": "module",
   "description": "Nimkat — Next.js App Router, RTL educational platform",
   "scripts": {

@@ -1,6 +1,6 @@
 {
   "name": "nimkat-backend",
-  "version": "1.0.0",
+  "version": "1.10.0-rc.1",
   "description": "Nimkat platform API - Express + SQLite (auth/OTP, teachers, classes, bookings, chat, club, wallets, panels)",
   "main": "src/server.js",
   "scripts": {

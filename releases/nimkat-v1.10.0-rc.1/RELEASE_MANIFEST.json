@@ -1,0 +1,57 @@
+{
+  "package": "nimkat-release-candidate",
+  "version": "1.10.0-rc.1",
+  "branch": "arena/a0252607-nimkat",
+  "baseCommit": "518f173ae3319f20d5a2017100652a4c2d90c1ce",
+  "generatedAt": "2026-12-06T00:00:00Z",
+  "status": "RELEASE CANDIDATE — awaiting owner approval (no tag, no deploy, no Render change)",
+  "verification": {
+    "backendTests": "123/123 passed (node:test, fresh disposable DB)",
+    "frontendUnitTests": "112/112 passed (13 files, vitest)",
+    "frontendTypecheck": "0 TypeScript errors",
+    "frontendProductionBuild": "48/48 static routes built",
+    "e2eRealBrowser": "57/57 passed (Chromium 153 headless + production build, fresh disposable DB, 1.7m)",
+    "pageAudit": "60/60 route-visits clean (55 routes x roles x 320/768/1280)",
+    "npmAudit": { "backend": "0 vulnerabilities", "frontend": "0 vulnerabilities" },
+    "freshInstallFromZero": "PASS (git clone -> npm ci --ignore-scripts x2 -> build -> run both -> smoke 200/JSON/sitemap/OTP)",
+    "backupRestore": "PASS (atomic backup -> integrity_check ok -> server boots on restored DB with full data)",
+    "lockfiles": "synced to 1.10.0-rc.1, regeneration idempotent",
+    "secretsScan": "no real secrets tracked; only placeholder .env.example files"
+  },
+  "comparisonToS8Baseline": {
+    "e2e": "57/57 == 57/57 (no regression)",
+    "backend": "123/123 == 123/123",
+    "vitest": "112/112 == 112/112",
+    "build": "48 routes == 48 routes"
+  },
+  "knownLimitations": [
+    "Saved-block deletion has no UI; DELETE /api/templates/:id exists and is tested",
+    "E2E does not cover every possible block props combination",
+    "OBS-17 and OBS-5 remain PENDING DEFINITION (owner will provide definitions)",
+    "Production and Render are NOT verified; all green results are local-sandbox only",
+    "ClamAV absence rejects uploads with 503 (fail-closed, no mock-clean fallback)",
+    "Production OTP requires a real SMS adapter; without it login fails with 503 SMS_UNAVAILABLE",
+    "Payment gateway runs as local_dev mock until a real PSP is configured",
+    "Ollama absence disables the automated support path (no crash; escalate to human)",
+    "No ESLint config in repo (typecheck + tests are the quality gates)",
+    "Single-node SQLite; no horizontal scaling",
+    "Append-only loyalty tables require disposable databases for E2E runs"
+  ],
+  "documents": [
+    "RELEASE_NOTES.md",
+    "SETUP.md",
+    "ENV-VARIABLES.md",
+    "BACKUP_RESTORE.md",
+    "STAGING-SMOKE.md",
+    "../../docs/REQUIREMENTS-COMPLETION-MATRIX.md",
+    "../../docs/ux-review/S8-UX-REGISTER.md",
+    "../../docs/session-s8-evidence/SESSION-RECOVERY.md",
+    "../../docs/deploy.md"
+  ],
+  "pendingOwnerApprovals": [
+    "Create tag v1.10.0-rc.1 / official release",
+    "Deploy to staging/Render (separate explicit permission)",
+    "Post-deploy staging smoke execution",
+    "OBS-17 and OBS-5 definitions"
+  ]
+}
