@@ -1,0 +1,50 @@
+# ============================================================================
+# Nimkat staging deploy — OPTIONAL execution path "C" (GitHub Actions).
+# INERT ARTIFACT: GitHub rejects workflow-file pushes from the agent's token
+# (verified 2026-12-06: "refusing to allow a GitHub App to create or update
+# workflow without `workflows` permission"), so THIS FILE IS NOT WIRED UP.
+# To activate path C, the OWNER copies it to `.github/workflows/staging-deploy.yml`
+# and pushes it from their own GitHub access, then adds the repo Actions
+# secret RENDER_API_KEY. Manual dispatch ONLY; the deploy script is
+# create-only and prints no secrets.
+# ============================================================================
+name: nimkat-staging-deploy
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type CREATE-STAGING to confirm'
+        required: true
+        default: ''
+
+jobs:
+  create-and-verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Confirmation guard
+        if: ${{ github.event.inputs.confirm != 'CREATE-STAGING' }}
+        run: |
+          echo "Refusing to run: dispatch input 'confirm' must be exactly CREATE-STAGING."
+          exit 1
+
+      - name: Checkout arena branch
+        uses: actions/checkout@v4
+        with:
+          ref: arena/a0252607-nimkat
+
+      - name: Create, deploy (pinned commit) and verify nimkat-staging
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        run: |
+          cd releases/nimkat-v1.10.0-rc.1
+          LOG="staging-run-$(date -u +%Y%m%dT%H%M%SZ).log"
+          ./render-create-staging.sh 2>&1 | tee "$LOG"
+
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-report
+          path: releases/nimkat-v1.10.0-rc.1/staging-run-*.log
