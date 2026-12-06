@@ -2,7 +2,7 @@
 /* Editor shell — topbar, layers (drag&drop), block library, canvas, versions & templates modals */
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, Link } from '../routing/navigation';
-import { registry, categories, findNode, clone } from '../blocks/registry.js';
+import { registry, categories, findNode, clone, uid } from '../blocks/registry.js';
 import { defaultHomeSchema } from '../blocks/homeSchema.js';
 import { editablePages, defaultApplicationSchema } from '../blocks/pageSchemas.js';
 import { useAuth } from '../auth.jsx';
@@ -63,7 +63,7 @@ function Layers({ store }) {
   );
 }
 
-function BlockLibrary({ store }) {
+function BlockLibrary({ store, savedBlocks = [], onApplySaved }) {
   const { addBlock, selectedId } = store;
   const [openCat, setOpenCat] = useState('ویژه');
   const [query, setQuery] = useState('');
@@ -102,6 +102,23 @@ function BlockLibrary({ store }) {
             {s.label}
           </button>
         ))}
+        {!items.length && <p className="ed-hint">بلوکی با این عنوان پیدا نشد.</p>}
+      </div>
+      <div className="lib-saved">
+        <div className="panel-title">بلوک‌های ذخیره‌شدهٔ من</div>
+        {savedBlocks.length === 0 ? (
+          <p className="ed-hint">هنوز بلوکی ذخیره نشده. یک بلوک را انتخاب و از دکمهٔ «ذخیرهٔ بلوک» در نوار بالا استفاده کنید.</p>
+        ) : (
+          savedBlocks.map((t) => (
+            <div className="ver-row" key={t.id}>
+              <div style={{ minWidth: 0 }}>
+                <b style={{ fontSize: 12.5 }}>{t.name}</b>
+                <div className="t-caption t-muted">{t.created_at?.slice(0, 10)}</div>
+              </div>
+              <button type="button" className="ed-btn" onClick={() => onApplySaved(t)}>افزودن</button>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );
@@ -139,7 +156,36 @@ export default function Editor() {
   const canvasRef = useRef(null);
   const revisionRef=useRef(0),schemaRef=useRef(schema),busyRef=useRef(false);schemaRef.current=schema;
   const [busy,setBusy]=useState(false),[recovery,setRecovery]=useState(null),[panel,setPanel]=useState('canvas');
+  const [savedBlocks,setSavedBlocks]=useState([]);
+  const refreshSavedBlocks=()=>{api('/templates').then((d)=>setSavedBlocks((d.templates||[]).filter((t)=>t.category==='بلوک'))).catch(()=>{});};
   const recoveryKey=`nimkat-editor:${user?.id}:${slug}`;
+
+  const applySavedBlock=(t)=>{
+    const src=t?.schema?.root?.children?.[0];
+    if(!src){toast('قالب این بلوک معتبر نیست','err');return;}
+    store.apply((s)=>{
+      const copy=clone(src);
+      (function regen(n){n.id=uid();(n.children||[]).forEach(regen);})(copy);
+      let container=s.root;let idx=-1;
+      if(selectedId){const f=findNode(s.root,selectedId);if(f){if(registry[f.node.type]?.container)container=f.node;else if(f.parent){container=f.parent;idx=f.parent.children.findIndex((k)=>k.id===selectedId);}}}
+      (container.children||(container.children=[])).splice(idx+1,0,copy);
+    });
+    toast(`بلوک «${t.name}» اضافه شد`);
+  };
+
+  const saveSelectedBlock=async()=>{
+    if(!selectedId){toast('ابتدا یک بلوک را انتخاب کنید','err');return;}
+    const found=findNode(schema.root,selectedId);
+    if(!found){toast('بلوک انتخابی پیدا نشد','err');return;}
+    const name=(window.prompt('نام این بلوک برای ذخیره:')||'').trim();
+    if(!name)return;
+    const node=clone(found.node);
+    try{
+      await api('/templates',{method:'POST',body:{name:name.slice(0,60),category:'بلوک',schema:{root:{id:'root',type:'page',props:{title:name.slice(0,150)},style:{desktop:{},tablet:{},mobile:{}},children:[node]}}}});
+      toast('بلوک ذخیره شد ✓');
+      refreshSavedBlocks();
+    }catch(e){toast(e.message||'ذخیرهٔ بلوک انجام نشد','err');}
+  };
 
   const vpWidth = breakpoint === 'desktop' ? 1280 : breakpoint === 'tablet' ? 768 : 375;
 
@@ -175,6 +221,7 @@ export default function Editor() {
     loadSchema(slug === 'home' ? defaultHomeSchema() : defaultApplicationSchema(slug));
     setStatus('draft');revisionRef.current=0;setRecovery(null);
     api('/pages').then(d=>{if(active)setCustomPages(d.pages||[]);}).catch(()=>{});
+    refreshSavedBlocks();
     api(`/pages/${slug}?preview=1`).then((d) => {
       if(active){revisionRef.current=d.page?.revision||0;if(d.page){loadSchema(d.page.schema);setStatus(d.page.status);}try{const saved=JSON.parse(localStorage.getItem(recoveryKey)||'null');setRecovery(saved?.schema?saved:null);}catch{setRecovery(null);}setPageReady(true);}
     }).catch((e) => { if (active) setLoadError(e.message || 'خطا در بارگذاری صفحه'); });
@@ -282,6 +329,7 @@ export default function Editor() {
           <button type="button" onClick={undo} disabled={!canUndo()} title="بازگردانی (Ctrl+Z)">↶</button>
           <button type="button" onClick={redo} disabled={!canRedo()} title="دوباره (Ctrl+Shift+Z)">↷</button>
           <button type="button" className="ed-btn" onClick={()=>setModal('newPage')}>صفحهٔ جدید</button>
+          <button type="button" className="ed-btn" disabled={!selectedId} onClick={saveSelectedBlock} title="ذخیرهٔ بلوک انتخابی به‌عنوان الگو">ذخیرهٔ بلوک</button>
           <button type="button" className="ed-btn" onClick={openVersions}>نسخه‌ها</button>
           <button type="button" className="ed-btn" onClick={openTemplates}>قالب‌ها</button>
           <button type="button" className="ed-btn" onClick={() => setModal('saveTemplate')}>ذخیره به‌عنوان قالب</button>
@@ -295,7 +343,7 @@ export default function Editor() {
       <nav className="ed-mobile-nav" aria-label="بخش‌های ویرایشگر">{[['layers','بلوک‌ها و لایه‌ها'],['canvas','بوم'],['inspector','تنظیمات']].map(([id,label])=><button key={id} className="ed-btn" aria-pressed={panel===id} onClick={()=>setPanel(id)}>{label}</button>)}</nav>
       <div className={`ed-main ed-panel-${panel}`}>
         <div className="ed-side right">
-          <BlockLibrary store={store} />
+          <BlockLibrary store={store} savedBlocks={savedBlocks} onApplySaved={applySavedBlock} />
           <Layers store={store} />
         </div>
 

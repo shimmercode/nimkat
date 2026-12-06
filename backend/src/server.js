@@ -499,6 +499,7 @@ app.post('/api/callback', (req, res) => {
 /* ---------- content module: pages, versions and templates ---------- */
 require('./modules/content/routes')(app, { db, auth, requireRole, J });
 require('./modules/content/media')(app,{db,auth,requireRole});
+require('./modules/contact')(app, { db, auth, requireRole });
 
 /* ---------- student panel ---------- */
 app.get('/api/panel/student',auth,requireRole('student','parent'),panel.overview);
