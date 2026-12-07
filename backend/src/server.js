@@ -278,18 +278,23 @@ const IRAN_PROVINCE_MARKERS = [
   ['بیرجند', 59.22, 32.86], ['ایلام', 46.42, 33.64], ['یاسوج', 51.61, 30.66], ['بجنورد', 57.34, 37.47],
 ];
 app.get('/api/teachers/distribution', (req, res) => {
-  const rows = db.prepare('SELECT areas FROM teachers').all();
+  const rows = db.prepare('SELECT id, name, areas FROM teachers').all();
   const counts = new Map();
+  const perProvince = new Map();
   let onlineOnly = 0;
   for (const t of rows) {
     const a = String(t.areas || '');
     const hit = IRAN_PROVINCE_MARKERS.find(([p]) => a.includes(p));
-    if (hit) counts.set(hit[0], (counts.get(hit[0]) || 0) + 1);
+    if (hit) {
+      counts.set(hit[0], (counts.get(hit[0]) || 0) + 1);
+      if (!perProvince.has(hit[0])) perProvince.set(hit[0], []);
+      perProvince.get(hit[0]).push({ id: t.id, name: t.name });
+    }
     else onlineOnly += 1;
   }
   const provinces = IRAN_PROVINCE_MARKERS
     .filter(([p]) => counts.get(p))
-    .map(([p, lat, lon]) => ({ province: p, count: counts.get(p), lat, lon }));
+    .map(([p, lon, lat]) => ({ province: p, count: counts.get(p), lat, lon, teachers: perProvince.get(p) || [] }));
   res.json({ provinces, onlineOnly, total: rows.length });
 });
 

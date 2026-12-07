@@ -1,6 +1,7 @@
 'use client';
 import ClubTeaser from '../components/ClubTeaser.jsx';
 import BlogTeasers from '../components/BlogTeasers.jsx';
+import TeachersMapSection from '../components/TeachersMapSection.jsx';
 import HeroSearch from '../components/HeroSearch.jsx';
 import HorizontalCarousel from '../components/HorizontalCarousel.jsx';
 import FirstRegistrationPromoModal from '../components/FirstRegistrationPromoModal.jsx';
@@ -389,6 +390,9 @@ export default function Home({ initialSchema = null, user = null, preview = fals
           ))}
         </div>
       </section>
+
+      {/* ============ TEACHERS MAP (real aggregated data + province → teacher selection — بازیابی مأموریت ۲۷) ============ */}
+      <TeachersMapSection />
 
       {/* ============ INTRO VIDEO (text-free placeholder — thumbnail + play only) ============ */}
       <section className="section-tight" id="intro-video">

@@ -1,9 +1,8 @@
 import {test, expect} from '@playwright/test';
 
-/* مأموریت ۲۶ — بازگردانی طراحی به نسخهٔ سالم RC v1.10.0-rc.1 به درخواست مالک:
-   بخش‌های بازطراحی خانه (بنرها، نقشهٔ ایران، اسلایدر نظرات API-محور، پیشنهاد استادان)
-   به وضعیت RC برگشته‌اند؛ آزمون‌های B-A8/* منسوخ شده‌اند و به‌صورت skip با دلیل ثبت می‌شوند
-   (حذف نشده‌اند تا ردپای آن‌ها در گزارش باقی بماند). B-A3/A4/A5/A6/A7 همچنان معتبرند.
+/* مأموریت ۲۶: بازگردانی خانه به RC — B-A8/1 (بنرها) و B-A8/3..6 (اسلایدر نظرات) skip ماندند.
+   مأموریت ۲۷ (به انتخاب مالک): نقشهٔ ایران + ماسکات به‌عنوان تجربهٔ کامل بازیابی شدند؛
+   بنابراین B-A8/2 و B-A8/7 دوباره فعال‌اند. B-A3/A4/A5/A6/A7 معتبرند.
    ---------------------------------------------------------------
    B-A3..A8 — گروه B-A سند ۲۰ آبان (Ledger):
    B-A3 ده حالت دکمه / B-A4 عمق کارت‌ها / B-A5 سلسله‌مراتب بصری /
@@ -44,7 +43,7 @@ test.skip('B-A8/1 home banners: two real CTA links with product destinations', a
 });
 
 /* ============ B-A8: نقشهٔ ایران با دادهٔ واقعی ============ */
-test.skip('B-A8/2 Iran map: real aggregated markers from DB, legend, privacy note', async ({ page }) => {
+test('B-A8/2 Iran map: real aggregated markers from DB, legend, privacy note', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const api = await page.request.get(`${base}/api/teachers/distribution`);
@@ -154,7 +153,7 @@ test.skip('B-A8/6 testimonials error: role=alert, retry button, no fake data', a
 });
 
 /* ============ B-A8: وضعیت error نقشه ============ */
-test.skip('B-A8/7 map error state: alert + retry', async ({ page }) => {
+test('B-A8/7 map error state: alert + retry', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.route('**/api/teachers/distribution*', (route) => route.abort('connectionrefused'));
   await page.goto('/');

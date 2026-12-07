@@ -1,0 +1,66 @@
+/* ============ الحاقیهٔ خانهٔ نیمکت — مأموریت ۲۷ (بازیابی تجربهٔ کامل) ============
+   فقط بخش‌های بازیابی‌شدهٔ تاریخی: ماسکات + نقشهٔ ایران (+ پنل انتخاب استاد و ماسکات شناور). */
+
+/* ---------- ماسکات ---------- */
+.nk-mascot { display: block; }
+
+/* ---------- نقشهٔ ایران ---------- */
+.nk-iran-map { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.nk-iran-map__svg { width: 100%; max-width: 660px; height: auto; }
+.nk-iran-map__marker { cursor: default; }
+.nk-iran-map__marker circle:first-child { transition: opacity .15s ease; }
+.nk-iran-map__marker:hover circle:first-child { opacity: 0.34; }
+.nk-iran-map__marker.is-selectable { cursor: pointer; }
+.nk-iran-map__marker.is-selected circle:first-child { opacity: 0.42; animation: nk-map-pulse 1.6s ease-in-out infinite; }
+.nk-iran-map__legend { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0; margin: 0; list-style: none; }
+.nk-iran-map__chip {
+  display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--n200);
+  border-radius: 999px; padding: 6px 14px; background: var(--white); cursor: default;
+  font: inherit; line-height: 1.7;
+}
+button.nk-iran-map__chip { cursor: pointer; min-height: 36px; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
+button.nk-iran-map__chip:hover { border-color: var(--primary); background: var(--secondary-50); }
+button.nk-iran-map__chip:focus-visible { outline: var(--focus-ring, 2px solid var(--primary)); outline-offset: 2px; }
+button.nk-iran-map__chip.is-selected { background: var(--primary); border-color: var(--primary); }
+button.nk-iran-map__chip.is-selected b { color: var(--white); }
+button.nk-iran-map__chip.is-selected .num { color: var(--secondary-50); }
+button.nk-iran-map__chip.is-selected { transform: translateY(-1px); }
+.nk-iran-map__chip b { color: var(--primary-900); }
+.nk-iran-map__chip .num { color: var(--accent-600, var(--accent)); font-weight: 800; }
+.nk-map-online-note { text-align: center; color: var(--n700); font-size: 13px; }
+@keyframes nk-map-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+
+/* ---------- پنل انتخاب استاد از نقشه (مأموریت ۲۷) ---------- */
+.nk-map-teachers {
+  margin: 16px auto 0; max-width: 660px; background: var(--white);
+  border: 1px solid var(--n200); border-radius: var(--r-lg, 20px); padding: 20px 24px;
+}
+.nk-map-teachers h3 { font-size: 16px; color: var(--primary-900); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nk-map-teachers__count { font-size: 13px; color: var(--n700); font-weight: 700; }
+.nk-map-teachers__list { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 14px 0 0; list-style: none; }
+.nk-map-teacher {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; min-height: 44px;
+  border: 1px solid var(--n200); border-radius: 999px; background: var(--white);
+  color: var(--primary-900); font-weight: 700; font-size: 14px;
+  transition: border-color .15s ease, background .15s ease;
+}
+.nk-map-teacher:hover { border-color: var(--primary); background: var(--secondary-50); }
+.nk-map-teacher:focus-visible { outline: var(--focus-ring, 2px solid var(--primary)); outline-offset: 2px; }
+.nk-map-teacher span { color: var(--accent-600, var(--accent)); }
+
+/* ---------- ماسکات شناور پایین صفحه (مأموریت ۲۷) ---------- */
+/* سمت inline-end (چپ در RTL) تا با دکمهٔ پشتیبانی (راست) تداخل نکند؛
+   84px از پایین تا هم با چیپ بازگشایی پرومو (bottom:24 چپ) هم با BottomNav موبایل تداخل نکند */
+.nk-mascot-float {
+  position: fixed; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); inset-inline-end: 14px; z-index: 60;
+  pointer-events: none; opacity: 1; transition: opacity .25s ease;
+}
+.nk-mascot-float.is-loading { opacity: 0; }
+.nk-mascot-float .nk-mascot { filter: drop-shadow(0 6px 14px rgb(5 61 41 / .18)); animation: nk-mascot-bob 3.4s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes nk-mascot-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-7px) rotate(-2.2deg); }
+  70% { transform: translateY(-2px) rotate(2deg); }
+}
+@media (max-width: 900px) { .nk-mascot-float { inset-inline-end: 10px; } .nk-mascot-float .nk-mascot { width: 56px; height: 56px; } }
+@media (prefers-reduced-motion: reduce) { .nk-mascot-float .nk-mascot { animation: none; } .nk-iran-map__marker.is-selected circle:first-child { animation: none; } }

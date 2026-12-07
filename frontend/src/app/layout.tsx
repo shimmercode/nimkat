@@ -11,6 +11,7 @@ import '../styles/journal.css';
 import '../styles/community.css';
 import '../styles/loyalty.css';
 import '../styles/onboarding.css';
+import '../styles/home-addons.css';
 import '../styles/responsive.css';
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', interactiveWidget: 'resizes-content' };

@@ -55,4 +55,4 @@ frontend/playwright-report/
 audit-reports/**/screenshots/
 
 # مأموریت ۲۶ — شواهد runtime (اسکرین‌شات‌های preview) خارج از repo/ZIP
-preview-shots/
+preview-shots*/
