@@ -149,6 +149,24 @@ function chatModule(app, { db, auth, requireRole, settings, events, now = Date.n
     if (now() - (typingLimits.get(key) || 0) >= 1500) { typingLimits.set(key, now()); events.emit(members(room.id).filter((uid) => uid !== req.user.id), 'chat.typing', { roomId: room.id, name: req.user.name, expiresAt: now() + 5000 }); }
     res.json({ ok: true });
   }));
+  /* B-S5 (سند ۲۰ آبان): واکنش به پیام — toggle واقعی روی chat_reactions؛
+     فقط اعضای گفتگو، پیام حذف‌شده قابل واکنش نیست، نتیجهٔ شمارش برمی‌گردد. */
+  app.post('/api/chats/:id/messages/:messageId/react', auth, safe((req, res) => {
+    const room = roomFor(req.params.id, req.user.id);
+    if (room.closes_at && room.closes_at <= now()) throw error('مهلت فعالیت این گفتگو تمام شده است.', 403);
+    const mid = Number(req.params.messageId);
+    if (!Number.isSafeInteger(mid)) throw error('شناسهٔ پیام معتبر نیست.');
+    const post = db.prepare('SELECT id,deleted_at FROM chat_posts WHERE id=? AND room_id=?').get(mid, room.id);
+    if (!post || post.deleted_at) throw error('پیام پیدا نشد.', 404);
+    const result = db.transaction(() => {
+      const existing = db.prepare('SELECT 1 AS x FROM chat_reactions WHERE message_id=? AND user_id=?').get(mid, req.user.id);
+      if (existing) db.prepare('DELETE FROM chat_reactions WHERE message_id=? AND user_id=?').run(mid, req.user.id);
+      else db.prepare('INSERT INTO chat_reactions(message_id,user_id,created_at) VALUES(?,?,?)').run(mid, req.user.id, now());
+      return { liked: !existing, likes: db.prepare('SELECT COUNT(*) n FROM chat_reactions WHERE message_id=?').get(mid).n };
+    })();
+    events.emit(members(room.id), 'chat.message', { roomId: room.id });
+    res.json(result);
+  }));
   app.post('/api/chats/:id/messages/:messageId/report', auth, safe((req, res) => {
     roomFor(req.params.id, req.user.id);
     const message = db.prepare('SELECT * FROM chat_posts WHERE id=? AND room_id=?').get(req.params.messageId, req.params.id);

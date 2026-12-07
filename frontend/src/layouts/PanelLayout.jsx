@@ -141,6 +141,17 @@ export default function PanelLayout({ role: propRole = '', variant = '', childre
   const nav = isAdmin ? ADMIN_NAV : isParent ? PARENT_NAV : isTeacher ? TEACHER_NAV : STUDENT_NAV;
   const roleLabel = isAdmin ? 'مدیریت کل' : isParent ? 'پنل والد' : isTeacher ? 'پنل استاد' : 'پنل شاگرد';
 
+  /* B-S3 (سند ۲۰ آبان): Bottom Navigation نقش‌محور — از همان منوی نقش واقعی مشتق می‌شود
+     (بدون دادهٔ نمایشی)؛ حداکثر ۵ مورد، فقط در عرض موبایل نمایش داده می‌شود. */
+  const flatNav = nav.flatMap((g) => g.items);
+  const bottomItems = [];
+  for (const it of flatNav) {
+    if (bottomItems.some((x) => x.to === it.to || x.label === it.label)) continue;
+    if (it.soft || it.badge === 'به‌زودی') continue;
+    bottomItems.push(it);
+    if (bottomItems.length >= 5) break;
+  }
+
   useEffect(() => {
     if (!user || isAdmin || isParent) return;
     let alive = true;
@@ -392,6 +403,22 @@ export default function PanelLayout({ role: propRole = '', variant = '', childre
         {/* content (left) */}
         <main style={{ minWidth: 0 }}>{children}</main>
       </div>
+
+      {/* B-S3: ناوبری پایین نقش‌محور — فقط موبایل */}
+      <nav className="panel-bottom-nav" aria-label="ناوبری پایین پنل">
+        {bottomItems.map(({ to, label, icon: Icon, end }) => (
+          <NavLink
+            key={`${to}-${label}`}
+            to={to}
+            end={end}
+            className={({ isActive }) => `panel-bottom-item ${isActive ? 'is-active' : ''}`}
+            aria-label={label}
+          >
+            <Icon size={22} />
+            <span>{label}</span>
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }

@@ -14,7 +14,7 @@ function materialsModule(app,{db,auth,requireRole,settings,education,now=Date.no
  CREATE INDEX IF NOT EXISTS materials_owner ON learning_materials(owner_id);
  CREATE INDEX IF NOT EXISTS materials_occurrence ON learning_materials(occurrence_id,created_at);`);
  let scanning=0;
- const scan=scanner||(async data=>{if(!settings.get('materials').config.enabled)fail('اسکنر فایل فعال نیست؛ مدیر باید سرویس را متصل و آزمایش کند.',503);await clamScan(data);if(!settings.get('materials').config.enabled)fail('انتشار فایل غیرفعال شده است.',503);});
+ const scan=scanner||(async data=>{if(!settings.get('materials').config.enabled)fail('اسکنر فایل فعال نیست؛ مدیر باید سرویس را متصل و آزمایش کند.',503);try{await clamScan(data);}catch(e){fail('سرویس اسکن امنیتی (ClamAV) در دسترس نیست؛ مدیر باید آن را متصل و آزمایش کند.',503);}if(!settings.get('materials').config.enabled)fail('انتشار فایل غیرفعال شده است.',503);});
  const booked=(uid,oid)=>!!db.prepare("SELECT 1 FROM booking_occurrences bo JOIN bookings b ON b.id=bo.booking_id WHERE bo.occurrence_id=? AND b.user_id=? AND b.schema_version=2 AND b.status='confirmed'").get(oid,uid);
  const teacherOwns=(uid,oid)=>!!db.prepare("SELECT 1 FROM class_occurrences o JOIN teacher_accounts a ON a.teacher_id=o.teacher_id WHERE o.id=? AND a.user_id=? AND a.status='approved'").get(oid,uid);
  function allowed(user,oid){if(user.role==='admin')return true;if(user.role==='teacher')return teacherOwns(user.id,oid);if(user.role==='student')return booked(user.id,oid);if(user.role==='parent')return db.prepare("SELECT student_id FROM parent_links WHERE parent_id=? AND status='active'").all(user.id).some(l=>education.canRead(user.id,l.student_id,'files')&&booked(l.student_id,oid));return false;}
