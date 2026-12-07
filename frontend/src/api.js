@@ -24,7 +24,9 @@ async function refreshSession() {
       if (me.ok && (await me.json()).user) return true;
       const response = await request('/auth/refresh', { method: 'POST' });
       if (response.status >= 500) throw new Error('ارتباط با سرور نشست موقتاً برقرار نیست؛ دوباره تلاش کنید.');
-      return response.ok;
+      const ok = response.ok;
+      if (ok) inFlightGets.clear(); // هویت چرخید؛ GETهای هم‌زمانِ نشست قبلی دیگر معتبر نیستند.
+      return ok;
     };
     refreshPending = (typeof navigator !== 'undefined' && navigator.locks
       ? navigator.locks.request('nimkat-session-refresh', refresh)
@@ -66,7 +68,13 @@ async function performApi(path, { method = 'GET', body, headers, raw = false, re
     error.code = data.code;
     throw error;
   }
-  if (['/auth/otp/verify', '/auth/logout', '/auth/logout-all'].includes(path)) sessionRevision++;
+  if (['/auth/otp/verify', '/auth/logout', '/auth/logout-all'].includes(path)) {
+    /* ممیزی نهایی (بند ۳ چک‌لیست – اصلاح): تغییر هویت نشست یعنی هر GET هم‌زمانِ در جریان
+       (مثل /auth/me بوت‌استرپ مهمان) پاسخش برای هویت جدید باطل است؛ caller بعدی باید
+       درخواست تازه بزند، نه اینکه به نتیجهٔ نشست قبلی join کند. */
+    sessionRevision++;
+    inFlightGets.clear();
+  }
   return data;
 }
 
