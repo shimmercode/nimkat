@@ -1,0 +1,2 @@
+# Files excluded from release archives (git archive). Stale snapshot from an earlier era — kept in history only.
+releases/ export-ignore
