@@ -3,6 +3,7 @@ import ClubTeaser from '../components/ClubTeaser.jsx';
 import TestimonialsSlider from '../components/TestimonialsSlider.jsx';
 import HomeBanners from '../components/HomeBanners.jsx';
 import TeachersMapSection from '../components/TeachersMapSection.jsx';
+import TopTeachersSection from '../components/TopTeachersSection.jsx';
 import BlogTeasers from '../components/BlogTeasers.jsx';
 import HeroSearch from '../components/HeroSearch.jsx';
 import HorizontalCarousel from '../components/HorizontalCarousel.jsx';
@@ -37,30 +38,7 @@ const QUICK_LINKS = [
   { icon: IconCrown, illust: qlRecords, title: 'رکوردها', sub: 'آمار نیمکت', to: '/#stats', orange: false, pin: true },
 ];
 
-const SUBJECT_FILTERS = ['همه', 'ریاضی', 'فیزیک', 'زبان انگلیسی', 'ادبیات', 'عربی', 'علوم', 'برنامه‌نویسی'];
 
-const TOP_TEACHERS = [
-  {
-    id: 1, name: 'سارا محمدی', letter: 'س', color: 'orange', subject: 'ریاضی — متوسطه اول', rank: 1, rating: '۴٫۹',
-    badges: ['پرفروش', 'وقت‌شناس'], classes: '۱۸۴', students: '۳۹۲', score: '۴٫۹', subjectKey: 'ریاضی',
-  },
-  {
-    id: 2, name: 'امیر رضایی', letter: 'ا', color: 'green', subject: 'فیزیک — کنکور', rank: 2, rating: '۴٫۹۵',
-    badges: ['پرطرفدار', 'متخصص'], classes: '۲۲۱', students: '۵۰۸', score: '۴٫۹۵', subjectKey: 'فیزیک',
-  },
-  {
-    id: 3, name: 'نگار سلطانی', letter: 'ن', color: 'green', subject: 'زبان انگلیسی', rank: 3, rating: '۴٫۸۷',
-    badges: ['مکالمه', 'کودکان'], classes: '۱۶۷', students: '۳۴۲', score: '۴٫۸۷', subjectKey: 'زبان انگلیسی',
-  },
-  {
-    id: 6, name: 'حسین نوری', letter: 'ح', color: 'green', subject: 'ریاضی — کنکور', rank: null, rating: '۵',
-    badges: ['رتبه برتر', 'نخبه'], classes: '۲۹۸', students: '۷۴۱', score: '۵', subjectKey: 'ریاضی',
-  },
-  {
-    id: 7, name: 'مریم کاظمی', letter: 'م', color: 'orange', subject: 'ادبیات — متوسطه', rank: null, rating: '۴٫۹۲',
-    badges: ['خلاق', 'صبور'], classes: '۱۵۶', students: '۲۸۹', score: '۴٫۹۲', subjectKey: 'ادبیات',
-  },
-];
 
 const TOP_STUDENTS = [
   { name: 'آرمین رستمی', letter: 'آ', color: 'orange', grade: 'پایه نهم', score: '۴٫۹۵', classes: '۴۸', rank: 1, avatar: '/images/avatars/student-1.svg' },
@@ -295,7 +273,6 @@ export default function Home({ initialSchema = null, user = null, preview = fals
       active = false;
     };
   }, [preview]);
-  const [subject, setSubject] = useState('همه');
   const [faqOpen, setFaqOpen] = useState(0);
   const [seat, setSeat] = useState(7);
   const [sessions, setSessions] = useState(8);
@@ -494,43 +471,8 @@ export default function Home({ initialSchema = null, user = null, preview = fals
         </div>
       </section>
 
-      {/* ============ TOP TEACHERS ============ */}
-      <section className="section" id="top-teachers">
-        <div className="container">
-          <div className="section-head">
-            <div className="titles">
-              <span className="eyebrow orange">اساتید برتر هفته</span>
-              <h2 className="section-title">
-                اساتیدی که این هفته <span className="hl-orange">درخشیدند</span>
-              </h2>
-            </div>
-            <div className="head-arrows" style={{ display: 'flex', gap: 10 }}>
-              <button className="btn-icon-round" type="button" aria-label="اساتید برتر: جلسهٔ پیش" onClick={(e) => e.currentTarget.closest('.container')?.querySelector('.row-scroll')?.scrollBy({ left: 320, behavior: 'smooth' })}><IconArrowRight size={18} /></button>
-              <button className="btn-icon-round" type="button" aria-label="اساتید برتر: جلسهٔ بعد" onClick={(e) => e.currentTarget.closest('.container')?.querySelector('.row-scroll')?.scrollBy({ left: -320, behavior: 'smooth' })}><IconArrowLeft size={18} /></button>
-            </div>
-          </div>
-
-          <div className="sort-row" style={{ marginBottom: 22, justifyContent: 'flex-start' }}>
-            {SUBJECT_FILTERS.map((s) => (
-              <button key={s} type="button" className={`chip ${subject === s ? 'is-active' : 'outline'}`} onClick={() => setSubject(s)}>
-                {s}
-              </button>
-            ))}
-          </div>
-
-          <div className="row-scroll">
-            {TOP_TEACHERS.filter((t) => subject === 'همه' || t.subjectKey === subject).map((t) => (
-              <TeacherCard t={t} key={t.name} />
-            ))}
-          </div>
-
-          <div style={{ textAlign: 'center', marginTop: 32 }}>
-            <Link to="/classes" className="btn btn-orange btn-lg">
-              شروع رزرو کلاس با این اساتید <IconArrowLeft size={19} />
-            </Link>
-          </div>
-        </div>
-      </section>
+      {/* ============ TOP TEACHERS (real suggestions — B-S4) ============ */}
+      <TopTeachersSection />
 
       {/* ============ TOP STUDENTS (horizontal carousel on every device) ============ */}
       <section className="section-tight" id="top-students">

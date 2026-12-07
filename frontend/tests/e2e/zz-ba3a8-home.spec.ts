@@ -235,8 +235,9 @@ test('B-A5/1 visual hierarchy: single h1, structured h2 sections, distinct CTA l
   await expect(page.locator('h1')).toHaveCount(1);
   expect(await page.locator('h2').count()).toBeGreaterThanOrEqual(3);
   // CTA اولیه در برابر ثانویه: پس‌زمینهٔ متفاوت = تفکیک سلسله‌مراتب
+  // (پس از B-S4 دادهٔ پیشنهادها واقعی شد و CTA ثانویهٔ بخش جدید outline است)
   const primary = page.locator('.btn.btn-primary').first();
-  const secondary = page.locator('.btn.btn-outline-green').first();
+  const secondary = page.locator('.btn.btn-outline').first();
   await expect(primary).toBeVisible();
   await expect(secondary).toBeVisible();
   const pbg = await primary.evaluate((el) => getComputedStyle(el).backgroundColor);

@@ -191,26 +191,26 @@ const teacherCard = (t) => ({
   price: t.price, month_badge: t.month_badge, badges: J(t.badges, []),
 });
 
+/* B-S4 (سند ۲۰ آبان): پیشنهاد استادان — «سه برتر + سه سفارشی» کامل و واقعی:
+   برترها از پرچم واقعی month_badge و سپس امتیاز/شمار نظرات واقعی مشتق می‌شوند
+   (هیچ شناسه یا برچسب ثابتی وجود ندارد)؛ سفارشی‌ها از دادهٔ واقعی با معیارهای
+   متفاوت انتخاب می‌شوند و هرگز با برترها هم‌پوشانی ندارند. */
 function buildSuggestedTeachers(teachers, { subject } = {}) {
-  const byId = new Map(teachers.map((t) => [t.id, t]));
-  const baseMeta = [
-    { id: 1, badge: 'برتر ماه', tone: 'dark' },
-    { id: 2, badge: 'برتر ماه', tone: 'dark' },
-    { id: 4, badge: 'برتر ماه', tone: 'dark' },
-    { id: 3, badge: 'مناسب سطح شما', tone: 'soft-orange' },
-    { id: 5, badge: 'نزدیک محل شما', tone: 'soft' },
-  ];
-  const items = baseMeta
-    .map((meta) => {
-      const t = byId.get(meta.id);
-      if (!t) return null;
-      return {
-        ...teacherCard(t),
-        badge: meta.badge,
-        tone: meta.tone,
-      };
-    })
-    .filter(Boolean);
+  const ranked = [...teachers].sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.reviews_count || 0) - (a.reviews_count || 0));
+  const monthly = ranked.filter((t) => t.month_badge === 1);
+  const top = [...monthly, ...ranked.filter((t) => !monthly.includes(t))].slice(0, 3)
+    .map((t) => ({ ...teacherCard(t), badge: t.month_badge === 1 ? 'برتر ماه' : 'از برترین‌ها', tone: 'dark' }));
+  const rest = ranked.filter((t) => !top.some((x) => x.id === t.id));
+  const customPicks = [
+    rest.find((t) => (t.reviews_count || 0) === Math.max(...rest.map((x) => x.reviews_count || 0))),
+    [...rest].sort((a, b) => (a.price || 0) - (b.price || 0))[0],
+    [...rest].sort((a, b) => b.id - a.id)[0],
+  ]
+    .filter(Boolean)
+    .filter((t, i, arr) => arr.findIndex((x) => x.id === t.id) === i)
+    .slice(0, 3)
+    .map((t) => ({ ...teacherCard(t), badge: 'پیشنهاد نیمکت', tone: 'soft' }));
+  const items = [...top, ...customPicks];
   if (subject && subject !== 'همه') {
     const normSub = normalizeFaSearch(subject);
     items.sort((a, b) => {
@@ -283,6 +283,13 @@ app.get('/api/teachers/distribution', (req, res) => {
     .filter(([p]) => counts.get(p))
     .map(([p, lat, lon]) => ({ province: p, count: counts.get(p), lat, lon }));
   res.json({ provinces, onlineOnly, total: rows.length });
+});
+
+/* B-S4 (سند ۲۰ آبان): سه برتر + سه سفارشی از دادهٔ واقعی (بدون دادهٔ نمایشی) */
+app.get('/api/teachers/suggestions', (req, res) => {
+  const all = db.prepare('SELECT * FROM teachers').all();
+  const items = buildSuggestedTeachers(all, { subject: req.query.subject });
+  res.json({ top: items.filter((t) => t.tone === 'dark').slice(0, 3), custom: items.filter((t) => t.tone === 'soft').slice(0, 3) });
 });
 
 app.get('/api/teachers/:id', (req, res) => {

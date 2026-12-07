@@ -109,3 +109,26 @@
   .nk-home-banner { flex-wrap: wrap; }
   .nk-home-banner__cta { margin-inline-start: 0; width: 100%; justify-content: flex-start; }
 }
+
+/* ---------- B-S4: کارت‌های پیشنهاد استادان (سه برتر + سه سفارشی) ---------- */
+.nk-sugg-group-title { font-size: 15px; font-weight: 800; color: var(--primary-900); margin: 18px 0 10px; }
+.nk-sugg-card {
+  display: flex; flex-direction: column; gap: 6px; min-width: 250px; max-width: 250px;
+  padding: 16px; border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--white); box-shadow: var(--shadow-sm); position: relative;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.nk-sugg-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.nk-sugg-card:focus-visible { outline: var(--focus-ring, 2px solid var(--primary)); outline-offset: 2px; }
+.nk-sugg-card.is-top { border-top: 3px solid var(--accent); }
+.nk-sugg-badge { align-self: flex-start; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+.nk-sugg-badge.is-dark { background: var(--primary); color: var(--white); }
+.nk-sugg-badge.is-soft { background: var(--secondary-50); color: var(--primary); }
+.nk-sugg-name { font-size: 15px; color: var(--primary-900); }
+.nk-sugg-subject { font-size: 12px; color: var(--n700); }
+.nk-sugg-stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--n700); }
+.nk-sugg-rating { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; color: var(--primary-900); }
+.nk-sugg-rating .is-on { color: #f59e0b; }
+.nk-sugg-tags { display: flex; gap: 6px; }
+.nk-sugg-tags em { font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--n50, var(--white)); border: 1px solid var(--border); color: var(--n700); }
+.nk-sugg-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 28px; text-align: center; color: var(--n700); border: 1px dashed var(--border); border-radius: var(--r-xl); }
