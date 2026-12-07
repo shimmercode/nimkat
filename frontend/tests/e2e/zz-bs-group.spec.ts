@@ -350,7 +350,9 @@ test('B-S14/1 materials upload is fail-closed without a live scanner (explicit 5
 });
 
 /* ============ B-S4: پیشنهاد استادان — سه برتر + سه سفارشی (دادهٔ واقعی) ============ */
-test('B-S4/1 teacher suggestions: real top-3 by month_badge/rating + 3 custom, no overlap, rendered on Home', async ({page}) => {
+test('B-S4/1 teacher suggestions API: real top-3 by month_badge/rating + 3 custom, no overlap', async ({page}) => {
+  /* مأموریت ۲۶: رندر بخش پیشنهادها در صفحهٔ اصلی به‌درخواست مالک به وضعیت RC برگشت
+     (TopTeachersSection حذف شد)؛ endpoint API حفظ شد و پوشش قرارداد API همین‌جا باقی است. */
   const api = await pwRequest.newContext({baseURL: base});
   const res = await api.get('/api/teachers/suggestions');
   expect(res.ok(), await res.text()).toBeTruthy();
@@ -364,19 +366,4 @@ test('B-S4/1 teacher suggestions: real top-3 by month_badge/rating + 3 custom, n
   // برترها واقعاً برترین‌اند: امتیاز نزولی واقعی (با پرچم ماه اولویت دارد)
   const ratings = data.top.map((t: { rating: number }) => t.rating || 0);
   for (let i = 1; i < ratings.length; i++) expect(ratings[i]).toBeLessThanOrEqual(ratings[i - 1] + 1e-9);
-  // صفحهٔ اصلی همان دادهٔ واقعی را رندر می‌کند (بدون دادهٔ نمایشی جعلی)
-  await page.setViewportSize({width: 1440, height: 900});
-  await page.goto('/');
-  const section = page.locator('#top-teachers');
-  await expect(section.getByRole('heading', {name: /سه برتر/})).toBeVisible();
-  const first = data.top[0];
-  await expect(section.locator('.nk-sugg-card', {hasText: first.name}).first()).toBeVisible();
-  expect(await section.locator('.nk-sugg-card').count()).toBe(data.top.length + data.custom.length);
-  // وضعیت error با route-mock: alert + تلاش مجدد (بدون دادهٔ جعلی)
-  await page.route('**/api/teachers/suggestions*', (route) => route.abort('connectionrefused'));
-  await page.goto('/');
-  const err = page.locator('#top-teachers .nk-sugg-empty');
-  await expect(err).toBeVisible();
-  await expect(err).toContainText('ارتباط با سرور');
-  await expect(err.getByRole('button', {name: 'تلاش مجدد'})).toBeEnabled();
 });

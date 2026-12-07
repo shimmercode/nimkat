@@ -53,3 +53,6 @@ frontend/playwright-report/
 
 # Audit screenshot evidence (kept out of git; binaries live in the workspace)
 audit-reports/**/screenshots/
+
+# مأموریت ۲۶ — شواهد runtime (اسکرین‌شات‌های preview) خارج از repo/ZIP
+preview-shots/

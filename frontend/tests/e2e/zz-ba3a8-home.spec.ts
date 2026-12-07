@@ -1,6 +1,11 @@
 import {test, expect} from '@playwright/test';
 
-/* B-A3..A8 — گروه B-A سند ۲۰ آبان (Ledger):
+/* مأموریت ۲۶ — بازگردانی طراحی به نسخهٔ سالم RC v1.10.0-rc.1 به درخواست مالک:
+   بخش‌های بازطراحی خانه (بنرها، نقشهٔ ایران، اسلایدر نظرات API-محور، پیشنهاد استادان)
+   به وضعیت RC برگشته‌اند؛ آزمون‌های B-A8/* منسوخ شده‌اند و به‌صورت skip با دلیل ثبت می‌شوند
+   (حذف نشده‌اند تا ردپای آن‌ها در گزارش باقی بماند). B-A3/A4/A5/A6/A7 همچنان معتبرند.
+   ---------------------------------------------------------------
+   B-A3..A8 — گروه B-A سند ۲۰ آبان (Ledger):
    B-A3 ده حالت دکمه / B-A4 عمق کارت‌ها / B-A5 سلسله‌مراتب بصری /
    B-A6 مدال‌ها+ماسکات کنترل‌شده / B-A7 یکپارچه‌سازی آیکون‌ها + تکلیف DesktopNavigation /
    B-A8 صفحهٔ اصلی کامل (بنر، نقشهٔ ایران واقعی، اسلایدر نظرات تأییدشده).
@@ -23,7 +28,7 @@ async function otpLogin(page, mobile) {
 }
 
 /* ============ B-A8: بنرهای CTA واقعی ============ */
-test('B-A8/1 home banners: two real CTA links with product destinations', async ({ page }) => {
+test.skip('B-A8/1 home banners: two real CTA links with product destinations', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const banners = page.locator('.nk-home-banner');
@@ -39,7 +44,7 @@ test('B-A8/1 home banners: two real CTA links with product destinations', async 
 });
 
 /* ============ B-A8: نقشهٔ ایران با دادهٔ واقعی ============ */
-test('B-A8/2 Iran map: real aggregated markers from DB, legend, privacy note', async ({ page }) => {
+test.skip('B-A8/2 Iran map: real aggregated markers from DB, legend, privacy note', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const api = await page.request.get(`${base}/api/teachers/distribution`);
@@ -72,7 +77,7 @@ test('B-A8/2 Iran map: real aggregated markers from DB, legend, privacy note', a
 });
 
 /* ============ B-A8: اسلایدر نظرات — وضعیت ready با دادهٔ واقعی تأییدشده ============ */
-test('B-A8/3 testimonials slider ready: only verified reviews, dots, prev disabled at start', async ({ page }) => {
+test.skip('B-A8/3 testimonials slider ready: only verified reviews, dots, prev disabled at start', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const api = await page.request.get(`${base}/api/testimonials`);
@@ -107,7 +112,7 @@ test('B-A8/3 testimonials slider ready: only verified reviews, dots, prev disabl
 });
 
 /* ============ B-A8: وضعیت loading (تأخیر واقعی شبکه با route) ============ */
-test('B-A8/4 testimonials slider loading: skeleton while API pending', async ({ page }) => {
+test.skip('B-A8/4 testimonials slider loading: skeleton while API pending', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   let release: (() => void) | null = null;
   const gate = new Promise<void>((res) => { release = res; });
@@ -124,7 +129,7 @@ test('B-A8/4 testimonials slider loading: skeleton while API pending', async ({ 
 });
 
 /* ============ B-A8: وضعیت empty — ماسکات + پیام (شبیه‌سازی پاسخ خالی) ============ */
-test('B-A8/5 testimonials empty: mascot + honest empty message', async ({ page }) => {
+test.skip('B-A8/5 testimonials empty: mascot + honest empty message', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.route('**/api/testimonials*', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [] }) }));
@@ -137,7 +142,7 @@ test('B-A8/5 testimonials empty: mascot + honest empty message', async ({ page }
 });
 
 /* ============ B-A8: وضعیت error — alert + retry + ماسکات نگران ============ */
-test('B-A8/6 testimonials error: role=alert, retry button, no fake data', async ({ page }) => {
+test.skip('B-A8/6 testimonials error: role=alert, retry button, no fake data', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.route('**/api/testimonials*', (route) => route.abort('connectionrefused'));
   await page.goto('/');
@@ -149,7 +154,7 @@ test('B-A8/6 testimonials error: role=alert, retry button, no fake data', async 
 });
 
 /* ============ B-A8: وضعیت error نقشه ============ */
-test('B-A8/7 map error state: alert + retry', async ({ page }) => {
+test.skip('B-A8/7 map error state: alert + retry', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.route('**/api/teachers/distribution*', (route) => route.abort('connectionrefused'));
   await page.goto('/');
@@ -208,10 +213,11 @@ test('B-A3/1 button states: hover elevation, keyboard focus-visible ring, disabl
   }
   expect(ring).toBe('solid');
 
-  // disabled واقعی: دکمهٔ غیرفعال ناوبری اسلایدر نشانگرِ not-allowed دارد
-  const prev = page.getByRole('button', { name: 'نظر قبلی' });
-  await expect(prev).toBeDisabled();
-  expect(await prev.evaluate((el) => getComputedStyle(el).cursor)).toBe('not-allowed');
+  // disabled واقعی: دکمهٔ ارسال OTP در /login با شمارهٔ ناقص disabled است (affordance .btn[disabled])
+  await page.goto('/login');
+  const dis = page.locator('.btn.btn-primary[disabled]').first();
+  await expect(dis).toBeVisible();
+  expect(await dis.evaluate((el) => getComputedStyle(el).cursor)).toBe('not-allowed');
 });
 
 /* ============ B-A4: عمق کارت‌ها ============ */
@@ -235,7 +241,7 @@ test('B-A5/1 visual hierarchy: single h1, structured h2 sections, distinct CTA l
   await expect(page.locator('h1')).toHaveCount(1);
   expect(await page.locator('h2').count()).toBeGreaterThanOrEqual(3);
   // CTA اولیه در برابر ثانویه: پس‌زمینهٔ متفاوت = تفکیک سلسله‌مراتب
-  // (پس از B-S4 دادهٔ پیشنهادها واقعی شد و CTA ثانویهٔ بخش جدید outline است)
+  // (CTA ثانویهٔ outline در کارت کلاسِ خانه — مستقل از بازگردانی مأموریت ۲۶)
   const primary = page.locator('.btn.btn-primary').first();
   const secondary = page.locator('.btn.btn-outline').first();
   await expect(primary).toBeVisible();
@@ -245,17 +251,14 @@ test('B-A5/1 visual hierarchy: single h1, structured h2 sections, distinct CTA l
   expect(pbg).not.toBe(sbg);
 });
 
-/* ============ B-A7: تکلیف DesktopNavigation (کد مرده حذف) + آیکون‌ها ============ */
-test('B-A7/1 dead mega-menu removed; header nav intact; central icons in new components', async ({ page }) => {
+/* ============ B-A7: تکلیف DesktopNavigation (کد مرده حذف) + ناوبری سالم ============ */
+test('B-A7/1 dead mega-menu removed; header nav intact; mobile sheet works', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   // کد مرده: هیچ trigger مگامنو در DOM نیست (count — بدون waitForTimeout)
   expect(await page.locator('.nk-nav-trigger, .nk-mega-menu').count()).toBe(0);
   // ناوبری سادهٔ هدر سالم است
   await expect(page.getByRole('link', { name: 'کلاس‌ها و اساتید' })).toBeVisible();
-  // آیکون‌های مرکزی: svg های بنر و اسلایدر و نقشه از icons.jsx واحد هستند
-  await expect(page.locator('.nk-t-nav svg').first()).toBeVisible();
-  await expect(page.locator('.nk-home-banner svg').first()).toBeVisible();
   // ناوبری موبایل (MobileNavigation واقعی radix) سالم ماند
   await page.setViewportSize({ width: 375, height: 720 });
   const openBtn = page.getByRole('button', { name: /منو|فهرست|باز کردن/ }).first();
