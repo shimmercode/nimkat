@@ -20,6 +20,14 @@ const PORT = process.env.PORT || 8000;
 
 app.use(express.json({ limit: '256kb',verify:(req,res,buf)=>{req.rawBody=buf;} }));
 
+/* Security baseline headers on every API response. Frame-ancestors / CSP are
+   deployment-edge decisions (reverse proxy) and are intentionally not set here. */
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
 /* ---------- helpers ---------- */
 const J = (s, fallback = null) => {
   try { return JSON.parse(s); } catch { return fallback; }

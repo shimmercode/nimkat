@@ -12,6 +12,14 @@ const config: NextConfig = {
         ],
       },
       {
+        // Security baseline on every page response.
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+      {
         // Self-hosted fonts: stable URLs with a weekly revalidate window.
         source: '/fonts/:file*.woff2',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
