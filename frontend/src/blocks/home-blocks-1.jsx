@@ -6,13 +6,13 @@ import HeroSearch from '../components/HeroSearch.jsx';
 import HorizontalCarousel from '../components/HorizontalCarousel.jsx';
 import { useState } from 'react';
 import { Link } from '../routing/navigation';
-import heroStudent from '../assets/hero-student.png';
-import heroTeacher from '../assets/hero-teacher.png';
-import qlTeachers from '../assets/ql-teachers.png';
-import qlStudents from '../assets/ql-students.png';
-import qlDiscounts from '../assets/ql-discounts.png';
-import qlClub from '../assets/ql-club.png';
-import qlRecords from '../assets/ql-records.png';
+import heroStudent from '../assets/hero-student.webp';
+import heroTeacher from '../assets/hero-teacher.webp';
+import qlTeachers from '../assets/ql-teachers.webp';
+import qlStudents from '../assets/ql-students.webp';
+import qlDiscounts from '../assets/ql-discounts.webp';
+import qlClub from '../assets/ql-club.webp';
+import qlRecords from '../assets/ql-records.webp';
 import {
   IconSearch, IconGlobe, IconMapPin, IconStar, IconLock, IconRefresh, IconCap, IconCrown,
   IconBulb, IconTag, IconBench, IconCoins, IconUsers, IconUserPlus, IconCalendar,

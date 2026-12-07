@@ -115,9 +115,13 @@ describe('Phase 1–9 Frontend Product Recovery & Route Integrity', () => {
     expect(home).toContain('<section className="hero">');
     expect(home).not.toContain('<HeroFrame>');
     expect(home).not.toContain('<ActionPanel');
-    for (const qlAsset of ['ql-teachers.png', 'ql-students.png', 'ql-discounts.png', 'ql-club.png', 'ql-records.png']) {
-      expect(home).toContain(qlAsset);
+    // WebP migration: Home references the .webp assets; hero keeps a .png fallback via <picture>.
+    for (const qlAsset of ['ql-teachers', 'ql-students', 'ql-discounts', 'ql-club', 'ql-records']) {
+      expect(home).toContain(`../assets/${qlAsset}.webp`);
     }
+    expect(home).toContain('../assets/hero-student.webp');
+    expect(home).toContain('../assets/hero-student.png');
+    expect(home).toContain('fetchPriority="high"');
 
     const heroSearch = fs.readFileSync(path.join(ROOT, 'src/components/HeroSearch.jsx'), 'utf8');
     expect(heroSearch).toContain('className="hero-search"');
