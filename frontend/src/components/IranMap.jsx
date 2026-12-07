@@ -1,92 +1,184 @@
 'use client';
+import { useMemo, useRef, useState } from 'react';
 import { faNum } from '../utils/fa.js';
+import { makeProjection } from '../utils/geo-projection.js';
+import IRAN_GEO from '../data/iran-provinces.json';
 
-/* نقشهٔ جغرافیایی واقعی ایران + پراکندگی اساتید (سند ۲۰ آبان B-A8).
-   - شکل ایران از مختصات جغرافیایی واقعی مرزها ترسیم می‌شود (SVG داخلی، بدون وابستگی خارجی).
-   - نشانگرها «شمار تجمیعی» اساتید هر استان را نشان می‌دهند؛ موقعیت دقیق هیچ استادی فاش نمی‌شود.
-   - مأموریت ۲۷ (بازیابی تجربهٔ کامل به انتخاب مالک): نشانگر و چیپ استان قابل انتخاب‌اند —
-     با انتخاب استان، فهرست واقعی استادان همان استان (بر اساس همان مناطق عمومیِ ثبت‌شده در
-     پروفایل‌شان) زیر نقشه نمایش داده می‌شود و می‌توان به پروفایل استاد رفت.
-   - دسترس‌پذیری: نشانگرها aria-label و title؛ چیپ‌ها دکمهٔ واقعی با aria-pressed. */
+/* نقشهٔ جغرافیایی واقعی ایران (سند ۲۰ آبان B-A8 + مأموریت نقشهٔ دقیق):
+   - هندسهٔ ۳۱ استان از Natural Earth (Public Domain، blob pins در scripts/build-iran-geo.mjs)
+     با ساده‌سازی توپولوژی‌محور (مرز مشترک = arc مشترک → بدون شکاف/هم‌پوشانی) و پروجکشن
+     equirectangular با موازی الکمبری φ۰=۳۲٫۵°؛ viewBox ثابت → در تغییر اندازه کشیده/فشرده نمی‌شود.
+   - مرز بیرونی ایران از merge توپولوژی با ضخامت بیشتر از مرز استان‌ها تفکیک می‌شود.
+   - شمار استادان به‌صورت شناسه‌محور (IR-xx) از API واقعی می‌آید — هیچ عدد ثابتی در این فایل نیست.
+   - تعامل: hover (بزرگ‌نمایی tooltip)، کلیک/Enter/Space (انتخاب استان)، Escape (بازگشت)؛
+     نشانگرهای شهر = موقعیت عمومی مستند شهر (هرگز موقعیت فردی استاد).
+   - دسترس‌پذیری: هر استان نقش دکمه با نام دسترس‌پذیر؛ چیپ‌های استان معادل کیبوردی/موبایلی‌اند؛
+     focus visible؛ اطلاعات فقط با رنگ منتقل نمی‌شود (شمار متن است). */
 
-/* مرز تقریبی ایران (lon,lat) در جهت عقربه‌های ساعت — ساده‌سازی‌شده اما با شکل واقعی. */
-const IRAN_OUTLINE = [
-  [44.0, 39.4], [44.4, 38.9], [44.6, 38.4], [44.2, 38.0], [44.8, 37.6], [45.4, 37.1], [45.9, 36.9],
-  [46.1, 36.3], [45.6, 35.9], [45.7, 35.5], [46.1, 35.1], [46.5, 34.5], [47.3, 34.2], [47.5, 33.7],
-  [47.9, 33.0], [47.7, 32.5], [48.0, 32.0], [48.5, 31.8], [48.9, 31.3], [48.6, 30.9], [48.9, 30.4],
-  [49.4, 30.0], [49.9, 29.4], [50.3, 28.9], [50.9, 28.3], [51.5, 28.0], [52.0, 27.8], [52.6, 27.4],
-  [53.2, 27.0], [54.0, 26.7], [54.9, 26.7], [55.7, 26.9], [56.3, 27.1], [56.9, 27.4], [57.5, 27.9],
-  [58.3, 28.3], [59.1, 28.5], [60.0, 28.6], [60.8, 28.4], [61.6, 28.3], [62.3, 28.2], [62.7, 28.7],
-  [63.2, 29.4], [64.1, 29.5], [64.8, 29.4], [65.8, 29.7], [66.3, 29.9], [66.9, 29.7], [67.5, 29.4],
-  [68.2, 29.6], [68.8, 29.4], [69.5, 29.7], [69.7, 30.3], [70.4, 31.0], [70.6, 31.8], [71.2, 32.9],
-  [71.4, 33.3], [71.0, 33.5], [70.7, 34.0], [70.8, 34.7], [71.5, 35.7], [71.4, 36.1], [70.7, 36.5],
-  [69.9, 36.6], [68.9, 36.9], [68.4, 37.5], [67.7, 37.7], [66.5, 37.4], [65.5, 37.0], [64.5, 37.1],
-  [63.3, 37.3], [62.7, 37.5], [61.7, 37.6], [60.4, 37.9], [59.3, 37.9], [58.0, 37.7], [57.2, 38.0],
-  [56.3, 38.1], [55.1, 38.1], [54.0, 38.0], [53.5, 37.6], [53.9, 37.0], [53.0, 36.9], [52.6, 36.6],
-  [51.9, 36.7], [51.0, 36.7], [50.1, 37.3], [49.1, 37.6], [48.9, 38.3], [48.0, 38.5], [47.7, 39.4],
-  [48.0, 39.7], [47.0, 39.7], [46.1, 38.9], [45.5, 39.2], [45.0, 39.7], [44.8, 39.7], [44.4, 39.4],
-];
+const projection = makeProjection(IRAN_GEO.projection);
+const FA_PROVINCE_BY_ID = new Map(IRAN_GEO.provinces.map((p) => [p.id, p.fa]));
 
-const project = ([lon, lat]) => [Math.round((lon - 43.8) * 39.2), Math.round((41.5 - lat) * 44.4)];
+function bucketOf(count) {
+  if (!count || count <= 0) return 'empty';
+  if (count <= 2) return 'low';
+  if (count <= 6) return 'mid';
+  return 'high';
+}
 
-export default function IranMap({ provinces = [], selected = '', onSelectProvince = null }) {
-  const path = IRAN_OUTLINE.map(project);
-  const d = path.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`).join(' ') + ' Z';
+export default function IranMap({
+  counts = {},            // { 'IR-07': count } از API واقعی
+  selected = '',
+  selectedCity = '',
+  cities = [],            // شهرهای دارای استاد (از API) — [{city, count, lat, lon, provinceId}]
+  onSelectProvince = null,
+  onSelectCity = null,
+}) {
+  const wrapRef = useRef(null);
+  const [tip, setTip] = useState(null); // {x,y,title,body}
   const selectable = typeof onSelectProvince === 'function';
+  const countOf = (id) => counts[id] || 0;
+  const totalProvinces = IRAN_GEO.provinces.length;
+  const citiesByProvince = useMemo(() => {
+    const m = new Map();
+    for (const c of cities) {
+      if (!m.has(c.provinceId)) m.set(c.provinceId, []);
+      m.get(c.provinceId).push(c);
+    }
+    return m;
+  }, [cities]);
+
+  const showTip = (evt, title, body) => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    const target = evt?.currentTarget;
+    let x, y;
+    if (target && target.getBoundingClientRect) {
+      const b = target.getBoundingClientRect();
+      x = b.left - rect.left + b.width / 2;
+      y = b.top - rect.top;
+    } else if (evt && evt.clientX != null) {
+      x = evt.clientX - rect.left;
+      y = evt.clientY - rect.top;
+    } else return;
+    const w = 190;
+    x = Math.max(w / 2 + 4, Math.min(x, rect.width - w / 2 - 4));
+    y = Math.max(8, y - 12);
+    setTip({ x, y, title, body });
+  };
+  const hideTip = () => setTip(null);
+
+  const selectProvince = (id) => {
+    if (!selectable) return;
+    onSelectProvince(selected === id ? '' : id);
+  };
+
+  const ariaFor = (id) => {
+    const fa = FA_PROVINCE_BY_ID.get(id);
+    const n = countOf(id);
+    const cityName = citiesByProvince.get(id)?.[0]?.city;
+    return `${fa}${n ? `، ${faNum(n)} استاد${cityName ? ` در ${cityName}` : ''}` : '، بدون استاد ثبت‌شده'}`;
+  };
+
   return (
-    <div className="nk-iran-map">
+    <div className="nk-iran-map nk-iran-map--geo" ref={wrapRef}>
       <svg
-        viewBox="0 0 1100 700"
-        role="img"
-        aria-label={`نقشهٔ ایران — نمایش شمار استادان به تفکیک استان در ${faNum(provinces.length)} استان`}
+        viewBox={IRAN_GEO.viewBox}
+        role="group"
+        aria-label={`نقشهٔ جغرافیایی ایران با ${faNum(totalProvinces)} استان — شمار استادان به تفکیک استان`}
         className="nk-iran-map__svg"
         focusable="false"
       >
-        <path d={d} fill="var(--secondary-50)" stroke="var(--primary)" strokeWidth="3" strokeLinejoin="round" opacity="0.9" />
-        {provinces.map(({ province, count, lat, lon }) => {
-          const [x, y] = project([lon, lat]);
-          const r = 7 + Math.min(9, count * 2);
+        {/* مرزهای استان‌ها */}
+        {IRAN_GEO.provinces.map((p) => {
+          const count = countOf(p.id);
+          const isSel = selectable && selected === p.id;
+          const bucket = bucketOf(count);
+          return (
+            <path
+              key={p.id}
+              d={p.d}
+              className={`nk-iran-map__province ${selectable ? 'is-selectable' : ''} ${isSel ? 'is-selected' : ''}`}
+              data-bucket={bucket}
+              data-province-id={p.id}
+              fill={isSel ? 'var(--accent)' : undefined}
+              role={selectable ? 'button' : undefined}
+              tabIndex={selectable ? 0 : undefined}
+              aria-label={selectable ? ariaFor(p.id) : undefined}
+              aria-pressed={selectable ? isSel : undefined}
+              onMouseMove={selectable ? (e) => showTip(e, p.fa, count ? `${faNum(count)} استاد در نیمکت` : 'هنوز استادی ثبت نشده') : undefined}
+              onMouseLeave={hideTip}
+              onFocus={selectable ? (e) => showTip(e, p.fa, count ? `${faNum(count)} استاد در نیمکت` : 'هنوز استادی ثبت نشده') : undefined}
+              onBlur={hideTip}
+              onClick={selectable ? () => selectProvince(p.id) : undefined}
+              onKeyDown={selectable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectProvince(p.id); } } : undefined}
+            />
+          );
+        })}
+        {/* مرز بیرونی ایران — ضخیم‌تر و قابل تفکیک از مرز استان‌ها */}
+        <path d={IRAN_GEO.border} className="nk-iran-map__border" aria-hidden="true" />
+
+        {/* نشانگر تجمیعی شهرهای دارای استاد (موقعیت عمومی مستند شهر) */}
+        {cities.map((c) => {
+          const [x, y] = projection.project([c.lon, c.lat]);
+          if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+          const isSelCity = selectable && selectedCity === c.city;
+          const r = 6 + Math.min(8, c.count * 2);
           return (
             <g
-              key={province}
-              className={`nk-iran-map__marker ${selectable && selected === province ? 'is-selected' : ''} ${selectable ? 'is-selectable' : ''}`}
-              transform={`translate(${x} ${y})`}
-              onClick={selectable ? () => onSelectProvince(selected === province ? '' : province) : undefined}
+              key={`${c.provinceId}-${c.city}`}
+              className={`nk-iran-map__marker ${selectable ? 'is-selectable' : ''} ${isSelCity ? 'is-selected' : ''}`}
+              transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}
+              onClick={selectable && typeof onSelectCity === 'function' ? (e) => { e.stopPropagation(); onSelectCity(isSelCity ? '' : c.city); } : undefined}
+              onMouseMove={selectable ? (e) => showTip(e, `${c.city} — ${FA_PROVINCE_BY_ID.get(c.provinceId)}`, `${faNum(c.count)} استاد`) : undefined}
+              onMouseLeave={hideTip}
             >
-              <title>{`${province}: ${faNum(count)} استاد فعال`}</title>
+              <title>{`${c.city} (${FA_PROVINCE_BY_ID.get(c.provinceId)}): ${faNum(c.count)} استاد فعال`}</title>
               <circle r={r + 5} fill="var(--accent)" opacity="0.22" />
               <circle r={r} fill="var(--accent)" stroke="var(--white)" strokeWidth="2" />
               <text y={r + 13} textAnchor="middle" fontSize="13" fontWeight="800" fill="var(--primary-900)">
-                {faNum(count)}
+                {faNum(c.count)}
               </text>
             </g>
           );
         })}
       </svg>
-      {provinces.length > 0 && (
-        <ul className="nk-iran-map__legend" aria-label="شمار استادان به تفکیک استان">
-          {provinces.map(({ province, count }) => {
-            const isSel = selectable && selected === province;
-            const inner = (
-              <>
-                <b>{province}</b>
-                <span className="num">{faNum(count)} استاد</span>
-              </>
-            );
+
+      {/* Tooltip — فارسی، clamp داخل کادر، مستقل از hover از طریق focus/چیپ‌ها */}
+      {tip && (
+        <div className="nk-map-tooltip" role="tooltip" style={{ left: tip.x, top: tip.y }}>
+          <b>{tip.title}</b>
+          <span>{tip.body}</span>
+        </div>
+      )}
+
+      {/* Legend — رنگ‌ها با شمار متن منتقل می‌شوند */}
+      <ul className="nk-iran-map__scale" aria-label="راهنمای رنگ شمار استادان">
+        <li><span className="nk-iran-map__scale-swatch" data-bucket="empty" aria-hidden="true" /> بدون استاد</li>
+        <li><span className="nk-iran-map__scale-swatch" data-bucket="low" aria-hidden="true" /> تا ۲</li>
+        <li><span className="nk-iran-map__scale-swatch" data-bucket="mid" aria-hidden="true" /> تا ۶</li>
+        <li><span className="nk-iran-map__scale-swatch" data-bucket="high" aria-hidden="true" /> بیشتر</li>
+      </ul>
+
+      {/* چیپ‌های استان‌های دارای استاد — معادل کامل کیبوردی/لمسی نقشه؛ استان‌های خالی از خود نقشه قابل انتخاب‌اند */}
+      {selectable && (
+        <ul className="nk-iran-map__legend" aria-label="انتخاب استان">
+          {IRAN_GEO.provinces.filter((p) => countOf(p.id) > 0).map((p) => {
+            const count = countOf(p.id);
+            const isSel = selected === p.id;
             return (
-              <li key={province}>
-                {selectable ? (
-                  <button
-                    type="button"
-                    className={`nk-iran-map__chip ${isSel ? 'is-selected' : ''}`}
-                    aria-pressed={isSel}
-                    onClick={() => onSelectProvince(selected === province ? '' : province)}
-                  >
-                    {inner}
-                  </button>
-                ) : (
-                  <span className="nk-iran-map__chip">{inner}</span>
-                )}
+              <li key={p.id}>
+                <button
+                  type="button"
+                  className={`nk-iran-map__chip ${isSel ? 'is-selected' : ''}`}
+                  aria-pressed={isSel}
+                  onClick={() => selectProvince(p.id)}
+                  onMouseEnter={(e) => showTip(e, p.fa, count ? `${faNum(count)} استاد در نیمکت` : 'هنوز استادی ثبت نشده')}
+                  onMouseLeave={hideTip}
+                >
+                  <b>{p.fa}</b>
+                  {count > 0 && <span className="num">{faNum(count)} استاد</span>}
+                </button>
               </li>
             );
           })}

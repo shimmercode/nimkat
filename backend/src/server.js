@@ -265,38 +265,30 @@ app.get('/api/testimonials', (req, res) => {
   });
 });
 
-/* ---------- سند ۲۰ آبان B-A8: نقشهٔ ایران و پراکندگی جغرافیایی اساتید ----------
-   دادهٔ واقعی از teachers.areas؛ فقط شمار تجمیعی استانی (حریم خصوصی: هیچ
-   موقعیت فردی یا نامی برگردانده نمی‌شود)؛ «آنلاین» بدون محدودهٔ جغرافیایی جداست. */
-const IRAN_PROVINCE_MARKERS = [
-  ['تهران', 51.39, 35.69], ['مشهد', 59.61, 36.3], ['اصفهان', 51.68, 32.65], ['شیراز', 52.54, 29.6],
-  ['تبریز', 46.29, 38.08], ['اهواز', 48.68, 31.32], ['رشت', 49.59, 37.28], ['کرمان', 57.1, 30.3],
-  ['یزد', 54.37, 31.9], ['قم', 50.88, 34.64], ['کرمانشاه', 47.06, 34.31], ['ارومیه', 45.38, 37.55],
-  ['زاهدان', 60.86, 29.5], ['بندرعباس', 56.27, 27.19], ['سنندج', 46.99, 35.32], ['ساری', 53.06, 36.56],
-  ['گرگان', 54.45, 36.85], ['خرم‌آباد', 48.35, 33.49], ['شهرکرد', 50.84, 32.33], ['بوشهر', 50.84, 28.97],
-  ['اراک', 49.69, 34.09], ['زنجان', 48.48, 36.67], ['قزوین', 50.0, 36.28], ['سمنان', 53.4, 35.57],
-  ['بیرجند', 59.22, 32.86], ['ایلام', 46.42, 33.64], ['یاسوج', 51.61, 30.66], ['بجنورد', 57.34, 37.47],
-];
+/* ---------- سند ۲۰ آبان B-A8 + مأموریت نقشهٔ دقیق: توزیع جغرافیایی اساتید ----------
+   منبع داده = دایرکتوری عمومی teachers (قاعدهٔ محصول: حضور در دایرکتوری = نمایش عمومی).
+   تشخیص استان/شهر از متن آزاد areas با لایهٔ نرمال‌سازی و نگاشت شناسه‌محور
+   (backend/src/modules/geo/iran-geo.js) — هر استاد فقط یک‌بار و در یک استان؛
+   «آنلاین» و «نامشخص» سطل‌های جداست و هرگز به استان دیگری منتسب نمی‌شوند.
+   حریم خصوصی: پاسخ توزیع فقط شمار تجمیعی است؛ فهرست استادان فقط با
+   GET /api/teachers/by-area و فقط فیلدهای عمومی (بدون موبایل/ایمیل/آدرس/موقعیت فردی) برگردانده می‌شود. */
+const iranGeo = require('./modules/geo/iran-geo.js');
+
 app.get('/api/teachers/distribution', (req, res) => {
-  const rows = db.prepare('SELECT id, name, subject, level, rating, reviews_count, areas FROM teachers').all();
-  const counts = new Map();
-  const perProvince = new Map();
-  let onlineOnly = 0;
-  for (const t of rows) {
-    const a = String(t.areas || '');
-    const hit = IRAN_PROVINCE_MARKERS.find(([p]) => a.includes(p));
-    if (hit) {
-      counts.set(hit[0], (counts.get(hit[0]) || 0) + 1);
-      if (!perProvince.has(hit[0])) perProvince.set(hit[0], []);
-      perProvince.get(hit[0]).push({ id: t.id, name: t.name, subject: t.subject, level: t.level, rating: t.rating, reviews_count: t.reviews_count });
-    }
-    else onlineOnly += 1;
-  }
-  const provinces = IRAN_PROVINCE_MARKERS
-    .filter(([p]) => counts.get(p))
-    .map(([p, lon, lat]) => ({ province: p, count: counts.get(p), lat, lon, teachers: perProvince.get(p) || [] }));
-  res.json({ provinces, onlineOnly, total: rows.length });
+  res.json(iranGeo.distribution(db));
 });
+
+app.get('/api/teachers/by-area', (req, res) => {
+  const r = iranGeo.teachersByArea(db, {
+    provinceId: String(req.query.provinceId || ''),
+    city: req.query.city ? String(req.query.city) : '',
+    limit: req.query.limit ? Number(req.query.limit) : 12,
+    offset: req.query.offset ? Number(req.query.offset) : 0,
+  });
+  if (r.error) return res.status(r.status || 400).json({ error: r.error });
+  res.json(r);
+});
+
 
 /* B-S4 (سند ۲۰ آبان): سه برتر + سه سفارشی از دادهٔ واقعی (بدون دادهٔ نمایشی) */
 app.get('/api/teachers/suggestions', (req, res) => {

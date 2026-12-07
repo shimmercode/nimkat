@@ -4,14 +4,49 @@
 /* ---------- ماسکات ---------- */
 .nk-mascot { display: block; }
 
-/* ---------- نقشهٔ ایران ---------- */
-.nk-iran-map { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+/* ---------- نقشهٔ جغرافیایی ایران (۳۱ استان واقعی از Natural Earth) ---------- */
+.nk-iran-map {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px;
+  /* تینت‌های خانوادهٔ سبز تأییدشدهٔ دیزاین‌سیستم (بین secondary-50 و secondary) برای choropleth */
+  --prov-empty: var(--n70);
+  --prov-low: var(--secondary-50);
+  --prov-mid: #cfe6dd;
+  --prov-high: #a9d4c4;
+}
 .nk-iran-map__svg { width: 100%; max-width: 660px; height: auto; }
+/* رنگ استان‌ها بر اساس سطل شمار — رنگ اطلاعات همیشه همراه شمار متنی منتقل می‌شود */
+.nk-iran-map__province { stroke: var(--n500); stroke-width: 0.8; transition: fill .18s ease, stroke .18s ease; }
+.nk-iran-map__province[data-bucket='empty'] { fill: var(--prov-empty); }
+.nk-iran-map__province[data-bucket='low'] { fill: var(--prov-low); }
+.nk-iran-map__province[data-bucket='mid'] { fill: var(--prov-mid); }
+.nk-iran-map__province[data-bucket='high'] { fill: var(--prov-high); }
+.nk-iran-map__province.is-selectable { cursor: pointer; }
+.nk-iran-map__province.is-selectable:hover { fill: var(--prov-high); stroke: var(--primary); }
+.nk-iran-map__province.is-selectable:focus-visible { outline: none; stroke: var(--primary-900); stroke-width: 2.5; }
+.nk-iran-map__province.is-selected { fill: var(--accent) !important; stroke: var(--primary-900); stroke-width: 2; }
+.nk-iran-map__border { fill: none; stroke: var(--primary); stroke-width: 3; stroke-linejoin: round; pointer-events: none; }
 .nk-iran-map__marker { cursor: default; }
 .nk-iran-map__marker circle:first-child { transition: opacity .15s ease; }
 .nk-iran-map__marker:hover circle:first-child { opacity: 0.34; }
 .nk-iran-map__marker.is-selectable { cursor: pointer; }
 .nk-iran-map__marker.is-selected circle:first-child { opacity: 0.42; animation: nk-map-pulse 1.6s ease-in-out infinite; }
+/* Tooltip فارسی — بدون سرریز از کادر نقشه (clamp در JS)، ورود ملایم */
+.nk-map-tooltip {
+  position: absolute; transform: translate(-50%, -100%); pointer-events: none; z-index: 5;
+  background: var(--primary-900); color: var(--white); border-radius: 12px; padding: 8px 12px;
+  display: flex; flex-direction: column; gap: 2px; width: 190px; text-align: center;
+  box-shadow: var(--shadow-md); animation: nk-map-tip-in .16s ease;
+}
+.nk-map-tooltip b { font-size: 13px; }
+.nk-map-tooltip span { font-size: 12px; color: var(--secondary-50); }
+@keyframes nk-map-tip-in { from { opacity: 0; transform: translate(-50%, calc(-100% + 4px)); } to { opacity: 1; transform: translate(-50%, -100%); } }
+/* راهنمای رنگ */
+.nk-iran-map__scale { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; padding: 0; margin: 0; list-style: none; font-size: 12px; color: var(--n700); }
+.nk-iran-map__scale-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-inline-end: 6px; vertical-align: -2px; border: 1px solid var(--n200); }
+.nk-iran-map__scale-swatch[data-bucket='empty'] { background: var(--prov-empty); }
+.nk-iran-map__scale-swatch[data-bucket='low'] { background: var(--prov-low); }
+.nk-iran-map__scale-swatch[data-bucket='mid'] { background: var(--prov-mid); }
+.nk-iran-map__scale-swatch[data-bucket='high'] { background: var(--prov-high); }
 .nk-iran-map__legend { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0; margin: 0; list-style: none; }
 .nk-iran-map__chip {
   display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--n200);
@@ -36,6 +71,16 @@ button.nk-iran-map__chip.is-selected { transform: translateY(-1px); }
   border: 1px solid var(--n200); border-radius: var(--r-lg, 20px); padding: 20px 24px;
 }
 .nk-map-teachers h3 { font-size: 16px; color: var(--primary-900); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nk-map-teachers__back {
+  border: 1px solid var(--n200); background: var(--white); color: var(--n700); border-radius: 999px;
+  padding: 4px 12px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+.nk-map-teachers__back:hover { border-color: var(--error); color: var(--error); background: var(--error-50); }
+.nk-map-teachers__back:focus-visible { outline: var(--focus-ring, 2px solid var(--primary)); outline-offset: 2px; }
+.nk-map-list-loading { display: grid; gap: 10px; margin-top: 14px; }
+.nk-map-list-skeleton { height: 64px; border-radius: 16px; }
+.nk-map-list-error { margin-top: 14px; text-align: center; color: var(--error); display: grid; gap: 10px; justify-items: center; }
 .nk-map-teachers__count { font-size: 13px; color: var(--n700); font-weight: 700; }
 .nk-map-teachers__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; padding: 0; margin: 14px 0 0; list-style: none; }
 .nk-map-teacher-card {
@@ -68,4 +113,17 @@ button.nk-iran-map__chip.is-selected { transform: translateY(-1px); }
   70% { transform: translateY(-2px) rotate(2deg); }
 }
 @media (max-width: 900px) { .nk-mascot-float { inset-inline-end: 10px; } .nk-mascot-float .nk-mascot { width: 56px; height: 56px; } }
-@media (prefers-reduced-motion: reduce) { .nk-mascot-float .nk-mascot { animation: none; } .nk-iran-map__marker.is-selected circle:first-child { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .nk-mascot-float .nk-mascot { animation: none; }
+  .nk-iran-map__marker.is-selected circle:first-child { animation: none; }
+  .nk-iran-map__province, .nk-map-tooltip { animation: none; transition: none; }
+}
+/* موبایل/تبلت: نقشه تمام‌عرض، tooltip نزدیک مرزها clamp می‌شود، چیپ‌ها لمسی بزرگ‌تر */
+@media (max-width: 640px) {
+  .nk-iran-map__svg { max-width: 100%; }
+  .nk-map-tooltip { width: 150px; padding: 6px 10px; }
+  .nk-map-tooltip b { font-size: 12px; }
+  .nk-map-tooltip span { font-size: 11px; }
+  button.nk-iran-map__chip { padding: 8px 14px; min-height: 40px; }
+  .nk-map-teachers h3 { font-size: 15px; }
+}

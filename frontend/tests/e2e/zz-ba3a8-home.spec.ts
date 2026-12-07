@@ -55,13 +55,14 @@ test('B-A8/2 Iran map: real aggregated markers from DB, legend, privacy note', a
   await expect(section.getByRole('heading', { level: 2 })).toContainText('استادان نیمکت');
   const map = section.locator('.nk-iran-map__svg');
   await expect(map).toBeVisible();
-  // شکل ایران: یک مسیر بستهٔ اصلی
-  const outline = map.locator('path');
-  await expect(outline).toHaveCount(1);
-  expect((await outline.getAttribute('d'))?.startsWith('M')).toBeTruthy();
+  // هندسهٔ واقعی: ۳۱ استان از دادهٔ Natural Earth + مسیر مرز بیرونی ایران (merge توپولوژی)
+  await expect(map.locator('path[data-province-id]')).toHaveCount(31);
+  const border = map.locator('.nk-iran-map__border');
+  await expect(border).toHaveCount(1);
+  expect((await border.getAttribute('d'))?.startsWith('M')).toBeTruthy();
 
-  // نشانگر استان‌ها با شمار واقعی (title داخل svg)
-  const tehran = data.provinces.find((p: { province: string }) => p.province === 'تهران');
+  // نشانگر شهرها با شمار واقعی (title داخل svg) و شمار استادان به تفکیک شناسهٔ استان
+  const tehran = data.provinces.find((p: { name: string }) => p.name === 'تهران');
   if (tehran) {
     await expect(section.locator('.nk-iran-map__chip', { hasText: 'تهران' })).toContainText(`${fa(tehran.count)} استاد`);
     await expect(section.locator('.nk-iran-map__marker title', { hasText: 'تهران' })).toContainText(`${fa(tehran.count)} استاد فعال`);

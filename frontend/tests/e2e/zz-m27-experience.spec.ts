@@ -26,10 +26,11 @@ test('M27/1 map → province selection → real teacher list → teacher profile
   const data = await api.json();
   expect(api.ok()).toBeTruthy();
   expect(data.provinces.length).toBeGreaterThan(0);
-  // هر استان، فهرست واقعی استادان خودش را دارد (همان مناطق عمومیِ پروفایل‌ها)
+  // هر استان شمار واقعی + شهرهای دارای استاد با مختصات مستند دارد (فهرست استادان جدا با صفحه‌بندی می‌آید)
   for (const p of data.provinces) {
-    expect(Array.isArray(p.teachers)).toBeTruthy();
-    expect(p.teachers.length).toBeGreaterThan(0);
+    expect(p.count).toBeGreaterThan(0);
+    expect(Array.isArray(p.cities)).toBeTruthy();
+    for (const c of p.cities) expect([c.lat, c.lon]).not.toContain(undefined);
   }
 
   const section = page.locator('#teachers-map');
@@ -48,39 +49,45 @@ test('M27/1 map → province selection → real teacher list → teacher profile
       markerBox.y + markerBox.height <= svgBox.y + svgBox.height + 2;
     expect(inside, 'marker must render inside the map viewBox (not clipped)').toBe(true);
   }
-  // شکل ایران نباید در شرق بریده شود (مرز شرقی واقعی منحنی، نه خط عمودی clip)
-  const outlineBox = await section.locator('.nk-iran-map__svg path').boundingBox();
-  expect(outlineBox).toBeTruthy();
-  if (svgBox && outlineBox) {
-    expect(outlineBox.x + outlineBox.width).toBeLessThan(svgBox.x + svgBox.width - 4);
+  // شکل ایران نباید در شرق بریده شود: مسیر مرز بیرونی (merge توپولوژی) داخل کادر و پرعرض است
+  const borderBox = await section.locator('.nk-iran-map__border').boundingBox();
+  expect(borderBox).toBeTruthy();
+  if (svgBox && borderBox) {
+    expect(borderBox.x).toBeGreaterThanOrEqual(svgBox.x);
+    expect(borderBox.x + borderBox.width).toBeLessThanOrEqual(svgBox.x + svgBox.width);
+    expect(borderBox.width).toBeGreaterThan(svgBox.width * 0.85);
   }
 
   const target = data.provinces[0];
-  await section.locator('button.nk-iran-map__chip', { hasText: target.province }).click();
+  const byArea = await (await page.request.get(`${base}/api/teachers/by-area?provinceId=${encodeURIComponent(target.id)}&limit=12&offset=0`)).json();
+  expect(byArea.items.length).toBeGreaterThan(0);
+  await section.locator('button.nk-iran-map__chip', { hasText: target.name }).click();
   const panel = section.locator('.nk-map-teachers');
   await expect(panel).toBeVisible();
-  await expect(panel).toContainText(target.province);
+  await expect(panel).toContainText(target.name);
   const cards = panel.locator('.nk-map-teacher');
   await expect(cards.first()).toBeVisible();
-  expect(await cards.count()).toBe(target.teachers.length);
+  expect(await cards.count()).toBe(byArea.items.length);
   // کارت نمونهٔ استاد: آواتار + امتیاز واقعی داخل کارت
-  expect(await cards.locator('img.nk-map-teacher-card__avatar').count()).toBe(target.teachers.length);
+  expect(await cards.locator('img.nk-map-teacher-card__avatar').count()).toBe(byArea.items.length);
   await expect(cards.first().locator('.nk-map-teacher-card__rating')).toContainText('★');
   // chip های دیگر هم همه استادان همان استان را می‌آورند (نمونه: دومین استان)
   const second = data.provinces[1];
+  let listTeacher = byArea.items[0];
   if (second) {
-    await section.locator('button.nk-iran-map__chip', { hasText: second.province }).click();
-    await expect(panel).toContainText(second.province);
-    expect(await panel.locator('.nk-map-teacher').count()).toBe(second.teachers.length);
+    const secondByArea = await (await page.request.get(`${base}/api/teachers/by-area?provinceId=${encodeURIComponent(second.id)}&limit=12&offset=0`)).json();
+    await section.locator('button.nk-iran-map__chip', { hasText: second.name }).click();
+    await expect(panel).toContainText(second.name);
+    expect(await panel.locator('.nk-map-teacher').count()).toBe(secondByArea.items.length);
+    if (secondByArea.items.length > 0) listTeacher = secondByArea.items[0];
   }
   // انتخاب استاد → صفحهٔ واقعی پروفایل استاد
-  const firstTeacher = (second || target).teachers[0];
-  await panel.locator('.nk-map-teacher', { hasText: firstTeacher.name }).first().click();
+  await panel.locator('.nk-map-teacher', { hasText: listTeacher.name }).first().click();
   await page.waitForLoadState('load');
   await expect(page).not.toHaveURL(/\/$/);
-  expect(page.url()).toContain(`/teachers/${firstTeacher.id}`);
+  expect(page.url()).toContain(`/teachers/${listTeacher.id}`);
   const h1 = page.locator('h1');
-  await expect(h1).toContainText(firstTeacher.name.split(' ')[0]);
+  await expect(h1).toContainText(listTeacher.name.split(' ')[0]);
 });
 
 test('M27/2 floating bottom mascot: internal SVG rabbit, decorative, animated, respects reduced-motion', async ({ page }) => {
