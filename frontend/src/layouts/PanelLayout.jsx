@@ -62,6 +62,7 @@ const TEACHER_NAV = [
     items: [
       { to: '/teacher/club', label: 'نیمکت کلاب', icon: IconCrown },
       { to: '/contact', label: 'پشتیبانی', icon: IconHeadset },
+      { to: '/teacher/profile', label: 'پروفایل', icon: IconUser },
       { to: '/teacher/application', label: 'پروفایل و رزومه', icon: IconUser },
     ],
   },

@@ -54,6 +54,47 @@ export default function ProfileSettings() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
+  /* الحاقیهٔ پروفایل استاد — «اطلاعات تکمیلی تدریس»: پنج فیلد با متن راهنمای کم‌رنگ.
+     برای نقش‌های غیرمدرس، endpoint با 403 رد می‌شود و بخش نمایش داده نمی‌شود. */
+  const [teach, setTeach] = useState(null);
+  const [teachForm, setTeachForm] = useState({});
+  const [teachBusy, setTeachBusy] = useState(false);
+  const [teachNotice, setTeachNotice] = useState('');
+  const [teachError, setTeachError] = useState('');
+
+  useEffect(() => {
+    api('/teacher/teaching-details')
+      .then((d) => {
+        setTeach(d);
+        setTeachForm({ ...(d.details || {}) });
+      })
+      .catch(() => {
+        /* غیرمدرس: بدون بخش */
+      });
+  }, []);
+
+  const handleTeachSubmit = async (e) => {
+    e.preventDefault();
+    if (teachBusy) return;
+    setTeachBusy(true);
+    setTeachError('');
+    setTeachNotice('');
+    try {
+      const details = {};
+      (teach?.fields || []).forEach((f) => { details[f.key] = teachForm[f.key] ?? ''; });
+      const r = await api('/teacher/teaching-details', { method: 'PUT', body: { details } });
+      setTeach((prev) => (prev ? { ...prev, details: r.details } : prev));
+      setTeachForm({ ...(r.details || {}) });
+      const msg = 'اطلاعات تکمیلی تدریس ذخیره شد ✓';
+      setTeachNotice(msg);
+      toast(msg);
+    } catch (err) {
+      setTeachError(err.message || 'خطا در ذخیره اطلاعات تکمیلی تدریس');
+    } finally {
+      setTeachBusy(false);
+    }
+  };
+
   const loadProfile = useCallback(() => {
     setLoading(true);
     setError('');
@@ -545,6 +586,63 @@ export default function ProfileSettings() {
           </div>
         </section>
       </form>
+
+      {teach && (
+        <form onSubmit={handleTeachSubmit} className="nk-profile-form-stack" style={{ marginTop: 18 }}>
+          <section className="p-card nk-profile-section">
+            <div className="nk-profile-section__head">
+              <span className="nk-profile-section__icon nk-profile-section__icon--orange">
+                <IconCap size={20} />
+              </span>
+              <div>
+                <h2 className="t-h4">اطلاعات تکمیلی تدریس</h2>
+                <p className="t-caption t-muted">
+                  تجهیزات، شرایط محیط و اینترنت، روش تدریس و ارزیابی و مدارک شما — متن کم‌رنگ داخل هر کادر فقط راهنماست؛ با شروع تایپ محو می‌شود و به‌عنوان مقدار ذخیره نمی‌شود.
+                </p>
+              </div>
+            </div>
+
+            {teachNotice && (
+              <div
+                role="status"
+                className="p-card"
+                style={{ padding: '12px 16px', background: 'var(--secondary-50)', color: 'var(--primary)', borderColor: 'rgba(10,104,71,0.25)', fontWeight: 700 }}
+              >
+                {teachNotice}
+              </div>
+            )}
+            {teachError && (
+              <div
+                role="alert"
+                className="p-card"
+                style={{ padding: '12px 16px', background: 'var(--error-50)', color: 'var(--error)', borderColor: 'rgba(180,42,72,0.25)', fontWeight: 700 }}
+              >
+                {teachError}
+              </div>
+            )}
+
+            {(teach.fields || []).map((f) => (
+              <label className="field" key={f.key} style={{ marginTop: 14 }}>
+                <span className="label">{f.label}</span>
+                <textarea
+                  className="input"
+                  rows={4}
+                  maxLength={f.maxLength}
+                  value={teachForm[f.key] ?? ''}
+                  onChange={(e) => setTeachForm((s) => ({ ...s, [f.key]: e.target.value }))}
+                  placeholder={f.placeholder}
+                />
+              </label>
+            ))}
+
+            <div className="nk-profile-actions" style={{ marginTop: 14 }}>
+              <button type="submit" className="btn btn-primary" disabled={teachBusy}>
+                <IconCheck size={18} /> {teachBusy ? 'در حال ذخیره…' : 'ذخیره اطلاعات تکمیلی تدریس'}
+              </button>
+            </div>
+          </section>
+        </form>
+      )}
     </div>
   );
 }

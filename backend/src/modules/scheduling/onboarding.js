@@ -1,6 +1,28 @@
 const crypto=require('node:crypto');
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
 const field=(key,label,type='text',extra={})=>({key,label,type,required:true,minLength:2,maxLength:500,...extra});
+/* S8 / الحاقیه پروفایل استاد (سند ۲۰ آبان ۱۴۰۵ + الحاقیهٔ جدید): متن‌های راهنمای
+   پنج فیلد «اطلاعات تکمیلی تدریس». Placeholder است و هرگز به‌عنوان مقدار ذخیره نمی‌شود؛
+   همان متن‌ها به UI منتقل می‌شود تا کم‌رنگ داخل کادر نمایش یابد و با تایپ محو شود. */
+const TEACHING_DETAIL_FIELDS=[
+ {key:'equipment',label:'تجهیزات و ابزار آموزشی',maxLength:2000,placeholder:'مثال: قلم نوری (وسایل دیجیتال)، تخته وایت‌برد فیزیکی، رایانه، تلفن هوشمند، نرم‌افزارهای تعاملی مورد استفاده و...'},
+ {key:'connection',label:'شرایط اینترنت و فضای تدریس',maxLength:2000,placeholder:'مثال: اینترنت پرسرعت فیبر نوری/TD-LTE پایدار، اتاق کار کاملاً آرام و بدون سر و صدا، مجهز به نورپردازی و دوربین مناسب برای تدریس آنلاین و...'},
+ {key:'teachingApproach',label:'روش تدریس و تعامل',maxLength:3000,placeholder:'مثال: روش تعاملی و پرسش‌وپاسخ محور؛ استفاده از مثال‌های کاربردی روزمره، تشویق دانش‌آموز به مشارکت فعال و حل تمرین در حین کلاس و...'},
+ {key:'assessmentApproach',label:'روش ارزیابی و پیگیری یادگیری',maxLength:3000,placeholder:'مثال: کوئیزهای کوتاه‌مدت انتهای هر جلسه، ارسال تکالیف هفتگی با بازخورد صوتی/متنی دقیق، و برگزاری آزمون پیشرفت ماهانه و ...'},
+ {key:'qualifications',label:'شرح مدارک و صلاحیت‌های قابل بررسی',maxLength:3000,placeholder:'مثال: دارای مدرک کارشناسی ارشد آموزش ابتدایی، ۵ سال سابقه تدریس رسمی در مدارس برتر، گواهینامه‌های تخصصی روش‌تدریس نوین، گواهینامه کاربرد هوش مصنوعی در تدریس، پژوهشگر و مؤلف و ...'},
+];
+function cleanDetails(value){
+ if(!value||typeof value!=='object'||Array.isArray(value))fail('اطلاعات تکمیلی تدریس معتبر نیست.');
+ const known=new Set(TEACHING_DETAIL_FIELDS.map(f=>f.key));
+ if(Object.keys(value).some(k=>!known.has(k)))fail('فیلد ناشناخته در اطلاعات تکمیلی تدریس است.');
+ const clean={};
+ for(const f of TEACHING_DETAIL_FIELDS){let v=value[f.key];
+  if(v===undefined||v==='')continue; /* غایب/خالی = پاک شدن آن فیلد؛ PUT جایگزینی کامل است و UI همیشه هر پنج مقدار فعلی را می‌فرستد */
+  if(typeof v!=='string'||v.length>f.maxLength)fail(`«${f.label}» طول یا نوع معتبر ندارد.`);
+  v=v.trim();if(v)clean[f.key]=v;
+ }
+ return clean;
+}
 const steps=[
  {title:'هویت حرفه‌ای',fields:[field('fullName','نام و نام خانوادگی'),field('displayName','نام نمایشی عمومی')]},
  {title:'اطلاعات تماس',fields:[field('province','استان'),field('city','شهر'),field('email','ایمیل تماس','email',{required:false,maxLength:254})]},
@@ -70,6 +92,36 @@ function onboardingModule(app,{db,auth,requireRole,settings,now=Date.now}){
   const {version,title,clauses,published}=req.body||{};if(!Number.isSafeInteger(version)||typeof title!=='string'||title.trim().length<5||title.length>200||typeof published!=='boolean'||!Array.isArray(clauses)||clauses.length!==7||clauses.some(x=>typeof x!=='string'||x.length>4000||published&&x.trim().length<20)||published&&new Set(clauses.map(x=>x.trim())).size!==7)fail('عنوان معتبر و دقیقاً هفت بند متمایز لازم است؛ برای انتشار هر بند حداقل ۲۰ نویسه داشته باشد.');
   db.transaction(()=>{if(agreement().version!==version)fail('توافق‌نامه هم‌زمان تغییر کرده است.',409);db.prepare('INSERT INTO teacher_agreement_versions VALUES(?,?,?,?,?,?)').run(version+1,title.trim(),JSON.stringify(clauses.map(x=>x.trim())),published?1:0,req.user.id,now());settings.audit(req.user.id,'teacher.agreement',String(version+1),{published});})();res.json({agreement:agreement()});
  }));
+ /* الحاقیهٔ پروفایل استاد: ویرایش «اطلاعات تکمیلی تدریس» در پنل استاد ← پروفایل.
+    ماجرای داده: جدول اختصاصی (رمزنگاری‌شده)؛ پیش‌فرض نمایش = مقادیر همین جدول، و اگر
+    استاد هنوز چیزی ذخیره نکرده باشد، مقادیر پنج‌گانه از پروندهٔ تأییدشده (submission)
+    پیش‌بارگذاری می‌شود تا «اطلاعات قبلی استادها حفظ شود». پروندهٔ onboarding قفل
+    append-only خودش دست‌نخورده می‌ماند. Placeholderها فقط متادیتای UI هستند و
+    هرگز در سرور ذخیره نمی‌شوند. */
+ db.exec('CREATE TABLE IF NOT EXISTS teacher_teaching_details(user_id INTEGER PRIMARY KEY,body_enc TEXT NOT NULL,updated_at INTEGER NOT NULL)');
+ const readDetails=uid=>{
+  const row=db.prepare('SELECT body_enc,updated_at FROM teacher_teaching_details WHERE user_id=?').get(uid);
+  if(row){const stored=settings.open(row.body_enc,`teacher-details:${uid}`);return {details:stored,source:'details',updatedAt:row.updated_at};}
+  const a=application(uid);let pre={};
+  if(a?.submission_id){const s=submission(a.submission_id);const p=s?.profile||{};
+   for(const f of TEACHING_DETAIL_FIELDS)if(typeof p[f.key]==='string'&&p[f.key])pre[f.key]=p[f.key];
+  }
+  return {details:pre,source:Object.keys(pre).length?'submission':'empty',updatedAt:null};
+ };
+ app.get('/api/teacher/teaching-details',auth,requireRole('teacher'),safe((req,res)=>{
+  const {details,source,updatedAt}=readDetails(req.user.id);
+  const full={};for(const f of TEACHING_DETAIL_FIELDS)full[f.key]=typeof details[f.key]==='string'?details[f.key]:'';
+  res.json({fields:TEACHING_DETAIL_FIELDS.map(({key,label,maxLength,placeholder})=>({key,label,maxLength,placeholder})),details:full,source,updatedAt});
+ }));
+ app.put('/api/teacher/teaching-details',auth,requireRole('teacher'),safe((req,res)=>{
+  const body=(req.body||{}).details!==undefined?(req.body||{}).details:req.body||{};
+  const clean=cleanDetails(body);
+  const payload={};for(const f of TEACHING_DETAIL_FIELDS)payload[f.key]=clean[f.key]||''; /* جایگزینی کامل؛ فقط پنج کلید مجاز */
+  db.transaction(()=>{db.prepare('INSERT INTO teacher_teaching_details(user_id,body_enc,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET body_enc=excluded.body_enc,updated_at=excluded.updated_at').run(req.user.id,settings.seal(payload,`teacher-details:${req.user.id}`),now());settings.audit(req.user.id,'teacher.teaching-details',String(req.user.id),{fields:Object.keys(clean).length});})();
+  const {details,updatedAt}=readDetails(req.user.id);
+  const full={};for(const f of TEACHING_DETAIL_FIELDS)full[f.key]=typeof details[f.key]==='string'?details[f.key]:'';
+  res.json({ok:true,details:full,updatedAt});
+ }));
  return {agreement,submission,steps,validateReview(row){if(!row.submission_id)fail('پرونده قدیمی ناقص است؛ استاد باید فرم دوازده‌مرحله‌ای و توافق‌نامه را ارسال کند.',422);const s=submission(row.submission_id);if(!s||s.user_id!==row.user_id)fail('رسید معتبر پرونده پیدا نشد.',422);cleanProfile(s.profile,true);return s;}};
 }
-module.exports={onboardingModule,steps,cleanProfile};
+module.exports={onboardingModule,steps,cleanProfile,TEACHING_DETAIL_FIELDS,cleanDetails};
