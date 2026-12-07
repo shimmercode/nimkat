@@ -51,10 +51,13 @@ async function performApi(path, { method = 'GET', body, headers, raw = false, re
   try {
     res = await request(path, options);
   } catch (err) {
+    // caller-managed signal (user cancel / component abort) keeps its own error identity.
+    if (signal !== undefined) throw err;
     if (err && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
       throw Object.assign(new Error('پاسخ سرور بیش از حد طول کشید؛ اتصال را بررسی و دوباره تلاش کنید.'), { status: 0, code: 'timeout' });
     }
-    throw err;
+    // قطع شبکه (offline / DNS / reset): پیام خام مرورگر به کاربر نمی‌رسد؛ پیام فارسیِ وضعیت‌دار جای آن می‌نشیند.
+    throw Object.assign(new Error('ارتباط با سرور برقرار نشد؛ اتصال اینترنت را بررسی و دوباره تلاش کنید.'), { status: 0, code: 'network' });
   }
   if (res.status === 401 && !path.startsWith('/support/guest') && (!path.startsWith('/auth/') || path === '/auth/me' || path === '/auth/logout-all')) {
     if (await refreshSession()) res = await request(path, options);

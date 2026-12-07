@@ -56,3 +56,12 @@ it('uploads raw file bytes with CSRF and refreshes a private download without pa
   throw Error(url);
  });vi.stubGlobal('fetch',mock);const {api}=await import('../../src/api.js');expect(await api('/materials/1',{method:'POST',body:blob,raw:true,headers:{'Content-Type':'application/octet-stream'}})).toEqual({id:'material-1'});const file=await api('/materials/material-1/download',{responseType:'blob'});expect(await file.text()).toBe('%PDF-private');expect(file.type).toBe('application/pdf');
 });
+
+it('maps raw network failures to a Persian status-0 error; caller-abort keeps its identity (stress regression STRESS-3)',async()=>{
+ vi.stubGlobal('document',{cookie:'nk_csrf=t'});
+ const mock=vi.fn(async()=>{throw new TypeError('Failed to fetch');});vi.stubGlobal('fetch',mock);
+ const {api}=await import('../../src/api.js');
+ await expect(api('/private')).rejects.toMatchObject({code:'network',status:0,message:'ارتباط با سرور برقرار نشد؛ اتصال اینترنت را بررسی و دوباره تلاش کنید.'});
+ const controller=new AbortController();controller.abort();
+ await expect(api('/private',{signal:controller.signal})).rejects.toMatchObject({name:'TypeError'}); // raw error identity preserved for caller-managed abort
+});

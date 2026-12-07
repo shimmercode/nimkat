@@ -626,6 +626,20 @@ app.use((req, res) => res.status(404).json({ error: 'مسیر پیدا نشد' }
 
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
+  // Database busy/locked (better-sqlite3 SQLITE_BUSY) is transient — clients must see retryable 503, not a bug-shaped 500.
+  if (err && (err.code === 'SQLITE_BUSY' || err.code === 'SQLITE_LOCKED')) {
+    console.error('API error:', err.code);
+    return res.status(503).json({ error: 'سرویس در لحظه پرمخاطب است؛ چند لحظه بعد دوباره تلاش کنید.', code: 'BUSY' });
+  }
+  // body-parser failures carry .type and a technical English message — surface clean Persian errors instead.
+  if (err && err.type === 'entity.parse.failed') {
+    console.error('API error:', err.type);
+    return res.status(400).json({ error: 'بدنهٔ درخواست JSON معتبر نیست.', code: 'BAD_JSON' });
+  }
+  if (err && err.type === 'entity.too.large') {
+    console.error('API error:', err.type);
+    return res.status(413).json({ error: 'حجم درخواست بیش از حد مجاز است.', code: 'TOO_LARGE' });
+  }
   const status = err.status || 500;
   if (status >= 500) console.error('API error:', err.code || err.name);
   res.status(status).json({ error: status >= 500 && status !== 503 ? 'خطای داخلی سرور؛ دوباره تلاش کنید.' : err.message });
