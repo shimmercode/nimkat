@@ -9,6 +9,7 @@ import '../styles/interactions.css';
 import '../styles/support.css';
 import '../styles/journal.css';
 import '../styles/community.css';
+import '../styles/home-addons.css';
 import '../styles/loyalty.css';
 import '../styles/onboarding.css';
 import '../styles/responsive.css';

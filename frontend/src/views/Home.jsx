@@ -1,5 +1,8 @@
 'use client';
 import ClubTeaser from '../components/ClubTeaser.jsx';
+import TestimonialsSlider from '../components/TestimonialsSlider.jsx';
+import HomeBanners from '../components/HomeBanners.jsx';
+import TeachersMapSection from '../components/TeachersMapSection.jsx';
 import BlogTeasers from '../components/BlogTeasers.jsx';
 import HeroSearch from '../components/HeroSearch.jsx';
 import HorizontalCarousel from '../components/HorizontalCarousel.jsx';
@@ -72,20 +75,6 @@ const TOP_STUDENTS = [
   { name: 'درسا احمدی', letter: 'د', color: 'orange', grade: 'پایه هفتم', score: '۴٫۹۱', classes: '۳۳', rank: null, avatar: '/images/avatars/student-10.svg' },
 ];
 
-const TESTIMONIALS = [
-  {
-    text: 'قبلاً هر ترم دنبال معلم می‌گشتیم. این‌جا گزارش هر جلسه را می‌بینم و اگر جلسه‌ای لغو شود همان روز استاد جایگزین پیشنهاد می‌شود.',
-    name: 'فاطمه احمدی', letter: 'ف', role: 'مادر هستی، پایه ششم', color: 'tint-orange',
-  },
-  {
-    text: 'کلاس گروهی فیزیک با چهار نفر از بچه‌های مدرسه گرفتیم. هم ارزان‌تر درآمد هم رفع اشکال بعد کلاس در نیم‌چت خیلی کمک کرد.',
-    name: 'حسین نوری', letter: 'ح', role: 'پشت کنکور تجربی', color: 'tint-green',
-  },
-  {
-    text: 'از روی ویدیوی معرفی استاد انتخاب کردم. جلسه‌ی اول که حس کردم سطح کلاس بالاست، زمان را عوض کردند بدون هزینه.',
-    name: 'زهرا کریمی', letter: 'ز', role: 'دانش‌آموز پایه دهم', color: 'green',
-  },
-];
 
 const FAQS = [
   {
@@ -404,6 +393,16 @@ export default function Home({ initialSchema = null, user = null, preview = fals
           ))}
         </div>
       </section>
+
+      {/* ============ BANNERS (real CTA, سند ۲۰ آبان) ============ */}
+      <section className="section-tight" aria-label="دعوت به همکاری و رزرو">
+        <div className="container">
+          <HomeBanners />
+        </div>
+      </section>
+
+      {/* ============ TEACHERS MAP (real aggregated data) ============ */}
+      <TeachersMapSection />
 
       {/* ============ INTRO VIDEO (text-free placeholder — thumbnail + play only) ============ */}
       <section className="section-tight" id="intro-video">
@@ -755,38 +754,17 @@ export default function Home({ initialSchema = null, user = null, preview = fals
         </div>
       </section>
 
-      {/* ============ TESTIMONIALS ============ */}
+      {/* ============ TESTIMONIALS (only verified reviews from API) ============ */}
       <section className="section testi-band">
         <div className="container">
           <div className="section-head">
             <div className="titles">
               <span className="eyebrow green">نظر شاگردها و والدین</span>
-              <h2 className="section-title">نظرات کاربران نیمکت از زبان خودشان</h2>
-            </div>
-            <div className="testi-score">
-              <div style={{ textAlign: 'center' }}>
-                <div className="big num">۴٫۸</div>
-                <Stars />
-                <div className="t-caption t-muted" style={{ marginTop: 4 }}>میانگین ۱۲٬۴۰۰ نظر</div>
-              </div>
+              <h2 className="section-title">نظرات تأییدشدهٔ کاربران نیمکت از زبان خودشان</h2>
             </div>
           </div>
 
-          <div className="grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
-            {TESTIMONIALS.map((t) => (
-              <div className="testi-card" key={t.name}>
-                <Stars />
-                <p className="txt">{t.text}</p>
-                <div className="testi-who">
-                  <div className={`avatar sq-52 ${t.color}`}>{t.letter}</div>
-                  <div>
-                    <div className="name">{t.name}</div>
-                    <div className="role">{t.role}</div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <TestimonialsSlider />
         </div>
       </section>
 

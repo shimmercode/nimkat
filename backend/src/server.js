@@ -236,6 +236,55 @@ app.get('/api/teachers', (req, res) => {
   res.json({ teachers: rows.map(teacherCard) });
 });
 
+/* ---------- سند ۲۰ آبان B-A8: نظرات تأییدشدهٔ عمومی (اسلایدر خانه) ----------
+   فقط نظرات «تأییدشده» و با متن معنی‌دار؛ نام نمایشی = نام کوچک (حریم خصوصی)؛
+   بدون شماره موبایل/شناسه کاربر/اطلاعات خصوصی. */
+app.get('/api/testimonials', (req, res) => {
+  const rows = db.prepare(
+    "SELECT author,role_label,letter,color,rating,text,class_label,date_label FROM reviews WHERE role_label LIKE '%تأییدشده%' AND text IS NOT NULL AND length(text) >= 20 ORDER BY helpful DESC, id ASC LIMIT 9"
+  ).all();
+  res.json({
+    items: rows.map((r) => ({
+      name: String(r.author || 'کاربر نیمکت').split(' ')[0],
+      role: r.role_label,
+      letter: r.letter,
+      color: r.color,
+      rating: r.rating,
+      text: r.text,
+      classLabel: r.class_label,
+      dateLabel: r.date_label,
+    })),
+  });
+});
+
+/* ---------- سند ۲۰ آبان B-A8: نقشهٔ ایران و پراکندگی جغرافیایی اساتید ----------
+   دادهٔ واقعی از teachers.areas؛ فقط شمار تجمیعی استانی (حریم خصوصی: هیچ
+   موقعیت فردی یا نامی برگردانده نمی‌شود)؛ «آنلاین» بدون محدودهٔ جغرافیایی جداست. */
+const IRAN_PROVINCE_MARKERS = [
+  ['تهران', 51.39, 35.69], ['مشهد', 59.61, 36.3], ['اصفهان', 51.68, 32.65], ['شیراز', 52.54, 29.6],
+  ['تبریز', 46.29, 38.08], ['اهواز', 48.68, 31.32], ['رشت', 49.59, 37.28], ['کرمان', 57.1, 30.3],
+  ['یزد', 54.37, 31.9], ['قم', 50.88, 34.64], ['کرمانشاه', 47.06, 34.31], ['ارومیه', 45.38, 37.55],
+  ['زاهدان', 60.86, 29.5], ['بندرعباس', 56.27, 27.19], ['سنندج', 46.99, 35.32], ['ساری', 53.06, 36.56],
+  ['گرگان', 54.45, 36.85], ['خرم‌آباد', 48.35, 33.49], ['شهرکرد', 50.84, 32.33], ['بوشهر', 50.84, 28.97],
+  ['اراک', 49.69, 34.09], ['زنجان', 48.48, 36.67], ['قزوین', 50.0, 36.28], ['سمنان', 53.4, 35.57],
+  ['بیرجند', 59.22, 32.86], ['ایلام', 46.42, 33.64], ['یاسوج', 51.61, 30.66], ['بجنورد', 57.34, 37.47],
+];
+app.get('/api/teachers/distribution', (req, res) => {
+  const rows = db.prepare('SELECT areas FROM teachers').all();
+  const counts = new Map();
+  let onlineOnly = 0;
+  for (const t of rows) {
+    const a = String(t.areas || '');
+    const hit = IRAN_PROVINCE_MARKERS.find(([p]) => a.includes(p));
+    if (hit) counts.set(hit[0], (counts.get(hit[0]) || 0) + 1);
+    else onlineOnly += 1;
+  }
+  const provinces = IRAN_PROVINCE_MARKERS
+    .filter(([p]) => counts.get(p))
+    .map(([p, lat, lon]) => ({ province: p, count: counts.get(p), lat, lon }));
+  res.json({ provinces, onlineOnly, total: rows.length });
+});
+
 app.get('/api/teachers/:id', (req, res) => {
   const t = db.prepare('SELECT * FROM teachers WHERE id=?').get(req.params.id);
   if (!t) return res.status(404).json({ error: 'استاد پیدا نشد' });
@@ -288,7 +337,6 @@ app.get('/api/classes', (req, res) => {
   });
 });
 
-/* ---------- live search & autocomplete suggestions ---------- */
 app.get('/api/search/suggestions', (req, res) => {
   const rawQuery = String(req.query.q || '').slice(0, 120);
   const nq = normalizeFaSearch(rawQuery);

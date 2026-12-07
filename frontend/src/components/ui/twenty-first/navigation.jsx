@@ -1,10 +1,9 @@
 'use client';
 // Adapted from Tailark HeroHeader (MIT, Irung). See upstream/ and SOURCES.md.
 import { useEffect, useState } from 'react';
-import * as NavigationMenu from '@radix-ui/react-navigation-menu';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Link, NavLink, useLocation } from '../../../routing/navigation';
-import { IconArrowLeft, IconBook, IconUsers, IconGlobe, IconMapPin, IconChevronDown, IconX, IconBench } from '../../icons.jsx';
+import { IconArrowLeft, IconBook, IconUsers, IconGlobe, IconMapPin, IconX } from '../../icons.jsx';
 
 const courses = [
   { title: 'کلاس خصوصی', text: 'یادگیری با ریتم خودت', href: '/classes?kind=خصوصی', icon: IconBook },
@@ -14,22 +13,6 @@ const courses = [
 ];
 const NavigationLink = ({to,...props}) => to.includes('#') ? <Link to={to} {...props}/> : <NavLink to={to} {...props}/>;
 const links = [{ title:'نیمکت کلاب', href:'/club' }, { title:'ویژه والدین', href:'/#parents' }, { title:'مجله نیمکت', href:'/blog' }];
-
-export function DesktopNavigation({user}) {
-  const desktopLinks=[...links.slice(0,1),{title:'نیم‌چت',href:user?'/panel/chat':'/login?next=/panel/chat'},...links.slice(1)];
-  return <NavigationMenu.Root dir="rtl" className="main-nav nk-navigation" aria-label="منوی اصلی" delayDuration={100}>
-    <NavigationMenu.List className="nk-nav-list">
-      <NavigationMenu.Item>
-        <NavigationMenu.Trigger className="nk-nav-trigger">کلاس‌ها و اساتید <IconChevronDown size={16}/></NavigationMenu.Trigger>
-        <NavigationMenu.Content className="nk-mega-menu">
-          <NavigationMenu.Link asChild><Link to="/classes" className="nk-menu-feature"><span className="nk-menu-symbol"><IconBench size={32}/></span><span className="nk-overline">از انتخاب تا یادگیری</span><strong>استاد مناسب تو،<br/>همین‌جاست.</strong><span>زمان‌ها و کلاس‌ها را ببین و آگاهانه انتخاب کن.</span><b>دیدن همهٔ کلاس‌ها <IconArrowLeft size={18}/></b></Link></NavigationMenu.Link>
-          <div className="nk-menu-courses">{courses.map(({title,text,href,icon:Icon})=><NavigationMenu.Link asChild key={href}><Link to={href} className="nk-menu-course"><span><Icon size={22}/></span><div><b>{title}</b><small>{text}</small></div></Link></NavigationMenu.Link>)}</div>
-        </NavigationMenu.Content>
-      </NavigationMenu.Item>
-      {desktopLinks.map(l=><NavigationMenu.Item key={l.href}><NavigationMenu.Link asChild><NavigationLink to={l.href}>{l.title}</NavigationLink></NavigationMenu.Link></NavigationMenu.Item>)}
-    </NavigationMenu.List>
-  </NavigationMenu.Root>;
-}
 
 export function MobileNavigation({ user, onLogout }) {
   const [open,setOpen]=useState(false),{pathname}=useLocation();
