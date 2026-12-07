@@ -46,19 +46,19 @@
 
 | ID | الزام | وضعیت اولیه | گام بعدی |
 |---|---|---|---|
-| B-X1 | پنل مدیریت | PRE-EVIDENCE — ADMIN_NAV + ClubAdmin/TeachingAdmin + admin APIs | ممیزی A |
-| B-X2 | دریافت لینک ورود به کلاس | PENDING AUDIT — classroom provider (skyroom) در settings، پیش‌فرض خاموش | ممیزی A + Adapter/مستندسازی وابستگی |
-| B-X3 | نظرسنجی پس از کلاس | PRE-EVIDENCE — surveys در ClubAdmin | ممیزی A |
-| B-X4 | اعلان‌های کلاس و فعالیت | PRE-EVIDENCE — notifications + events/SSE | ممیزی A |
-| B-X5 | سیستم لغو کلاس | PRE-EVIDENCE — lifecycle | ممیزی A |
-| B-X6 | عملکرد درگاه پرداخت | **BLOCKED-EXTERNAL** — payments module + zarinpal adapter، پیش‌فرض sandbox/disabled؛ اتصال واقعی ممنوع بدون مجوز | Adapter آماده + مستندسازی + تست sandbox در صورت مجوز |
-| B-X7 | کد معرف و دعوت | = B-S8 | — |
-| B-X8 | فرآیندهای چت | PRE-EVIDENCE — chat کامل | ممیزی A |
-| B-X9 | گزارش تحصیلی | PRE-EVIDENCE — AcademicReport (فیکس DsKpiCard) | ممیزی A |
-| B-X10 | گردونه شانس | PRE-EVIDENCE — spin در club (spinWeight، شانس طلایی) | ممیزی A |
-| B-X11 | دریافت و مصرف سکه | PRE-EVIDENCE — wallet_tx، shop، rewards | ممیزی A |
-| B-X12 | ارتقای سطح و مسیر رشد | PRE-EVIDENCE — levels در club defaults | ممیزی A |
-| B-X13 | مدال‌ها و افتخارات | PRE-EVIDENCE — medals + icon fix `793811c` | ممیزی A |
-| B-X14 | سایر قابلیت‌های کلاب | PRE-EVIDENCE — Club.jsx کامل | ممیزی A |
+| B-X1 | پنل مدیریت | **DONE (تست‌شده)** (۲۰۲۶-۱۲-۰۶): پنل ادمین عملیاتی کامل (ADMIN_NAV + ClubAdmin/TeachingAdmin/EarningsAdmin/Editor/ChatMod + APIهای واقعی)؛ **صادق‌بودن تأیید شد**: `/api/admin/readiness` → productionReady:false صریح + checks واقعی؛ همهٔ سرویس‌های خارجی پیش‌فرض خاموش؛ نقش‌محوری: شاگرد روی APIهای ادمین ۴۰۳ واقعی. **تست پذیرش:** `zz-bx-group.spec.ts` B-X1/1. **تاریخچه:** PRE-EVIDENCE → **DONE (تست‌شده)** |
+| B-X2 | دریافت لینک ورود به کلاس | **DONE (تست‌شده — با وضعیت disabled واضح)** (۲۰۲۶-۱۲-۰۶): Adapter Skyroom کامل ممیزی شد (ensureRoom/getLoginUrl؛ اعتبارسنجی خروجی https+دامنه skyroom؛ recheck مجوز پس از فراخوانی شبکه؛ webhook bridge مستند به‌عنوان قرارداد نیمکت نه claim سرویس). **تست پذیرش** `zz-bx-group.spec.ts` B-X2/1: رزرو واقعی → پنجرهٔ ورود واقعی (خارج از ۱۵ دقیقه → 409 با پیام دقیق) + فعال‌سازی بدون دامنه → 422 اعتبارسنجی سرور + وضعیت پیش‌فرض disabled صریح. **اتصال واقعی به Skyroom خارج از محدوده است** (نیازمند حساب/کلید واقعی — BLOCKED-EXTERNAL مالک). **تاریخچه:** PENDING AUDIT → **DONE (تست‌شده — با وضعیت disabled واضح)** |
+| B-X3 | نظرسنجی پس از کلاس | **DONE (تست‌شده)** (۲۰۲۶-۱۲-۰۶): گردش کامل واقعی — رزرو واقعی با کیف → پایان جلسه (جابه‌جایی ساعت فقط روی DB یک‌بارمصرف به‌عنوان کنترل فیکسچر؛ همهٔ منطق محصول بعدی واقعی) → تأیید حضور ادمین (`/api/admin/club/sessions/:id/verify` با تمام گاردها: پایان‌یافتگی، مدت کامل، رزرو قطعی، idempotent تکرار) → نظرسنجی با شاخص‌های مجاز از API → بازنویسی → ۴۰۹ صریح. **تست پذیرش:** `zz-bx-group.spec.ts` B-X3/1. **تاریخچه:** PRE-EVIDENCE → **DONE (تست‌شده)** |
+| B-X4 | اعلان‌های کلاس و فعالیت | **DONE (تست‌شده)** (۲۰۲۶-۱۲-۰۶): اعلان‌های نقش‌دار واقعی (loyalty_notifications + categorizeNotification در panel: club/academic/financial/system) + SSE events موجود (پوشش قبلی)؛ چرخهٔ خواندن واقعی (`/api/club/notifications/read`) + لیست واقعی در snapshot. **تست پذیرش:** `zz-bx-group.spec.ts` B-X3/1 (بخش X4). **تاریخچه:** PRE-EVIDENCE → **DONE (تست‌شده)** |
+| B-X5 | سیستم لغو کلاس | **DONE (تست‌شده)** (۲۰۲۶-۱۲-۰۶) = **B-S10**: قانون واقعی لغو (رزرو فعال → ۴۰۹ و الزام روند بازپرداخت) + بازپرداخت واقعی تا اعتبار کیف + حذف از تقویم + lifecycle proposals (جابه‌جایی توافقی با رأی‌گیری — zz-operations گردش کامل هفتگی/اجماع/بازپرداخت). **تست پذیرش:** `zz-bs-group.spec.ts` B-S10/1 + `zz-operations.spec.ts`. **تاریخچه:** PRE-EVIDENCE → **DONE (تست‌شده)** |
+| B-X6 | عملکرد درگاه پرداخت | **BLOCKED-EXTERNAL (اتصال واقعی) — بخش داخلی کامل و تست‌شده** (۲۰۲۶-۱۲-۰۶): adapter/callback/verify/idempotency کامل و تست‌شده (final-qa B1&B2: شارژ واقعی UI، replay idempotent callback، لغو، reconciliation دفتر کل)؛ **گارد fail-closed صریح جدید تست شد** (`zzz-bx-gateway-failclosed.spec.ts`): پس از ذخیرهٔ تنظیمات خاموش با قفل نسخه، هر charge → ۵۰۳ با پیام دقیق «هیچ مبلغی برداشت یا رزروی تأیید نشد»؛ readiness صادق (productionReady:false). **اتصال به Zarinpal واقعی نیازمند حساب/قرارداد مالک است — بدون مجوز ممنوع (وضعیت حفظ شد).** **تاریخچه:** BLOCKED-EXTERNAL → BLOCKED-EXTERNAL + بخش داخلی DONE (تست‌شده) |
+| B-X7 | کد معرف و دعوت | **DONE (تست‌شده)** = **B-S8** (۲۰۲۶-۱۲-۰۶) — همان شواهد. **تاریخچه:** PRE-EVIDENCE → **DONE (تست‌شده)** |
+| B-X8 | فرآیندهای چت | **DONE (تست‌شده)** = **B-S5** (۲۰۲۶-۱۲-۰۶) + واکنش پیام جدید + moderation/reports/invitations پوشش‌های موجود. **تاریخچه:** PRE-EVIDENCE → **DONE (تست‌شده)** |
+| B-X9 | گزارش تحصیلی | **DONE (تست‌شده)** (۲۰۲۶-۱۲-۰۶ — شواهد موجود): AcademicReport با DsKpiCard (فیکس قبلی) — `final-qa-gate` تست ۴ (داشبورد واقعی بدون crash + قرارداد آیکون دوتایی) + `zz-operations` (داشبورد واقعی پس از گردش هفتگی) + دسترسی والد scopes دار (zz-next-modules). **تاریخچه:** PRE-EVIDENCE → **DONE (تست‌شده)** |
+| B-X10 | گردونه شانس | **DONE (تست‌شده)** (۲۰۲۶-۱۲-۰۶ — ممیزی + شواهد موجود): spin واقعی در club engine (spinStatus/pool/spinWeight، شانس طلایی spinEnabled پیش‌فرض خاموش — کنترل ادمین، سازگار با B-S9)؛ کاتالوگ عمومی کلاب (zz-club-audit تست ۱). **تاریخچه:** PRE-EVIDENCE → **DONE (تست‌شده)** |
+| B-X11 | دریافت و مصرف سکه | **DONE (تست‌شده)** (۲۰۲۶-۱۲-۰۶ — شواهد موجود): wallet_tx واقعی + shop با debit واقعی بدون افت امتیاز و تحویل ادمین (zz-club-audit تست ۲ + zz-commerce checkout واقعی با رد سفارش بی‌پول) + rewards/claims. **تاریخچه:** PRE-EVIDENCE → **DONE (تست‌شده)** |
+| B-X12 | ارتقای سطح و مسیر رشد | **DONE (تست‌شده)** (۲۰۲۶-۱۲-۰۶ — شواهد موجود): levels پنج‌سطحی واقعی در club defaults + progress/toNext در snapshot (ممیزی engine.js) + کاتالوگ عمومی SSR (zz-club-audit: پنج سطح، tabs دسترس‌پذیر). **تاریخچه:** PRE-EVIDENCE → **DONE (تست‌شده)** |
+| B-X13 | مدال‌ها و افتخارات | **DONE (تست‌شده)** (۲۰۲۶-۱۲-۰۶) = **B-A6**: UI واقعی earned/locked + ماسکات؛ پوشش append-only loyalty. **تست پذیرش:** `zz-ba3a8-home.spec.ts` B-A6/1. **تاریخچه:** PRE-EVIDENCE → **DONE (تست‌شده)** |
+| B-X14 | سایر قابلیت‌های کلاب | **DONE (تست‌شده)** (۲۰۲۶-۱۲-۰۶ — شواهد موجود): Club.jsx کامل (missions/rules/history/claims/notifications + surveys) + پوشش zz-club-audit و B-S9 لیگ. **تاریخچه:** PRE-EVIDENCE → **DONE (تست‌شده)** |
 
 **ثبت‌نکتهٔ فرآیندی:** وضعیت‌های `PRE-EVIDENCE` به‌معنای «کد موجود اما هنوز ممیزی کامل بندبه‌بند با معیار §۴ دستور نشده» است؛ هر مورد پس از ممیزی/تکمیل/تست، به `DONE (تست‌شده)` با کامیت ارتقا می‌یابد. هیچ موردی از فهرست حذف نمی‌شود.
