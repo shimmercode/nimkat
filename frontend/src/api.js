@@ -32,6 +32,11 @@ async function refreshSession() {
   }
   return refreshPending;
 }
+/* ممیزی نهایی (بند ۳ چک‌لیست): حذف درخواست‌های GET تکراری هم‌زمان.
+   چند کامپوننت یک صفحه گاهی همان endpoint را هم‌زمان می‌خواهند (panel/overview،
+   teacher reviews، blog). فقط GETهای هم‌زمان یکی می‌شوند؛ پاسخ برای هر caller
+   با structuredClone کپی می‌شود تا اشتراک object اثر جانبی نداشته باشد. */
+const inFlightGets=new Map();
 async function performApi(path, { method = 'GET', body, headers, raw = false, responseType = 'json' } = {}) {
   const started = sessionRevision;
   const options = { method, headers, body: body === undefined ? undefined : raw ? body : JSON.stringify(body) };
@@ -56,7 +61,18 @@ async function performApi(path, { method = 'GET', body, headers, raw = false, re
 // clear cookies that a newer OTP verification has just created (also across tabs).
 let mutationPending=null;
 export async function api(path,options={}) {
-  if(!['/auth/otp/verify','/auth/logout'].includes(path))return performApi(path,options);
+  if(!['/auth/otp/verify','/auth/logout'].includes(path)){
+    const method=(options.method||'GET').toUpperCase();
+    if(method==='GET'&&options.body===undefined&&typeof window!=='undefined'){
+      const key=path;
+      const pending=inFlightGets.get(key);
+      if(pending)return pending.then((d)=>structuredClone(d)).catch((e)=>{throw (e.status?Object.assign(new Error(e.message),{status:e.status,code:e.code}):e);});
+      const p=performApi(path,options).finally(()=>inFlightGets.delete(key));
+      inFlightGets.set(key,p);
+      return p.then((d)=>structuredClone(d));
+    }
+    return performApi(path,options);
+  }
   sessionRevision++;
   const change=()=>performApi(path,options);
   // refreshPending can itself be waiting on the Web Lock: await it BEFORE taking it.

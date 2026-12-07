@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from '../../routing/navigation';
 import { api } from '../../api.js';
+import { useAuth } from '../../auth.jsx';
 import { faNum } from '../../utils/fa.js';
 import { toast } from '../../utils/toast.js';
 import { PRESET_AVATARS } from '../../utils/avatars.js';
@@ -29,6 +30,8 @@ const DEGREE_OPTIONS = [
 
 export default function ProfileSettings() {
   const fileInputRef = useRef(null);
+  const { user } = useAuth();
+  const isTeacher = user?.role === 'teacher';
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState({
     name: '',
@@ -63,6 +66,8 @@ export default function ProfileSettings() {
   const [teachError, setTeachError] = useState('');
 
   useEffect(() => {
+    /* فقط مدرس endpoint را صدا می‌زند (ممیزی نهایی: حذف نویز 403 برای سایر نقش‌ها) */
+    if (!isTeacher) return undefined;
     api('/teacher/teaching-details')
       .then((d) => {
         setTeach(d);
@@ -71,7 +76,8 @@ export default function ProfileSettings() {
       .catch(() => {
         /* غیرمدرس: بدون بخش */
       });
-  }, []);
+    return undefined;
+  }, [isTeacher]);
 
   const handleTeachSubmit = async (e) => {
     e.preventDefault();

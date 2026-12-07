@@ -26,5 +26,10 @@ export const metadata: Metadata = {
   description: 'جستجو و رزرو کلاس آنلاین و حضوری با استاد دلخواه در نیمکت.',
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="fa" dir="rtl"><body>{canonicalSite&&<JsonLd data={{'@context':'https://schema.org','@type':'Organization',name:'نیمکت',url:canonicalSite}}/>}<Providers>{children}</Providers></body></html>;
+  return <html lang="fa" dir="rtl">
+    <head>
+      {/* فونت بدنه از سرور خودمان — preload برای کاهش LCP (بخش ۲۹ چک‌لیست ممیزی نهایی) */}
+      <link rel="preload" href="/fonts/YekanBakhFaNum-Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+    </head>
+    <body>{canonicalSite&&<JsonLd data={{'@context':'https://schema.org','@type':'Organization',name:'نیمکت',url:canonicalSite}}/>}<Providers>{children}</Providers></body></html>;
 }

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { api } from '../api.js';
 import { faNum } from '../utils/fa.js';
 import { IconStar, IconShield, IconCheck, IconChat } from './icons.jsx';
@@ -17,12 +17,20 @@ export default function PublicTeacherReviews({ teacherId, initialData = null }) 
   const [page, setPage] = useState(1);
   const [data, setData] = useState(initialData);
   const [error, setError] = useState('');
+  /* ممیزی نهایی (بند ۳ چک‌لیست): دادهٔ اولیه از والد/SSR می‌آید؛ درخواست تکراری
+     همان endpoint در اولین رندر حذف شد — فقط تغییر صفحه دوباره fetch می‌کند. */
+  const initialUsedRef = useRef(Boolean(initialData) && page === 1);
 
   useEffect(() => {
+    if (initialUsedRef.current && page === 1) {
+      initialUsedRef.current = false;
+      return undefined;
+    }
     setError('');
     api(`/teachers/${teacherId}/reviews?page=${page}`)
       .then(setData)
       .catch((e) => setError(e.message || 'خطا در دریافت نظرات'));
+    return undefined;
   }, [teacherId, page]);
 
   const avgDisplay =

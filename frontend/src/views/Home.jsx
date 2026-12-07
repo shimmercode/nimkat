@@ -11,13 +11,15 @@ import FirstRegistrationPromoModal from '../components/FirstRegistrationPromoMod
 import { useState, useEffect } from 'react';
 import PageRenderer from '../render/PageRenderer.jsx';
 import { Link } from '../routing/navigation';
-import heroStudent from '../assets/hero-student.png';
-import heroTeacher from '../assets/hero-teacher.png';
-import qlTeachers from '../assets/ql-teachers.png';
-import qlStudents from '../assets/ql-students.png';
-import qlDiscounts from '../assets/ql-discounts.png';
-import qlClub from '../assets/ql-club.png';
-import qlRecords from '../assets/ql-records.png';
+import heroStudentWebp from '../assets/hero-student.webp';
+import heroStudentPng from '../assets/hero-student.png';
+import heroTeacherWebp from '../assets/hero-teacher.webp';
+import heroTeacherPng from '../assets/hero-teacher.png';
+import qlTeachers from '../assets/ql-teachers.webp';
+import qlStudents from '../assets/ql-students.webp';
+import qlDiscounts from '../assets/ql-discounts.webp';
+import qlClub from '../assets/ql-club.webp';
+import qlRecords from '../assets/ql-records.webp';
 import {
   IconSearch, IconGlobe, IconMapPin, IconStar, IconLock, IconRefresh, IconCap, IconCrown,
   IconBulb, IconTag, IconBench, IconCoins, IconGift, IconUsers, IconUserPlus, IconCalendar,
@@ -341,8 +343,14 @@ export default function Home({ initialSchema = null, user = null, preview = fals
           </div>
 
           <div className="hero-visual">
-            <img className="hero-photo photo-1" src={heroStudent.src || heroStudent} alt="شاگرد نیمکت" />
-            <img className="hero-photo photo-2" src={heroTeacher.src || heroTeacher} alt="استاد نیمکت" />
+            <picture>
+              <source srcSet={heroStudentWebp.src || heroStudentWebp} type="image/webp" />
+              <img className="hero-photo photo-1" src={heroStudentPng.src || heroStudentPng} alt="شاگرد نیمکت" fetchPriority="high" decoding="async" />
+            </picture>
+            <picture>
+              <source srcSet={heroTeacherWebp.src || heroTeacherWebp} type="image/webp" />
+              <img className="hero-photo photo-2" src={heroTeacherPng.src || heroTeacherPng} alt="استاد نیمکت" decoding="async" />
+            </picture>
             <div className="bubble b1">توی درس ریاضی مشکل دارم</div>
             <div className="bubble b2">میتونید کمکم کنید؟</div>
             <div className="bubble dark b3">ما در نیمکت برای کمک به شما<br />آماده ایم</div>
@@ -356,7 +364,7 @@ export default function Home({ initialSchema = null, user = null, preview = fals
             <Link to={q.to} className="quick-card" key={q.title}>
               <span className={`quick-icon ${q.orange ? 'orange' : ''} ${q.illust ? 'has-illust' : ''}`}>
                 {q.illust ? (
-                  <img className="quick-illust" src={q.illust.src || q.illust} alt="" aria-hidden="true" />
+                  <img className="quick-illust" src={q.illust.src || q.illust} alt="" aria-hidden="true" loading="lazy" decoding="async" />
                 ) : (
                   <>
                     <q.icon size={28} />
