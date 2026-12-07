@@ -8,6 +8,9 @@ if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const db = new Database(path.join(DATA_DIR, 'nimkat.db'));
 db.pragma('journal_mode = WAL');
+/* ممیزی نهایی (بند ۱۲ چک‌لیست): با WAL، دو نوشتن هم‌زمان به‌جای خطای SQLITE_BUSY/500
+   تا ۵ ثانیه منتظر قفل می‌مانند — فقط برای رویدادهای گذرا (SQLite تک‌نویسنده است). */
+db.pragma('busy_timeout = 5000');
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS users (

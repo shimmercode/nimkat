@@ -37,10 +37,23 @@ async function refreshSession() {
    teacher reviews، blog). فقط GETهای هم‌زمان یکی می‌شوند؛ پاسخ برای هر caller
    با structuredClone کپی می‌شود تا اشتراک object اثر جانبی نداشته باشد. */
 const inFlightGets=new Map();
-async function performApi(path, { method = 'GET', body, headers, raw = false, responseType = 'json' } = {}) {
+async function performApi(path, { method = 'GET', body, headers, raw = false, responseType = 'json', signal } = {}) {
   const started = sessionRevision;
+  /* ممیزی نهایی (بند ۱۳ چک‌لیست): سقف ۴۵ ثانیه برای درخواست‌های JSON تا اسپینر تا ابد معلق نماند.
+     جریان‌های SSE (Chat/Club) از EventSource جدا استفاده می‌کنند و مشمول این سقف نیستند؛
+     callerِی که signal خودش می‌دهد (مثلاً لغو کاربر) همان را دارد. سقف < headersTimeout بک‌اند (۶۶ ثانیه). */
   const options = { method, headers, body: body === undefined ? undefined : raw ? body : JSON.stringify(body) };
-  let res = await request(path, options);
+  if (signal !== undefined) options.signal = signal;
+  else if (typeof AbortSignal?.timeout === 'function') options.signal = AbortSignal.timeout(45000);
+  let res;
+  try {
+    res = await request(path, options);
+  } catch (err) {
+    if (err && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+      throw Object.assign(new Error('پاسخ سرور بیش از حد طول کشید؛ اتصال را بررسی و دوباره تلاش کنید.'), { status: 0, code: 'timeout' });
+    }
+    throw err;
+  }
   if (res.status === 401 && !path.startsWith('/support/guest') && (!path.startsWith('/auth/') || path === '/auth/me' || path === '/auth/logout-all')) {
     if (await refreshSession()) res = await request(path, options);
     else if (started === sessionRevision && typeof window !== 'undefined') window.dispatchEvent(new Event('nimkat:session-ended'));
