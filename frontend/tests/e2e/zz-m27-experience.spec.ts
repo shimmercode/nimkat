@@ -60,9 +60,12 @@ test('M27/1 map → province selection → real teacher list → teacher profile
   const panel = section.locator('.nk-map-teachers');
   await expect(panel).toBeVisible();
   await expect(panel).toContainText(target.province);
-  const chips = panel.locator('.nk-map-teacher');
-  await expect(chips.first()).toBeVisible();
-  expect(await chips.count()).toBe(target.teachers.length);
+  const cards = panel.locator('.nk-map-teacher');
+  await expect(cards.first()).toBeVisible();
+  expect(await cards.count()).toBe(target.teachers.length);
+  // کارت نمونهٔ استاد: آواتار + امتیاز واقعی داخل کارت
+  expect(await cards.locator('img.nk-map-teacher-card__avatar').count()).toBe(target.teachers.length);
+  await expect(cards.first().locator('.nk-map-teacher-card__rating')).toContainText('★');
   // chip های دیگر هم همه استادان همان استان را می‌آورند (نمونه: دومین استان)
   const second = data.provinces[1];
   if (second) {

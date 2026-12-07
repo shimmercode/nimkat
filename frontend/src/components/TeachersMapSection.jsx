@@ -80,9 +80,22 @@ export default function TeachersMapSection() {
                 <ul className="nk-map-teachers__list">
                   {selectedProvince.teachers.map((t) => (
                     <li key={t.id}>
-                      <Link to={`/teachers/${t.id}`} className="nk-map-teacher">
-                        {t.name}
-                        <span aria-hidden="true">←</span>
+                      <Link to={`/teachers/${t.id}`} className="nk-map-teacher nk-map-teacher-card">
+                        <img
+                          className="nk-map-teacher-card__avatar"
+                          src={`/images/avatars/teacher-${((t.id - 1) % 7) + 1}.svg`}
+                          alt={`آواتار استاد ${t.name}`}
+                          loading="lazy"
+                        />
+                        <span className="nk-map-teacher-card__body">
+                          <b>{t.name}</b>
+                          <small>{t.subject}{t.level ? ` · ${t.level}` : ''}</small>
+                          <span className="nk-map-teacher-card__meta">
+                            <span className="num nk-map-teacher-card__rating">★ {faNum(t.rating)}</span>
+                            <span>({faNum(t.reviews_count)} نظر)</span>
+                          </span>
+                        </span>
+                        <span className="nk-map-teacher-card__go" aria-hidden="true">←</span>
                       </Link>
                     </li>
                   ))}

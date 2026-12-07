@@ -391,9 +391,6 @@ export default function Home({ initialSchema = null, user = null, preview = fals
         </div>
       </section>
 
-      {/* ============ TEACHERS MAP (real aggregated data + province → teacher selection — بازیابی مأموریت ۲۷) ============ */}
-      <TeachersMapSection />
-
       {/* ============ INTRO VIDEO (text-free placeholder — thumbnail + play only) ============ */}
       <section className="section-tight" id="intro-video">
         <div className="container">
@@ -649,6 +646,9 @@ export default function Home({ initialSchema = null, user = null, preview = fals
       </section>
 
       <ClubTeaser />
+
+      {/* ============ TEACHERS MAP (وسط صفحه — نقشهٔ کامل ایران با انتخاب استان و کارت نمونهٔ استادان) ============ */}
+      <TeachersMapSection />
 
       {/* ============ PROMO DUO ============ */}
       <section className="section-tight" id="parents">
