@@ -54,6 +54,12 @@ NIMKAT_CLAMD_PORT=3310
 OLLAMA_URL=http://127.0.0.1:11434
 ```
 
+**هشدارهای ثبت‌شده در نصب آزمایشی همین ZIP:**
+- خط‌های کامنت‌شدهٔ `.env.example` را حتماً **uncomment و مقدار** دهید — متغیری که فقط کامنت بماند (مثل `NIMKAT_DATA_DIR`) اعمال نمی‌شود و سرور روی مسیر پیش‌فرض `backend/data` می‌رود.
+- `COOKIE_SECURE=true` فقط روی HTTPS معنا دارد؛ روی تست محلی http مرورگر کوکی‌ها را دور می‌ریزد و همهٔ جریان‌های ورود می‌شکنند. برای تست روی http فقط: `COOKIE_SECURE=false, COOKIE_SAME_SITE=lax, COOKIE_PARTITIONED=false`.
+- `SITE_URL` باید با **https** باشد وگرنه `/rss.xml` با 503 صریح رد می‌کند (طراحی fail-closed برای canonical URL).
+- فرانت را همیشه با env ست‌شده بیلد کنید (`set -a && . ./.env && set +a && npx next build`)؛ در غیر این صورت صفحات prerender بدون دادهٔ CMS بیلد می‌شوند.
+
 ```bash
 # frontend/.env
 BACKEND_INTERNAL_PORT=8000
