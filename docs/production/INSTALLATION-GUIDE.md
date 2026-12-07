@@ -84,9 +84,13 @@ cd frontend && npx next build
 
 ## ۵. اجرای سرویس‌ها (تست دستی)
 
+**نکتهٔ مهم:** سرور فایل `.env` را به‌طور خودکار نمی‌خواند؛ این فایل توسط systemd `EnvironmentFile` مصرف می‌شود. برای تست دستی، متغیرها را صریح به محیط بدهید:
+
 ```bash
-cd backend && node src/server.js        # انتظار: «Nimkat API listening on http://0.0.0.0:8000»
-cd frontend && npx next start --port 3000   # انتظار: «✓ Ready»
+cd backend && set -a && . ./.env && set +a && node src/server.js
+# انتظار: «Nimkat API listening on http://0.0.0.0:8000»
+cd frontend && set -a && . ./.env && set +a && npx next start --port 3000
+# انتظار: «✓ Ready»
 ```
 
 برای اجرای پایدار از systemd (الگوی سرویس‌ها در `GO-LIVE-CHECKLIST.md` §۲) استفاده کنید.
