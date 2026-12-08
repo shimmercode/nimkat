@@ -58,7 +58,7 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  font-family: 'YekanBakh', 'Segoe UI', Tahoma, sans-serif;
+  font-family: 'YekanBakh', 'YekanBakh Fallback', 'Segoe UI', Tahoma, sans-serif;
   background: var(--bg);
   color: var(--ink);
   font-size: 16px;

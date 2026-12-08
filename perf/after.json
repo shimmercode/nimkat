@@ -1,0 +1,7239 @@
+{
+ "label": "after",
+ "timestamp": "2026-12-08T22:44:32.571Z",
+ "base": "http://localhost:5173",
+ "conditions": {
+  "viewports": [
+   {
+    "id": "desktop",
+    "width": 1440,
+    "height": 900
+   },
+   {
+    "id": "mobile",
+    "width": 390,
+    "height": 844
+   },
+   {
+    "id": "tablet-768",
+    "width": 768,
+    "height": 1024
+   },
+   {
+    "id": "tablet-1024",
+    "width": 1024,
+    "height": 768
+   }
+  ],
+  "slow3G": {
+   "latency": 400,
+   "download": 50000,
+   "upload": 50000
+  },
+  "promoDismissed": true,
+  "ua": "Chromium desktop UA at both widths (width-based media queries)",
+  "inlp": "lab proxy — keystroke into first visible input (Event Timing durationThreshold=16)"
+ },
+ "results": [
+  {
+   "route": "home",
+   "path": "/",
+   "viewport": "desktop",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 22,
+    "fcp": 308,
+    "dcl": 90,
+    "load": 417,
+    "lcp": null,
+    "lcpElement": null,
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 2,
+    "maxEventMs": 272,
+    "reqCount": 68,
+    "htmlBytes": 16817,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 19,
+      "bytes": 354436
+     },
+     "img": {
+      "count": 20,
+      "bytes": 258241
+     },
+     "api": {
+      "count": 5,
+      "bytes": 3064
+     },
+     "other": {
+      "count": 16,
+      "bytes": 19308
+     }
+    },
+    "totalBytes": 837426,
+    "api": [
+     {
+      "url": "teachers/distribution",
+      "ms": 8,
+      "bytes": 466
+     },
+     {
+      "url": "blog?limit=3",
+      "ms": 24,
+      "bytes": 1224
+     },
+     {
+      "url": "pages/home",
+      "ms": 33,
+      "bytes": 313
+     },
+     {
+      "url": "promotions/home",
+      "ms": 35,
+      "bytes": 748
+     },
+     {
+      "url": "auth/me",
+      "ms": 37,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 8,
+    "wallMs": 2740,
+    "cpuSec": 0.8,
+    "pageErrors": [],
+    "lcpAttempts": 5
+   }
+  },
+  {
+   "route": "home",
+   "path": "/",
+   "viewport": "desktop",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 35,
+    "fcp": 200,
+    "dcl": 94,
+    "load": 209,
+    "lcp": null,
+    "lcpElement": null,
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 32,
+    "reqCount": 68,
+    "htmlBytes": 91345,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 19,
+      "bytes": 0
+     },
+     "img": {
+      "count": 20,
+      "bytes": 3900
+     },
+     "api": {
+      "count": 5,
+      "bytes": 1526
+     },
+     "other": {
+      "count": 16,
+      "bytes": 19312
+     }
+    },
+    "totalBytes": 24738,
+    "api": [
+     {
+      "url": "teachers/distribution",
+      "ms": 6,
+      "bytes": 300
+     },
+     {
+      "url": "blog?limit=3",
+      "ms": 17,
+      "bytes": 300
+     },
+     {
+      "url": "pages/home",
+      "ms": 18,
+      "bytes": 313
+     },
+     {
+      "url": "promotions/home",
+      "ms": 18,
+      "bytes": 300
+     },
+     {
+      "url": "auth/me",
+      "ms": 20,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 2500,
+    "cpuSec": -0.18,
+    "pageErrors": [],
+    "lcpAttempts": 5
+   }
+  },
+  {
+   "route": "login",
+   "path": "/login",
+   "viewport": "desktop",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 3,
+    "fcp": 76,
+    "dcl": 40,
+    "load": 185,
+    "lcp": 272,
+    "lcpElement": "H1.",
+    "cls": 0,
+    "tbt": 6,
+    "longTasks": 1,
+    "maxEventMs": 72,
+    "reqCount": 33,
+    "htmlBytes": 5046,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 17,
+      "bytes": 228648
+     },
+     "api": {
+      "count": 1,
+      "bytes": 313
+     },
+     "other": {
+      "count": 7,
+      "bytes": 12328
+     }
+    },
+    "totalBytes": 443666,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 6,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 2046,
+    "cpuSec": 0.25,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "login",
+   "path": "/login",
+   "viewport": "desktop",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 5,
+    "fcp": 104,
+    "dcl": 78,
+    "load": 86,
+    "lcp": 168,
+    "lcpElement": "H1.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 16,
+    "reqCount": 32,
+    "htmlBytes": 21349,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 16,
+      "bytes": 0
+     },
+     "api": {
+      "count": 1,
+      "bytes": 313
+     },
+     "other": {
+      "count": 7,
+      "bytes": 12328
+     }
+    },
+    "totalBytes": 12641,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 8,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 8,
+    "wallMs": 1945,
+    "cpuSec": -0.09,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "search",
+   "path": "/classes",
+   "viewport": "desktop",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 13,
+    "fcp": 236,
+    "dcl": 68,
+    "load": 318,
+    "lcp": 236,
+    "lcpElement": "H1.t-h2",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 2,
+    "maxEventMs": 208,
+    "reqCount": 58,
+    "htmlBytes": 11552,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 19,
+      "bytes": 303359
+     },
+     "img": {
+      "count": 7,
+      "bytes": 8530
+     },
+     "api": {
+      "count": 4,
+      "bytes": 3450
+     },
+     "other": {
+      "count": 20,
+      "bytes": 23984
+     }
+    },
+    "totalBytes": 541700,
+    "api": [
+     {
+      "url": "classes",
+      "ms": 11,
+      "bytes": 2455
+     },
+     {
+      "url": "pages/classes",
+      "ms": 8,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 10,
+      "bytes": 313
+     },
+     {
+      "url": "search/suggestions?q=0912&limit=5",
+      "ms": 6,
+      "bytes": 369
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 2200,
+    "cpuSec": 0.54,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "search",
+   "path": "/classes",
+   "viewport": "desktop",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 19,
+    "fcp": 188,
+    "dcl": 54,
+    "load": 176,
+    "lcp": 188,
+    "lcpElement": "H1.t-h2",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 40,
+    "reqCount": 59,
+    "htmlBytes": 52700,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 19,
+      "bytes": 0
+     },
+     "img": {
+      "count": 7,
+      "bytes": 2100
+     },
+     "api": {
+      "count": 4,
+      "bytes": 1226
+     },
+     "other": {
+      "count": 21,
+      "bytes": 24613
+     }
+    },
+    "totalBytes": 27939,
+    "api": [
+     {
+      "url": "classes",
+      "ms": 9,
+      "bytes": 300
+     },
+     {
+      "url": "pages/classes",
+      "ms": 18,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 21,
+      "bytes": 313
+     },
+     {
+      "url": "search/suggestions?q=0912&limit=5",
+      "ms": 5,
+      "bytes": 300
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 2089,
+    "cpuSec": -0.14,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "teacher",
+   "path": "/teachers/1",
+   "viewport": "desktop",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 23,
+    "fcp": 256,
+    "dcl": 79,
+    "load": 293,
+    "lcp": 256,
+    "lcpElement": "IMG.nk-avatar-img",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 216,
+    "reqCount": 62,
+    "htmlBytes": 17660,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1247
+     },
+     "js": {
+      "count": 19,
+      "bytes": 303360
+     },
+     "api": {
+      "count": 9,
+      "bytes": 8742
+     },
+     "other": {
+      "count": 25,
+      "bytes": 32717
+     }
+    },
+    "totalBytes": 548443,
+    "api": [
+     {
+      "url": "teachers/1/availability?week=0",
+      "ms": 5,
+      "bytes": 743
+     },
+     {
+      "url": "teachers/1/reviews",
+      "ms": 7,
+      "bytes": 409
+     },
+     {
+      "url": "teachers/1",
+      "ms": 10,
+      "bytes": 2372
+     },
+     {
+      "url": "classes",
+      "ms": 12,
+      "bytes": 2455
+     },
+     {
+      "url": "pages/teacher-1",
+      "ms": 33,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 48,
+      "bytes": 313
+     },
+     {
+      "url": "classes/5/schedule",
+      "ms": 37,
+      "bytes": 1294
+     },
+     {
+      "url": "bookings/quote?classId=5",
+      "ms": 37,
+      "bytes": 530
+     },
+     {
+      "url": "pages/teacher-profile",
+      "ms": 8,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2150,
+    "cpuSec": 0.6,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "teacher",
+   "path": "/teachers/1",
+   "viewport": "desktop",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 35,
+    "fcp": 288,
+    "dcl": 181,
+    "load": 226,
+    "lcp": 288,
+    "lcpElement": "IMG.nk-avatar-img",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 24,
+    "reqCount": 62,
+    "htmlBytes": 103149,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "js": {
+      "count": 19,
+      "bytes": 0
+     },
+     "api": {
+      "count": 9,
+      "bytes": 3522
+     },
+     "other": {
+      "count": 25,
+      "bytes": 32717
+     }
+    },
+    "totalBytes": 36539,
+    "api": [
+     {
+      "url": "teachers/1/availability?week=0",
+      "ms": 59,
+      "bytes": 744
+     },
+     {
+      "url": "teachers/1/reviews",
+      "ms": 70,
+      "bytes": 409
+     },
+     {
+      "url": "teachers/1",
+      "ms": 72,
+      "bytes": 300
+     },
+     {
+      "url": "classes",
+      "ms": 74,
+      "bytes": 300
+     },
+     {
+      "url": "pages/teacher-1",
+      "ms": 77,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 89,
+      "bytes": 313
+     },
+     {
+      "url": "classes/5/schedule",
+      "ms": 40,
+      "bytes": 300
+     },
+     {
+      "url": "bookings/quote?classId=5",
+      "ms": 31,
+      "bytes": 530
+     },
+     {
+      "url": "pages/teacher-profile",
+      "ms": 5,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 11,
+    "wallMs": 2079,
+    "cpuSec": -0.13,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "class",
+   "path": "/classes/5",
+   "viewport": "desktop",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 21,
+    "fcp": 200,
+    "dcl": 73,
+    "load": 304,
+    "lcp": 200,
+    "lcpElement": "P.",
+    "cls": 0.0001,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 40,
+    "reqCount": 49,
+    "htmlBytes": 13092,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 19,
+      "bytes": 303360
+     },
+     "api": {
+      "count": 6,
+      "bytes": 4175
+     },
+     "other": {
+      "count": 16,
+      "bytes": 19330
+     }
+    },
+    "totalBytes": 529242,
+    "api": [
+     {
+      "url": "classes/5/schedule",
+      "ms": 25,
+      "bytes": 1294
+     },
+     {
+      "url": "classes/5",
+      "ms": 27,
+      "bytes": 1412
+     },
+     {
+      "url": "bookings/quote?classId=5",
+      "ms": 12,
+      "bytes": 530
+     },
+     {
+      "url": "pages/class-5",
+      "ms": 31,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 34,
+      "bytes": 313
+     },
+     {
+      "url": "pages/class-detail",
+      "ms": 10,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2179,
+    "cpuSec": 0.54,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "class",
+   "path": "/classes/5",
+   "viewport": "desktop",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 24,
+    "fcp": 232,
+    "dcl": 82,
+    "load": 178,
+    "lcp": 232,
+    "lcpElement": "P.",
+    "cls": 0.0001,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 32,
+    "reqCount": 49,
+    "htmlBytes": 59043,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 19,
+      "bytes": 0
+     },
+     "api": {
+      "count": 6,
+      "bytes": 2069
+     },
+     "other": {
+      "count": 16,
+      "bytes": 19334
+     }
+    },
+    "totalBytes": 21403,
+    "api": [
+     {
+      "url": "classes/5/schedule",
+      "ms": 6,
+      "bytes": 300
+     },
+     {
+      "url": "classes/5",
+      "ms": 15,
+      "bytes": 300
+     },
+     {
+      "url": "bookings/quote?classId=5",
+      "ms": 11,
+      "bytes": 530
+     },
+     {
+      "url": "pages/class-5",
+      "ms": 17,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 18,
+      "bytes": 313
+     },
+     {
+      "url": "pages/class-detail",
+      "ms": 6,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 11,
+    "wallMs": 2060,
+    "cpuSec": -0.19,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "student-panel",
+   "path": "/panel",
+   "viewport": "desktop",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 72,
+    "dcl": 38,
+    "load": 179,
+    "lcp": 404,
+    "lcpElement": "H1.t-h3",
+    "cls": 0.0185,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 56,
+    "reqCount": 74,
+    "htmlBytes": 5113,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 35,
+      "bytes": 376587
+     },
+     "api": {
+      "count": 3,
+      "bytes": 1863
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1227
+     },
+     "other": {
+      "count": 27,
+      "bytes": 31298
+     }
+    },
+    "totalBytes": 613352,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 9,
+      "bytes": 482
+     },
+     {
+      "url": "panel/overview",
+      "ms": 9,
+      "bytes": 1047
+     },
+     {
+      "url": "materials/mine",
+      "ms": 13,
+      "bytes": 334
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 2049,
+    "cpuSec": 0.45,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "student-panel",
+   "path": "/panel",
+   "viewport": "desktop",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 5,
+    "fcp": 80,
+    "dcl": 44,
+    "load": 95,
+    "lcp": 272,
+    "lcpElement": "H1.t-h3",
+    "cls": 0.0185,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 16,
+    "reqCount": 74,
+    "htmlBytes": 21867,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 35,
+      "bytes": 0
+     },
+     "api": {
+      "count": 3,
+      "bytes": 1863
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "other": {
+      "count": 27,
+      "bytes": 31298
+     }
+    },
+    "totalBytes": 33461,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 5,
+      "bytes": 482
+     },
+     {
+      "url": "panel/overview",
+      "ms": 6,
+      "bytes": 1047
+     },
+     {
+      "url": "materials/mine",
+      "ms": 4,
+      "bytes": 334
+     }
+    ],
+    "heapMB": 11,
+    "wallMs": 1952,
+    "cpuSec": -0.18,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "booking-calendar",
+   "path": "/panel/calendar",
+   "viewport": "desktop",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 68,
+    "dcl": 41,
+    "load": 184,
+    "lcp": 384,
+    "lcpElement": "H1.t-h2",
+    "cls": 0.0185,
+    "tbt": 1,
+    "longTasks": 1,
+    "maxEventMs": 168,
+    "reqCount": 72,
+    "htmlBytes": 5206,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 35,
+      "bytes": 376587
+     },
+     "api": {
+      "count": 3,
+      "bytes": 1901
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1227
+     },
+     "other": {
+      "count": 25,
+      "bytes": 29434
+     }
+    },
+    "totalBytes": 611526,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 7,
+      "bytes": 482
+     },
+     {
+      "url": "calendar?from=1795293000000&to=1797885000000&offset=0",
+      "ms": 6,
+      "bytes": 372
+     },
+     {
+      "url": "panel/overview",
+      "ms": 10,
+      "bytes": 1047
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 2052,
+    "cpuSec": 0.4,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "booking-calendar",
+   "path": "/panel/calendar",
+   "viewport": "desktop",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 5,
+    "fcp": 104,
+    "dcl": 52,
+    "load": 110,
+    "lcp": 276,
+    "lcpElement": "H1.t-h2",
+    "cls": 0.0185,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": null,
+    "reqCount": 72,
+    "htmlBytes": 22657,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 35,
+      "bytes": 0
+     },
+     "api": {
+      "count": 3,
+      "bytes": 1901
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "other": {
+      "count": 25,
+      "bytes": 29435
+     }
+    },
+    "totalBytes": 31636,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 9,
+      "bytes": 482
+     },
+     {
+      "url": "calendar?from=1795293000000&to=1797885000000&offset=0",
+      "ms": 15,
+      "bytes": 372
+     },
+     {
+      "url": "panel/overview",
+      "ms": 16,
+      "bytes": 1047
+     }
+    ],
+    "heapMB": 9,
+    "wallMs": 1976,
+    "cpuSec": -0.1,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "teacher-panel",
+   "path": "/teacher",
+   "viewport": "desktop",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "teacher",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 156,
+    "dcl": 55,
+    "load": 167,
+    "lcp": 420,
+    "lcpElement": "H1.t-h3",
+    "cls": 0.0185,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 144,
+    "reqCount": 66,
+    "htmlBytes": 5108,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 33,
+      "bytes": 367881
+     },
+     "api": {
+      "count": 2,
+      "bytes": 1700
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1247
+     },
+     "other": {
+      "count": 22,
+      "bytes": 25412
+     }
+    },
+    "totalBytes": 598617,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 5,
+      "bytes": 482
+     },
+     {
+      "url": "panel/overview",
+      "ms": 7,
+      "bytes": 1218
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2039,
+    "cpuSec": 0.49,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "teacher-panel",
+   "path": "/teacher",
+   "viewport": "desktop",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "teacher",
+   "metrics": {
+    "ttfb": 6,
+    "fcp": 108,
+    "dcl": 55,
+    "load": 108,
+    "lcp": 276,
+    "lcpElement": "H1.t-h3",
+    "cls": 0.0185,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 16,
+    "reqCount": 66,
+    "htmlBytes": 21866,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 33,
+      "bytes": 0
+     },
+     "api": {
+      "count": 2,
+      "bytes": 1700
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "other": {
+      "count": 22,
+      "bytes": 25412
+     }
+    },
+    "totalBytes": 27412,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 7,
+      "bytes": 482
+     },
+     {
+      "url": "panel/overview",
+      "ms": 6,
+      "bytes": 1218
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 1984,
+    "cpuSec": -0.21,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "club",
+   "path": "/club",
+   "viewport": "desktop",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 18,
+    "fcp": 188,
+    "dcl": 61,
+    "load": 275,
+    "lcp": 188,
+    "lcpElement": "P.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 32,
+    "reqCount": 44,
+    "htmlBytes": 13100,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 19,
+      "bytes": 303368
+     },
+     "api": {
+      "count": 3,
+      "bytes": 3037
+     },
+     "other": {
+      "count": 14,
+      "bytes": 17293
+     }
+    },
+    "totalBytes": 526075,
+    "api": [
+     {
+      "url": "club/catalog?role=student",
+      "ms": 27,
+      "bytes": 2411
+     },
+     {
+      "url": "pages/club",
+      "ms": 71,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 77,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 3391,
+    "cpuSec": 0.4,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "club",
+   "path": "/club",
+   "viewport": "desktop",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 16,
+    "fcp": 220,
+    "dcl": 65,
+    "load": 166,
+    "lcp": 220,
+    "lcpElement": "P.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": null,
+    "reqCount": 44,
+    "htmlBytes": 68386,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 19,
+      "bytes": 0
+     },
+     "api": {
+      "count": 3,
+      "bytes": 926
+     },
+     "other": {
+      "count": 14,
+      "bytes": 17294
+     }
+    },
+    "totalBytes": 18220,
+    "api": [
+     {
+      "url": "club/catalog?role=student",
+      "ms": 8,
+      "bytes": 300
+     },
+     {
+      "url": "pages/club",
+      "ms": 6,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 6,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 3284,
+    "cpuSec": -0.14,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "league",
+   "path": "/panel/club",
+   "viewport": "desktop",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 5,
+    "fcp": 88,
+    "dcl": 50,
+    "load": 215,
+    "lcp": 420,
+    "lcpElement": "P.",
+    "cls": 0.0644,
+    "tbt": 6,
+    "longTasks": 1,
+    "maxEventMs": 72,
+    "reqCount": 76,
+    "htmlBytes": 5265,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 35,
+      "bytes": 376587
+     },
+     "api": {
+      "count": 7,
+      "bytes": 8166
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1227
+     },
+     "other": {
+      "count": 25,
+      "bytes": 29435
+     }
+    },
+    "totalBytes": 617792,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 6,
+      "bytes": 482
+     },
+     {
+      "url": "club/catalog?role=student",
+      "ms": 10,
+      "bytes": 2411
+     },
+     {
+      "url": "club",
+      "ms": 22,
+      "bytes": 2909
+     },
+     {
+      "url": "club/sessions",
+      "ms": 32,
+      "bytes": 542
+     },
+     {
+      "url": "club/academic",
+      "ms": 34,
+      "bytes": 462
+     },
+     {
+      "url": "pages/club",
+      "ms": 39,
+      "bytes": 313
+     },
+     {
+      "url": "panel/overview",
+      "ms": 46,
+      "bytes": 1047
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2102,
+    "cpuSec": 0.49,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "league",
+   "path": "/panel/club",
+   "viewport": "desktop",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 6,
+    "fcp": 104,
+    "dcl": 74,
+    "load": 112,
+    "lcp": 272,
+    "lcpElement": "P.",
+    "cls": 0.0644,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 16,
+    "reqCount": 76,
+    "htmlBytes": 22890,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 35,
+      "bytes": 0
+     },
+     "api": {
+      "count": 7,
+      "bytes": 6055
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "other": {
+      "count": 25,
+      "bytes": 29433
+     }
+    },
+    "totalBytes": 35788,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 6,
+      "bytes": 482
+     },
+     {
+      "url": "club/catalog?role=student",
+      "ms": 5,
+      "bytes": 300
+     },
+     {
+      "url": "club",
+      "ms": 16,
+      "bytes": 2909
+     },
+     {
+      "url": "club/sessions",
+      "ms": 19,
+      "bytes": 542
+     },
+     {
+      "url": "club/academic",
+      "ms": 25,
+      "bytes": 462
+     },
+     {
+      "url": "pages/club",
+      "ms": 24,
+      "bytes": 313
+     },
+     {
+      "url": "panel/overview",
+      "ms": 24,
+      "bytes": 1047
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 1981,
+    "cpuSec": -0.12,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "blog",
+   "path": "/blog",
+   "viewport": "desktop",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 19,
+    "fcp": 224,
+    "dcl": 81,
+    "load": 287,
+    "lcp": 224,
+    "lcpElement": "IMG.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 40,
+    "reqCount": 52,
+    "htmlBytes": 12022,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "img": {
+      "count": 3,
+      "bytes": 24224
+     },
+     "js": {
+      "count": 20,
+      "bytes": 308463
+     },
+     "api": {
+      "count": 1,
+      "bytes": 313
+     },
+     "other": {
+      "count": 20,
+      "bytes": 25837
+     }
+    },
+    "totalBytes": 561214,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 5,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 2165,
+    "cpuSec": 0.44,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "blog",
+   "path": "/blog",
+   "viewport": "desktop",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 28,
+    "fcp": 204,
+    "dcl": 91,
+    "load": 164,
+    "lcp": 204,
+    "lcpElement": "IMG.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 32,
+    "reqCount": 51,
+    "htmlBytes": 51859,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "img": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 20,
+      "bytes": 0
+     },
+     "api": {
+      "count": 1,
+      "bytes": 313
+     },
+     "other": {
+      "count": 19,
+      "bytes": 25201
+     }
+    },
+    "totalBytes": 25514,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 13,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 9,
+    "wallMs": 2026,
+    "cpuSec": -0.21,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "home",
+   "path": "/",
+   "viewport": "desktop",
+   "cache": "cold",
+   "slow3G": true,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 13,
+    "fcp": 2844,
+    "dcl": 2829,
+    "load": 15393,
+    "lcp": null,
+    "lcpElement": null,
+    "cls": 0.0051,
+    "tbt": 1,
+    "longTasks": 2,
+    "maxEventMs": 56,
+    "reqCount": 59,
+    "htmlBytes": 16817,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 17,
+      "bytes": 346730
+     },
+     "img": {
+      "count": 16,
+      "bytes": 123076
+     },
+     "api": {
+      "count": 5,
+      "bytes": 3064
+     },
+     "other": {
+      "count": 13,
+      "bytes": 15983
+     }
+    },
+    "totalBytes": 691230,
+    "api": [
+     {
+      "url": "teachers/distribution",
+      "ms": 429,
+      "bytes": 466
+     },
+     {
+      "url": "blog?limit=3",
+      "ms": 453,
+      "bytes": 1224
+     },
+     {
+      "url": "pages/home",
+      "ms": 483,
+      "bytes": 313
+     },
+     {
+      "url": "promotions/home",
+      "ms": 513,
+      "bytes": 748
+     },
+     {
+      "url": "auth/me",
+      "ms": 543,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 11,
+    "wallMs": 17722,
+    "cpuSec": 3.99,
+    "pageErrors": [],
+    "lcpAttempts": 2
+   }
+  },
+  {
+   "route": "search",
+   "path": "/classes",
+   "viewport": "desktop",
+   "cache": "cold",
+   "slow3G": true,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 14,
+    "fcp": 2728,
+    "dcl": 2716,
+    "load": 11790,
+    "lcp": 2728,
+    "lcpElement": "H1.t-h2",
+    "cls": 0.0031,
+    "tbt": 8,
+    "longTasks": 1,
+    "maxEventMs": 32,
+    "reqCount": 48,
+    "htmlBytes": 11552,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 17,
+      "bytes": 295653
+     },
+     "img": {
+      "count": 9,
+      "bytes": 11020
+     },
+     "api": {
+      "count": 3,
+      "bytes": 3081
+     },
+     "other": {
+      "count": 11,
+      "bytes": 7737
+     }
+    },
+    "totalBytes": 519868,
+    "api": [
+     {
+      "url": "classes",
+      "ms": 578,
+      "bytes": 2455
+     },
+     {
+      "url": "pages/classes",
+      "ms": 457,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 486,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 13659,
+    "cpuSec": 2.4,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "home",
+   "path": "/",
+   "viewport": "mobile",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 20,
+    "fcp": 268,
+    "dcl": 233,
+    "load": 378,
+    "lcp": 328,
+    "lcpElement": "P.lead",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 40,
+    "reqCount": 59,
+    "htmlBytes": 16817,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 353928
+     },
+     "img": {
+      "count": 19,
+      "bytes": 256992
+     },
+     "api": {
+      "count": 5,
+      "bytes": 3064
+     },
+     "other": {
+      "count": 9,
+      "bytes": 10861
+     }
+    },
+    "totalBytes": 827222,
+    "api": [
+     {
+      "url": "teachers/distribution",
+      "ms": 11,
+      "bytes": 466
+     },
+     {
+      "url": "blog?limit=3",
+      "ms": 15,
+      "bytes": 1224
+     },
+     {
+      "url": "pages/home",
+      "ms": 18,
+      "bytes": 313
+     },
+     {
+      "url": "promotions/home",
+      "ms": 28,
+      "bytes": 748
+     },
+     {
+      "url": "auth/me",
+      "ms": 29,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 8,
+    "wallMs": 2666,
+    "cpuSec": 0.75,
+    "pageErrors": [],
+    "lcpAttempts": 3
+   }
+  },
+  {
+   "route": "home",
+   "path": "/",
+   "viewport": "mobile",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 24,
+    "fcp": 136,
+    "dcl": 57,
+    "load": 111,
+    "lcp": null,
+    "lcpElement": null,
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 24,
+    "reqCount": 59,
+    "htmlBytes": 91345,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 18,
+      "bytes": 0
+     },
+     "img": {
+      "count": 19,
+      "bytes": 3600
+     },
+     "api": {
+      "count": 5,
+      "bytes": 1526
+     },
+     "other": {
+      "count": 9,
+      "bytes": 10856
+     }
+    },
+    "totalBytes": 15982,
+    "api": [
+     {
+      "url": "teachers/distribution",
+      "ms": 11,
+      "bytes": 300
+     },
+     {
+      "url": "blog?limit=3",
+      "ms": 15,
+      "bytes": 300
+     },
+     {
+      "url": "pages/home",
+      "ms": 23,
+      "bytes": 313
+     },
+     {
+      "url": "promotions/home",
+      "ms": 24,
+      "bytes": 300
+     },
+     {
+      "url": "auth/me",
+      "ms": 32,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 9,
+    "wallMs": 2384,
+    "cpuSec": -0.15,
+    "pageErrors": [],
+    "lcpAttempts": 5
+   }
+  },
+  {
+   "route": "login",
+   "path": "/login",
+   "viewport": "mobile",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 76,
+    "dcl": 42,
+    "load": 170,
+    "lcp": 236,
+    "lcpElement": "P.t-muted",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 64,
+    "reqCount": 33,
+    "htmlBytes": 5046,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 17,
+      "bytes": 228648
+     },
+     "api": {
+      "count": 1,
+      "bytes": 313
+     },
+     "other": {
+      "count": 7,
+      "bytes": 12329
+     }
+    },
+    "totalBytes": 443667,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 5,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 2033,
+    "cpuSec": 0.26,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "login",
+   "path": "/login",
+   "viewport": "mobile",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 72,
+    "dcl": 41,
+    "load": 83,
+    "lcp": 120,
+    "lcpElement": "P.t-muted",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 16,
+    "reqCount": 33,
+    "htmlBytes": 21349,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 17,
+      "bytes": 0
+     },
+     "api": {
+      "count": 1,
+      "bytes": 313
+     },
+     "other": {
+      "count": 7,
+      "bytes": 12330
+     }
+    },
+    "totalBytes": 12643,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 4,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 8,
+    "wallMs": 1949,
+    "cpuSec": -0.12,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "search",
+   "path": "/classes",
+   "viewport": "mobile",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 19,
+    "fcp": 268,
+    "dcl": 70,
+    "load": 318,
+    "lcp": 268,
+    "lcpElement": "H1.t-h2",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 224,
+    "reqCount": 42,
+    "htmlBytes": 11552,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 302851
+     },
+     "img": {
+      "count": 7,
+      "bytes": 8530
+     },
+     "api": {
+      "count": 4,
+      "bytes": 3450
+     },
+     "other": {
+      "count": 5,
+      "bytes": 6980
+     }
+    },
+    "totalBytes": 524188,
+    "api": [
+     {
+      "url": "classes",
+      "ms": 19,
+      "bytes": 2455
+     },
+     {
+      "url": "pages/classes",
+      "ms": 20,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 30,
+      "bytes": 313
+     },
+     {
+      "url": "search/suggestions?q=0912&limit=5",
+      "ms": 5,
+      "bytes": 369
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2180,
+    "cpuSec": 0.48,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "search",
+   "path": "/classes",
+   "viewport": "mobile",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 13,
+    "fcp": 148,
+    "dcl": 45,
+    "load": 190,
+    "lcp": 148,
+    "lcpElement": "H1.t-h2",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 16,
+    "reqCount": 42,
+    "htmlBytes": 52700,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 18,
+      "bytes": 0
+     },
+     "img": {
+      "count": 7,
+      "bytes": 2100
+     },
+     "api": {
+      "count": 4,
+      "bytes": 1226
+     },
+     "other": {
+      "count": 5,
+      "bytes": 6981
+     }
+    },
+    "totalBytes": 10307,
+    "api": [
+     {
+      "url": "classes",
+      "ms": 6,
+      "bytes": 300
+     },
+     {
+      "url": "pages/classes",
+      "ms": 4,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 3,
+      "bytes": 313
+     },
+     {
+      "url": "search/suggestions?q=0912&limit=5",
+      "ms": 5,
+      "bytes": 300
+     }
+    ],
+    "heapMB": 11,
+    "wallMs": 2061,
+    "cpuSec": -0.2,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "teacher",
+   "path": "/teachers/1",
+   "viewport": "mobile",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 23,
+    "fcp": 204,
+    "dcl": 81,
+    "load": 284,
+    "lcp": 204,
+    "lcpElement": "P.t-muted",
+    "cls": 0,
+    "tbt": 23,
+    "longTasks": 2,
+    "maxEventMs": 168,
+    "reqCount": 50,
+    "htmlBytes": 17659,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1247
+     },
+     "js": {
+      "count": 18,
+      "bytes": 302852
+     },
+     "api": {
+      "count": 9,
+      "bytes": 8742
+     },
+     "other": {
+      "count": 14,
+      "bytes": 17217
+     }
+    },
+    "totalBytes": 532435,
+    "api": [
+     {
+      "url": "teachers/1/availability?week=0",
+      "ms": 15,
+      "bytes": 743
+     },
+     {
+      "url": "teachers/1/reviews",
+      "ms": 18,
+      "bytes": 409
+     },
+     {
+      "url": "teachers/1",
+      "ms": 21,
+      "bytes": 2372
+     },
+     {
+      "url": "classes",
+      "ms": 25,
+      "bytes": 2455
+     },
+     {
+      "url": "pages/teacher-1",
+      "ms": 29,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 34,
+      "bytes": 313
+     },
+     {
+      "url": "classes/5/schedule",
+      "ms": 19,
+      "bytes": 1294
+     },
+     {
+      "url": "bookings/quote?classId=5",
+      "ms": 26,
+      "bytes": 530
+     },
+     {
+      "url": "pages/teacher-profile",
+      "ms": 7,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2138,
+    "cpuSec": 0.54,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "teacher",
+   "path": "/teachers/1",
+   "viewport": "mobile",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 35,
+    "fcp": 276,
+    "dcl": 91,
+    "load": 285,
+    "lcp": 276,
+    "lcpElement": "P.t-muted",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": null,
+    "reqCount": 50,
+    "htmlBytes": 103149,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "js": {
+      "count": 18,
+      "bytes": 0
+     },
+     "api": {
+      "count": 9,
+      "bytes": 3522
+     },
+     "other": {
+      "count": 14,
+      "bytes": 17223
+     }
+    },
+    "totalBytes": 21045,
+    "api": [
+     {
+      "url": "teachers/1/availability?week=0",
+      "ms": 17,
+      "bytes": 744
+     },
+     {
+      "url": "teachers/1/reviews",
+      "ms": 29,
+      "bytes": 409
+     },
+     {
+      "url": "teachers/1",
+      "ms": 31,
+      "bytes": 300
+     },
+     {
+      "url": "classes",
+      "ms": 32,
+      "bytes": 300
+     },
+     {
+      "url": "pages/teacher-1",
+      "ms": 25,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 28,
+      "bytes": 313
+     },
+     {
+      "url": "classes/5/schedule",
+      "ms": 21,
+      "bytes": 300
+     },
+     {
+      "url": "bookings/quote?classId=5",
+      "ms": 16,
+      "bytes": 530
+     },
+     {
+      "url": "pages/teacher-profile",
+      "ms": 13,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 11,
+    "wallMs": 2132,
+    "cpuSec": -0.1,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "class",
+   "path": "/classes/5",
+   "viewport": "mobile",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 20,
+    "fcp": 172,
+    "dcl": 63,
+    "load": 262,
+    "lcp": 172,
+    "lcpElement": "P.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 24,
+    "reqCount": 41,
+    "htmlBytes": 13092,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 302852
+     },
+     "api": {
+      "count": 6,
+      "bytes": 4175
+     },
+     "other": {
+      "count": 9,
+      "bytes": 10878
+     }
+    },
+    "totalBytes": 520282,
+    "api": [
+     {
+      "url": "classes/5/schedule",
+      "ms": 34,
+      "bytes": 1294
+     },
+     {
+      "url": "classes/5",
+      "ms": 36,
+      "bytes": 1412
+     },
+     {
+      "url": "bookings/quote?classId=5",
+      "ms": 33,
+      "bytes": 530
+     },
+     {
+      "url": "pages/class-5",
+      "ms": 38,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 41,
+      "bytes": 313
+     },
+     {
+      "url": "pages/class-detail",
+      "ms": 14,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2145,
+    "cpuSec": 0.48,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "class",
+   "path": "/classes/5",
+   "viewport": "mobile",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 21,
+    "fcp": 192,
+    "dcl": 59,
+    "load": 194,
+    "lcp": 192,
+    "lcpElement": "P.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 16,
+    "reqCount": 41,
+    "htmlBytes": 59043,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 18,
+      "bytes": 0
+     },
+     "api": {
+      "count": 6,
+      "bytes": 2069
+     },
+     "other": {
+      "count": 9,
+      "bytes": 10881
+     }
+    },
+    "totalBytes": 12950,
+    "api": [
+     {
+      "url": "classes/5/schedule",
+      "ms": 5,
+      "bytes": 300
+     },
+     {
+      "url": "classes/5",
+      "ms": 4,
+      "bytes": 300
+     },
+     {
+      "url": "bookings/quote?classId=5",
+      "ms": 6,
+      "bytes": 530
+     },
+     {
+      "url": "pages/class-5",
+      "ms": 4,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 8,
+      "bytes": 313
+     },
+     {
+      "url": "pages/class-detail",
+      "ms": 20,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 11,
+    "wallMs": 2062,
+    "cpuSec": -0.13,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "student-panel",
+   "path": "/panel",
+   "viewport": "mobile",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 100,
+    "dcl": 49,
+    "load": 172,
+    "lcp": 340,
+    "lcpElement": "DIV.t-small",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 112,
+    "reqCount": 59,
+    "htmlBytes": 5113,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 28,
+      "bytes": 287841
+     },
+     "api": {
+      "count": 3,
+      "bytes": 1863
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1227
+     },
+     "other": {
+      "count": 19,
+      "bytes": 22205
+     }
+    },
+    "totalBytes": 515513,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 8,
+      "bytes": 482
+     },
+     {
+      "url": "panel/overview",
+      "ms": 10,
+      "bytes": 1047
+     },
+     {
+      "url": "materials/mine",
+      "ms": 15,
+      "bytes": 334
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2031,
+    "cpuSec": 0.39,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "student-panel",
+   "path": "/panel",
+   "viewport": "mobile",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 64,
+    "dcl": 41,
+    "load": 96,
+    "lcp": 180,
+    "lcpElement": "DIV.t-small",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": null,
+    "reqCount": 59,
+    "htmlBytes": 21867,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 28,
+      "bytes": 0
+     },
+     "api": {
+      "count": 3,
+      "bytes": 1863
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "other": {
+      "count": 19,
+      "bytes": 22201
+     }
+    },
+    "totalBytes": 24364,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 6,
+      "bytes": 482
+     },
+     {
+      "url": "panel/overview",
+      "ms": 8,
+      "bytes": 1047
+     },
+     {
+      "url": "materials/mine",
+      "ms": 7,
+      "bytes": 334
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 1954,
+    "cpuSec": -0.18,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "booking-calendar",
+   "path": "/panel/calendar",
+   "viewport": "mobile",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 3,
+    "fcp": 96,
+    "dcl": 66,
+    "load": 208,
+    "lcp": 324,
+    "lcpElement": "P.t-small t-muted",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 80,
+    "reqCount": 57,
+    "htmlBytes": 5206,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 28,
+      "bytes": 287841
+     },
+     "api": {
+      "count": 3,
+      "bytes": 1901
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1227
+     },
+     "other": {
+      "count": 17,
+      "bytes": 20339
+     }
+    },
+    "totalBytes": 513685,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 8,
+      "bytes": 482
+     },
+     {
+      "url": "calendar?from=1795293000000&to=1797885000000&offset=0",
+      "ms": 12,
+      "bytes": 372
+     },
+     {
+      "url": "panel/overview",
+      "ms": 15,
+      "bytes": 1047
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 2073,
+    "cpuSec": 0.36,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "booking-calendar",
+   "path": "/panel/calendar",
+   "viewport": "mobile",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 96,
+    "dcl": 41,
+    "load": 89,
+    "lcp": 180,
+    "lcpElement": "P.t-small t-muted",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": null,
+    "reqCount": 57,
+    "htmlBytes": 22657,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 28,
+      "bytes": 0
+     },
+     "api": {
+      "count": 3,
+      "bytes": 1901
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "other": {
+      "count": 17,
+      "bytes": 20337
+     }
+    },
+    "totalBytes": 22538,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 7,
+      "bytes": 482
+     },
+     {
+      "url": "calendar?from=1795293000000&to=1797885000000&offset=0",
+      "ms": 8,
+      "bytes": 372
+     },
+     {
+      "url": "panel/overview",
+      "ms": 10,
+      "bytes": 1047
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 1945,
+    "cpuSec": -0.17,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "teacher-panel",
+   "path": "/teacher",
+   "viewport": "mobile",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "teacher",
+   "metrics": {
+    "ttfb": 3,
+    "fcp": 84,
+    "dcl": 42,
+    "load": 163,
+    "lcp": 304,
+    "lcpElement": "H1.t-h3",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 80,
+    "reqCount": 60,
+    "htmlBytes": 5108,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 31,
+      "bytes": 357511
+     },
+     "api": {
+      "count": 2,
+      "bytes": 1700
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1247
+     },
+     "other": {
+      "count": 18,
+      "bytes": 20899
+     }
+    },
+    "totalBytes": 583734,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 5,
+      "bytes": 482
+     },
+     {
+      "url": "panel/overview",
+      "ms": 8,
+      "bytes": 1218
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2035,
+    "cpuSec": 0.36,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "teacher-panel",
+   "path": "/teacher",
+   "viewport": "mobile",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "teacher",
+   "metrics": {
+    "ttfb": 5,
+    "fcp": 72,
+    "dcl": 42,
+    "load": 96,
+    "lcp": 192,
+    "lcpElement": "H1.t-h3",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": null,
+    "reqCount": 60,
+    "htmlBytes": 21866,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 31,
+      "bytes": 0
+     },
+     "api": {
+      "count": 2,
+      "bytes": 1700
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "other": {
+      "count": 18,
+      "bytes": 20899
+     }
+    },
+    "totalBytes": 22899,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 8,
+      "bytes": 482
+     },
+     {
+      "url": "panel/overview",
+      "ms": 15,
+      "bytes": 1218
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 1952,
+    "cpuSec": -0.13,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "club",
+   "path": "/club",
+   "viewport": "mobile",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 15,
+    "fcp": 184,
+    "dcl": 75,
+    "load": 279,
+    "lcp": 184,
+    "lcpElement": "P.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 16,
+    "reqCount": 35,
+    "htmlBytes": 13100,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 302860
+     },
+     "api": {
+      "count": 3,
+      "bytes": 3037
+     },
+     "other": {
+      "count": 6,
+      "bytes": 7615
+     }
+    },
+    "totalBytes": 515889,
+    "api": [
+     {
+      "url": "club/catalog?role=student",
+      "ms": 9,
+      "bytes": 2411
+     },
+     {
+      "url": "pages/club",
+      "ms": 22,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 24,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 3394,
+    "cpuSec": 0.35,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "club",
+   "path": "/club",
+   "viewport": "mobile",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 15,
+    "fcp": 172,
+    "dcl": 67,
+    "load": 157,
+    "lcp": 172,
+    "lcpElement": "P.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": null,
+    "reqCount": 35,
+    "htmlBytes": 68386,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 18,
+      "bytes": 0
+     },
+     "api": {
+      "count": 3,
+      "bytes": 926
+     },
+     "other": {
+      "count": 6,
+      "bytes": 7616
+     }
+    },
+    "totalBytes": 8542,
+    "api": [
+     {
+      "url": "club/catalog?role=student",
+      "ms": 10,
+      "bytes": 300
+     },
+     {
+      "url": "pages/club",
+      "ms": 6,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 6,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 3269,
+    "cpuSec": -0.14,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "league",
+   "path": "/panel/club",
+   "viewport": "mobile",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 3,
+    "fcp": 92,
+    "dcl": 44,
+    "load": 214,
+    "lcp": 352,
+    "lcpElement": "P.",
+    "cls": 0.0086,
+    "tbt": 4,
+    "longTasks": 1,
+    "maxEventMs": 80,
+    "reqCount": 65,
+    "htmlBytes": 5265,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 31,
+      "bytes": 363069
+     },
+     "api": {
+      "count": 7,
+      "bytes": 8166
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1227
+     },
+     "other": {
+      "count": 18,
+      "bytes": 20971
+     }
+    },
+    "totalBytes": 595810,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 6,
+      "bytes": 482
+     },
+     {
+      "url": "club/catalog?role=student",
+      "ms": 25,
+      "bytes": 2411
+     },
+     {
+      "url": "club",
+      "ms": 49,
+      "bytes": 2909
+     },
+     {
+      "url": "club/sessions",
+      "ms": 56,
+      "bytes": 542
+     },
+     {
+      "url": "club/academic",
+      "ms": 62,
+      "bytes": 462
+     },
+     {
+      "url": "pages/club",
+      "ms": 63,
+      "bytes": 313
+     },
+     {
+      "url": "panel/overview",
+      "ms": 70,
+      "bytes": 1047
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2080,
+    "cpuSec": 0.47,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "league",
+   "path": "/panel/club",
+   "viewport": "mobile",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 7,
+    "fcp": 108,
+    "dcl": 93,
+    "load": 112,
+    "lcp": 248,
+    "lcpElement": "P.",
+    "cls": 0.0088,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 16,
+    "reqCount": 65,
+    "htmlBytes": 22890,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 31,
+      "bytes": 0
+     },
+     "api": {
+      "count": 7,
+      "bytes": 6055
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "other": {
+      "count": 18,
+      "bytes": 20972
+     }
+    },
+    "totalBytes": 27327,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 7,
+      "bytes": 482
+     },
+     {
+      "url": "club/catalog?role=student",
+      "ms": 6,
+      "bytes": 300
+     },
+     {
+      "url": "club",
+      "ms": 46,
+      "bytes": 2909
+     },
+     {
+      "url": "club/sessions",
+      "ms": 69,
+      "bytes": 542
+     },
+     {
+      "url": "club/academic",
+      "ms": 70,
+      "bytes": 462
+     },
+     {
+      "url": "pages/club",
+      "ms": 72,
+      "bytes": 313
+     },
+     {
+      "url": "panel/overview",
+      "ms": 74,
+      "bytes": 1047
+     }
+    ],
+    "heapMB": 11,
+    "wallMs": 1973,
+    "cpuSec": -0.14,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "blog",
+   "path": "/blog",
+   "viewport": "mobile",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 15,
+    "fcp": 168,
+    "dcl": 61,
+    "load": 235,
+    "lcp": 168,
+    "lcpElement": "IMG.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 136,
+    "reqCount": 41,
+    "htmlBytes": 12022,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "img": {
+      "count": 3,
+      "bytes": 21780
+     },
+     "js": {
+      "count": 19,
+      "bytes": 307955
+     },
+     "api": {
+      "count": 1,
+      "bytes": 313
+     },
+     "other": {
+      "count": 10,
+      "bytes": 13542
+     }
+    },
+    "totalBytes": 545967,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 5,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 2092,
+    "cpuSec": 0.36,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "blog",
+   "path": "/blog",
+   "viewport": "mobile",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 15,
+    "fcp": 144,
+    "dcl": 74,
+    "load": 140,
+    "lcp": 144,
+    "lcpElement": "IMG.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 16,
+    "reqCount": 41,
+    "htmlBytes": 51859,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "img": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 19,
+      "bytes": 0
+     },
+     "api": {
+      "count": 1,
+      "bytes": 313
+     },
+     "other": {
+      "count": 10,
+      "bytes": 13537
+     }
+    },
+    "totalBytes": 13850,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 4,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 9,
+    "wallMs": 1987,
+    "cpuSec": -0.15,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "home",
+   "path": "/",
+   "viewport": "mobile",
+   "cache": "cold",
+   "slow3G": true,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 12,
+    "fcp": 2804,
+    "dcl": 2799,
+    "load": 15120,
+    "lcp": null,
+    "lcpElement": null,
+    "cls": 0.0116,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 24,
+    "reqCount": 49,
+    "htmlBytes": 16817,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 353928
+     },
+     "img": {
+      "count": 13,
+      "bytes": 119546
+     },
+     "api": {
+      "count": 5,
+      "bytes": 3064
+     },
+     "other": {
+      "count": 5,
+      "bytes": 7011
+     }
+    },
+    "totalBytes": 685926,
+    "api": [
+     {
+      "url": "teachers/distribution",
+      "ms": 429,
+      "bytes": 466
+     },
+     {
+      "url": "blog?limit=3",
+      "ms": 458,
+      "bytes": 1224
+     },
+     {
+      "url": "pages/home",
+      "ms": 488,
+      "bytes": 313
+     },
+     {
+      "url": "promotions/home",
+      "ms": 516,
+      "bytes": 748
+     },
+     {
+      "url": "auth/me",
+      "ms": 542,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 34,
+    "wallMs": 17397,
+    "cpuSec": 3.61,
+    "pageErrors": [],
+    "lcpAttempts": 2
+   }
+  },
+  {
+   "route": "search",
+   "path": "/classes",
+   "viewport": "mobile",
+   "cache": "cold",
+   "slow3G": true,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 13,
+    "fcp": 2812,
+    "dcl": 2804,
+    "load": 11847,
+    "lcp": 2812,
+    "lcpElement": "H1.t-h2",
+    "cls": 0.0021,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 16,
+    "reqCount": 41,
+    "htmlBytes": 11552,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 302851
+     },
+     "img": {
+      "count": 7,
+      "bytes": 8530
+     },
+     "api": {
+      "count": 3,
+      "bytes": 3081
+     },
+     "other": {
+      "count": 5,
+      "bytes": 6979
+     }
+    },
+    "totalBytes": 523818,
+    "api": [
+     {
+      "url": "classes",
+      "ms": 498,
+      "bytes": 2455
+     },
+     {
+      "url": "pages/classes",
+      "ms": 438,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 465,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 13707,
+    "cpuSec": 2.32,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "home",
+   "path": "/",
+   "viewport": "tablet-768",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 14,
+    "fcp": 252,
+    "dcl": 52,
+    "load": 354,
+    "lcp": 252,
+    "lcpElement": "H1.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 2,
+    "maxEventMs": 232,
+    "reqCount": 59,
+    "htmlBytes": 16817,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 353928
+     },
+     "img": {
+      "count": 19,
+      "bytes": 256992
+     },
+     "api": {
+      "count": 5,
+      "bytes": 3064
+     },
+     "other": {
+      "count": 9,
+      "bytes": 10859
+     }
+    },
+    "totalBytes": 827220,
+    "api": [
+     {
+      "url": "teachers/distribution",
+      "ms": 6,
+      "bytes": 466
+     },
+     {
+      "url": "blog?limit=3",
+      "ms": 6,
+      "bytes": 1224
+     },
+     {
+      "url": "pages/home",
+      "ms": 13,
+      "bytes": 313
+     },
+     {
+      "url": "promotions/home",
+      "ms": 12,
+      "bytes": 748
+     },
+     {
+      "url": "auth/me",
+      "ms": 13,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 8,
+    "wallMs": 2232,
+    "cpuSec": 0.59,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "home",
+   "path": "/",
+   "viewport": "tablet-768",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 16,
+    "fcp": 216,
+    "dcl": 59,
+    "load": 223,
+    "lcp": null,
+    "lcpElement": null,
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 24,
+    "reqCount": 59,
+    "htmlBytes": 91345,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 18,
+      "bytes": 0
+     },
+     "img": {
+      "count": 19,
+      "bytes": 3600
+     },
+     "api": {
+      "count": 5,
+      "bytes": 1526
+     },
+     "other": {
+      "count": 9,
+      "bytes": 10861
+     }
+    },
+    "totalBytes": 15987,
+    "api": [
+     {
+      "url": "teachers/distribution",
+      "ms": 19,
+      "bytes": 300
+     },
+     {
+      "url": "blog?limit=3",
+      "ms": 24,
+      "bytes": 300
+     },
+     {
+      "url": "pages/home",
+      "ms": 27,
+      "bytes": 313
+     },
+     {
+      "url": "promotions/home",
+      "ms": 28,
+      "bytes": 300
+     },
+     {
+      "url": "auth/me",
+      "ms": 29,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 11,
+    "wallMs": 2510,
+    "cpuSec": -0.12,
+    "pageErrors": [],
+    "lcpAttempts": 5
+   }
+  },
+  {
+   "route": "login",
+   "path": "/login",
+   "viewport": "tablet-768",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 5,
+    "fcp": 96,
+    "dcl": 40,
+    "load": 157,
+    "lcp": 296,
+    "lcpElement": "H1.",
+    "cls": 0,
+    "tbt": 8,
+    "longTasks": 1,
+    "maxEventMs": 120,
+    "reqCount": 33,
+    "htmlBytes": 5046,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 17,
+      "bytes": 228648
+     },
+     "api": {
+      "count": 1,
+      "bytes": 313
+     },
+     "other": {
+      "count": 7,
+      "bytes": 12329
+     }
+    },
+    "totalBytes": 443667,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 25,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 2020,
+    "cpuSec": 0.29,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "login",
+   "path": "/login",
+   "viewport": "tablet-768",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 60,
+    "dcl": 39,
+    "load": 86,
+    "lcp": 160,
+    "lcpElement": "H1.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 16,
+    "reqCount": 32,
+    "htmlBytes": 21349,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 16,
+      "bytes": 0
+     },
+     "api": {
+      "count": 1,
+      "bytes": 313
+     },
+     "other": {
+      "count": 7,
+      "bytes": 12329
+     }
+    },
+    "totalBytes": 12642,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 5,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 8,
+    "wallMs": 1943,
+    "cpuSec": -0.15,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "search",
+   "path": "/classes",
+   "viewport": "tablet-768",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 15,
+    "fcp": 176,
+    "dcl": 147,
+    "load": 266,
+    "lcp": 176,
+    "lcpElement": "H1.t-h2",
+    "cls": 0.0001,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 40,
+    "reqCount": 46,
+    "htmlBytes": 11552,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 302851
+     },
+     "img": {
+      "count": 7,
+      "bytes": 8530
+     },
+     "api": {
+      "count": 4,
+      "bytes": 3450
+     },
+     "other": {
+      "count": 9,
+      "bytes": 10934
+     }
+    },
+    "totalBytes": 528142,
+    "api": [
+     {
+      "url": "classes",
+      "ms": 16,
+      "bytes": 2455
+     },
+     {
+      "url": "pages/classes",
+      "ms": 22,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 28,
+      "bytes": 313
+     },
+     {
+      "url": "search/suggestions?q=0912&limit=5",
+      "ms": 5,
+      "bytes": 369
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2128,
+    "cpuSec": 0.4,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "search",
+   "path": "/classes",
+   "viewport": "tablet-768",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 17,
+    "fcp": 180,
+    "dcl": 68,
+    "load": 199,
+    "lcp": 180,
+    "lcpElement": "H1.t-h2",
+    "cls": 0.0001,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 24,
+    "reqCount": 46,
+    "htmlBytes": 52700,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 18,
+      "bytes": 0
+     },
+     "img": {
+      "count": 7,
+      "bytes": 2100
+     },
+     "api": {
+      "count": 4,
+      "bytes": 1226
+     },
+     "other": {
+      "count": 9,
+      "bytes": 10936
+     }
+    },
+    "totalBytes": 14262,
+    "api": [
+     {
+      "url": "classes",
+      "ms": 4,
+      "bytes": 300
+     },
+     {
+      "url": "pages/classes",
+      "ms": 6,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 9,
+      "bytes": 313
+     },
+     {
+      "url": "search/suggestions?q=0912&limit=5",
+      "ms": 7,
+      "bytes": 300
+     }
+    ],
+    "heapMB": 9,
+    "wallMs": 2064,
+    "cpuSec": -0.09,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "teacher",
+   "path": "/teachers/1",
+   "viewport": "tablet-768",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 25,
+    "fcp": 240,
+    "dcl": 77,
+    "load": 314,
+    "lcp": 240,
+    "lcpElement": "IMG.nk-avatar-img",
+    "cls": 0,
+    "tbt": 3,
+    "longTasks": 3,
+    "maxEventMs": 200,
+    "reqCount": 56,
+    "htmlBytes": 17660,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1247
+     },
+     "js": {
+      "count": 18,
+      "bytes": 302852
+     },
+     "api": {
+      "count": 9,
+      "bytes": 8742
+     },
+     "other": {
+      "count": 20,
+      "bytes": 25310
+     }
+    },
+    "totalBytes": 540528,
+    "api": [
+     {
+      "url": "teachers/1/availability?week=0",
+      "ms": 12,
+      "bytes": 743
+     },
+     {
+      "url": "teachers/1/reviews",
+      "ms": 20,
+      "bytes": 409
+     },
+     {
+      "url": "teachers/1",
+      "ms": 22,
+      "bytes": 2372
+     },
+     {
+      "url": "classes",
+      "ms": 22,
+      "bytes": 2455
+     },
+     {
+      "url": "pages/teacher-1",
+      "ms": 24,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 19,
+      "bytes": 313
+     },
+     {
+      "url": "classes/5/schedule",
+      "ms": 6,
+      "bytes": 1294
+     },
+     {
+      "url": "bookings/quote?classId=5",
+      "ms": 8,
+      "bytes": 530
+     },
+     {
+      "url": "pages/teacher-profile",
+      "ms": 10,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2168,
+    "cpuSec": 0.56,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "teacher",
+   "path": "/teachers/1",
+   "viewport": "tablet-768",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 28,
+    "fcp": 208,
+    "dcl": 78,
+    "load": 205,
+    "lcp": 208,
+    "lcpElement": "IMG.nk-avatar-img",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 24,
+    "reqCount": 56,
+    "htmlBytes": 103149,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "js": {
+      "count": 18,
+      "bytes": 0
+     },
+     "api": {
+      "count": 9,
+      "bytes": 3521
+     },
+     "other": {
+      "count": 20,
+      "bytes": 25314
+     }
+    },
+    "totalBytes": 29135,
+    "api": [
+     {
+      "url": "teachers/1/availability?week=0",
+      "ms": 9,
+      "bytes": 743
+     },
+     {
+      "url": "teachers/1/reviews",
+      "ms": 13,
+      "bytes": 409
+     },
+     {
+      "url": "teachers/1",
+      "ms": 14,
+      "bytes": 300
+     },
+     {
+      "url": "classes",
+      "ms": 15,
+      "bytes": 300
+     },
+     {
+      "url": "pages/teacher-1",
+      "ms": 16,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 13,
+      "bytes": 313
+     },
+     {
+      "url": "classes/5/schedule",
+      "ms": 14,
+      "bytes": 300
+     },
+     {
+      "url": "bookings/quote?classId=5",
+      "ms": 17,
+      "bytes": 530
+     },
+     {
+      "url": "pages/teacher-profile",
+      "ms": 6,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 11,
+    "wallMs": 2085,
+    "cpuSec": -0.14,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "class",
+   "path": "/classes/5",
+   "viewport": "tablet-768",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 24,
+    "fcp": 184,
+    "dcl": 72,
+    "load": 270,
+    "lcp": 184,
+    "lcpElement": "P.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 2,
+    "maxEventMs": 32,
+    "reqCount": 41,
+    "htmlBytes": 13092,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 302852
+     },
+     "api": {
+      "count": 6,
+      "bytes": 4175
+     },
+     "other": {
+      "count": 9,
+      "bytes": 10879
+     }
+    },
+    "totalBytes": 520283,
+    "api": [
+     {
+      "url": "classes/5/schedule",
+      "ms": 9,
+      "bytes": 1294
+     },
+     {
+      "url": "classes/5",
+      "ms": 21,
+      "bytes": 1412
+     },
+     {
+      "url": "bookings/quote?classId=5",
+      "ms": 12,
+      "bytes": 530
+     },
+     {
+      "url": "pages/class-5",
+      "ms": 28,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 27,
+      "bytes": 313
+     },
+     {
+      "url": "pages/class-detail",
+      "ms": 5,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2148,
+    "cpuSec": 0.48,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "class",
+   "path": "/classes/5",
+   "viewport": "tablet-768",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 24,
+    "fcp": 176,
+    "dcl": 61,
+    "load": 163,
+    "lcp": 176,
+    "lcpElement": "P.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 16,
+    "reqCount": 41,
+    "htmlBytes": 59043,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 18,
+      "bytes": 0
+     },
+     "api": {
+      "count": 6,
+      "bytes": 2069
+     },
+     "other": {
+      "count": 9,
+      "bytes": 10876
+     }
+    },
+    "totalBytes": 12945,
+    "api": [
+     {
+      "url": "classes/5/schedule",
+      "ms": 8,
+      "bytes": 300
+     },
+     {
+      "url": "classes/5",
+      "ms": 11,
+      "bytes": 300
+     },
+     {
+      "url": "bookings/quote?classId=5",
+      "ms": 10,
+      "bytes": 530
+     },
+     {
+      "url": "pages/class-5",
+      "ms": 12,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 11,
+      "bytes": 313
+     },
+     {
+      "url": "pages/class-detail",
+      "ms": 11,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 11,
+    "wallMs": 2033,
+    "cpuSec": -0.16,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "student-panel",
+   "path": "/panel",
+   "viewport": "tablet-768",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 68,
+    "dcl": 37,
+    "load": 167,
+    "lcp": 352,
+    "lcpElement": "H1.t-h3",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 80,
+    "reqCount": 59,
+    "htmlBytes": 5113,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 28,
+      "bytes": 287841
+     },
+     "api": {
+      "count": 3,
+      "bytes": 1863
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1227
+     },
+     "other": {
+      "count": 19,
+      "bytes": 22202
+     }
+    },
+    "totalBytes": 515510,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 5,
+      "bytes": 482
+     },
+     {
+      "url": "panel/overview",
+      "ms": 6,
+      "bytes": 1047
+     },
+     {
+      "url": "materials/mine",
+      "ms": 7,
+      "bytes": 334
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2029,
+    "cpuSec": 0.38,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "student-panel",
+   "path": "/panel",
+   "viewport": "tablet-768",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 5,
+    "fcp": 64,
+    "dcl": 44,
+    "load": 85,
+    "lcp": 208,
+    "lcpElement": "H1.t-h3",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": null,
+    "reqCount": 59,
+    "htmlBytes": 21867,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 28,
+      "bytes": 0
+     },
+     "api": {
+      "count": 3,
+      "bytes": 1863
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "other": {
+      "count": 19,
+      "bytes": 22202
+     }
+    },
+    "totalBytes": 24365,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 5,
+      "bytes": 482
+     },
+     {
+      "url": "panel/overview",
+      "ms": 7,
+      "bytes": 1047
+     },
+     {
+      "url": "materials/mine",
+      "ms": 16,
+      "bytes": 334
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 1951,
+    "cpuSec": -0.12,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "booking-calendar",
+   "path": "/panel/calendar",
+   "viewport": "tablet-768",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 100,
+    "dcl": 55,
+    "load": 217,
+    "lcp": 360,
+    "lcpElement": "P.t-small t-muted",
+    "cls": 0,
+    "tbt": 7,
+    "longTasks": 1,
+    "maxEventMs": 80,
+    "reqCount": 57,
+    "htmlBytes": 5206,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 28,
+      "bytes": 287841
+     },
+     "api": {
+      "count": 3,
+      "bytes": 1901
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1227
+     },
+     "other": {
+      "count": 17,
+      "bytes": 20336
+     }
+    },
+    "totalBytes": 513682,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 7,
+      "bytes": 482
+     },
+     {
+      "url": "calendar?from=1795293000000&to=1797885000000&offset=0",
+      "ms": 12,
+      "bytes": 372
+     },
+     {
+      "url": "panel/overview",
+      "ms": 16,
+      "bytes": 1047
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2089,
+    "cpuSec": 0.37,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "booking-calendar",
+   "path": "/panel/calendar",
+   "viewport": "tablet-768",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 5,
+    "fcp": 92,
+    "dcl": 48,
+    "load": 110,
+    "lcp": 260,
+    "lcpElement": "P.t-small t-muted",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": null,
+    "reqCount": 57,
+    "htmlBytes": 22657,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 28,
+      "bytes": 0
+     },
+     "api": {
+      "count": 3,
+      "bytes": 1901
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "other": {
+      "count": 17,
+      "bytes": 20337
+     }
+    },
+    "totalBytes": 22538,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 9,
+      "bytes": 482
+     },
+     {
+      "url": "calendar?from=1795293000000&to=1797885000000&offset=0",
+      "ms": 12,
+      "bytes": 372
+     },
+     {
+      "url": "panel/overview",
+      "ms": 20,
+      "bytes": 1047
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 1988,
+    "cpuSec": -0.14,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "teacher-panel",
+   "path": "/teacher",
+   "viewport": "tablet-768",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "teacher",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 88,
+    "dcl": 39,
+    "load": 167,
+    "lcp": 336,
+    "lcpElement": "H1.t-h3",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 104,
+    "reqCount": 60,
+    "htmlBytes": 5108,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 31,
+      "bytes": 357511
+     },
+     "api": {
+      "count": 2,
+      "bytes": 1700
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1247
+     },
+     "other": {
+      "count": 18,
+      "bytes": 20899
+     }
+    },
+    "totalBytes": 583734,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 8,
+      "bytes": 482
+     },
+     {
+      "url": "panel/overview",
+      "ms": 8,
+      "bytes": 1218
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2034,
+    "cpuSec": 0.39,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "teacher-panel",
+   "path": "/teacher",
+   "viewport": "tablet-768",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "teacher",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 104,
+    "dcl": 48,
+    "load": 100,
+    "lcp": 228,
+    "lcpElement": "H1.t-h3",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": null,
+    "reqCount": 60,
+    "htmlBytes": 21866,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 31,
+      "bytes": 0
+     },
+     "api": {
+      "count": 2,
+      "bytes": 1700
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "other": {
+      "count": 18,
+      "bytes": 20900
+     }
+    },
+    "totalBytes": 22900,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 6,
+      "bytes": 482
+     },
+     {
+      "url": "panel/overview",
+      "ms": 7,
+      "bytes": 1218
+     }
+    ],
+    "heapMB": 9,
+    "wallMs": 1962,
+    "cpuSec": -0.14,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "club",
+   "path": "/club",
+   "viewport": "tablet-768",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 16,
+    "fcp": 180,
+    "dcl": 63,
+    "load": 266,
+    "lcp": 180,
+    "lcpElement": "P.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 152,
+    "reqCount": 35,
+    "htmlBytes": 13100,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 302860
+     },
+     "api": {
+      "count": 3,
+      "bytes": 3037
+     },
+     "other": {
+      "count": 6,
+      "bytes": 7612
+     }
+    },
+    "totalBytes": 515886,
+    "api": [
+     {
+      "url": "club/catalog?role=student",
+      "ms": 6,
+      "bytes": 2411
+     },
+     {
+      "url": "pages/club",
+      "ms": 9,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 8,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 3383,
+    "cpuSec": 0.36,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "club",
+   "path": "/club",
+   "viewport": "tablet-768",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 18,
+    "fcp": 184,
+    "dcl": 81,
+    "load": 194,
+    "lcp": 184,
+    "lcpElement": "P.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 16,
+    "reqCount": 35,
+    "htmlBytes": 68386,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 18,
+      "bytes": 0
+     },
+     "api": {
+      "count": 3,
+      "bytes": 926
+     },
+     "other": {
+      "count": 6,
+      "bytes": 7614
+     }
+    },
+    "totalBytes": 8540,
+    "api": [
+     {
+      "url": "club/catalog?role=student",
+      "ms": 13,
+      "bytes": 300
+     },
+     {
+      "url": "pages/club",
+      "ms": 15,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 23,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 3314,
+    "cpuSec": -0.12,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "league",
+   "path": "/panel/club",
+   "viewport": "tablet-768",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 112,
+    "dcl": 41,
+    "load": 214,
+    "lcp": 340,
+    "lcpElement": "P.",
+    "cls": 0.0573,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 104,
+    "reqCount": 65,
+    "htmlBytes": 5265,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 31,
+      "bytes": 363069
+     },
+     "api": {
+      "count": 7,
+      "bytes": 8166
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1227
+     },
+     "other": {
+      "count": 18,
+      "bytes": 20973
+     }
+    },
+    "totalBytes": 595812,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 5,
+      "bytes": 482
+     },
+     {
+      "url": "club/catalog?role=student",
+      "ms": 49,
+      "bytes": 2411
+     },
+     {
+      "url": "club",
+      "ms": 48,
+      "bytes": 2909
+     },
+     {
+      "url": "club/sessions",
+      "ms": 48,
+      "bytes": 542
+     },
+     {
+      "url": "club/academic",
+      "ms": 53,
+      "bytes": 462
+     },
+     {
+      "url": "pages/club",
+      "ms": 56,
+      "bytes": 313
+     },
+     {
+      "url": "panel/overview",
+      "ms": 66,
+      "bytes": 1047
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2077,
+    "cpuSec": 0.43,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "league",
+   "path": "/panel/club",
+   "viewport": "tablet-768",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 6,
+    "fcp": 104,
+    "dcl": 49,
+    "load": 109,
+    "lcp": 272,
+    "lcpElement": "P.",
+    "cls": 0.0573,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": null,
+    "reqCount": 65,
+    "htmlBytes": 22890,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 31,
+      "bytes": 0
+     },
+     "api": {
+      "count": 7,
+      "bytes": 6055
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "other": {
+      "count": 18,
+      "bytes": 20971
+     }
+    },
+    "totalBytes": 27326,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 7,
+      "bytes": 482
+     },
+     {
+      "url": "club/catalog?role=student",
+      "ms": 32,
+      "bytes": 300
+     },
+     {
+      "url": "club",
+      "ms": 36,
+      "bytes": 2909
+     },
+     {
+      "url": "club/sessions",
+      "ms": 44,
+      "bytes": 542
+     },
+     {
+      "url": "club/academic",
+      "ms": 51,
+      "bytes": 462
+     },
+     {
+      "url": "pages/club",
+      "ms": 56,
+      "bytes": 313
+     },
+     {
+      "url": "panel/overview",
+      "ms": 60,
+      "bytes": 1047
+     }
+    ],
+    "heapMB": 11,
+    "wallMs": 1975,
+    "cpuSec": -0.15,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "blog",
+   "path": "/blog",
+   "viewport": "tablet-768",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 27,
+    "fcp": 324,
+    "dcl": 272,
+    "load": 435,
+    "lcp": 324,
+    "lcpElement": "IMG.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 2,
+    "maxEventMs": 56,
+    "reqCount": 43,
+    "htmlBytes": 12022,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "img": {
+      "count": 3,
+      "bytes": 17118
+     },
+     "js": {
+      "count": 19,
+      "bytes": 307955
+     },
+     "api": {
+      "count": 1,
+      "bytes": 313
+     },
+     "other": {
+      "count": 12,
+      "bytes": 15688
+     }
+    },
+    "totalBytes": 543451,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 25,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 2304,
+    "cpuSec": 0.53,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "blog",
+   "path": "/blog",
+   "viewport": "tablet-768",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 20,
+    "fcp": 168,
+    "dcl": 130,
+    "load": 143,
+    "lcp": 168,
+    "lcpElement": "IMG.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 24,
+    "reqCount": 44,
+    "htmlBytes": 51859,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "img": {
+      "count": 4,
+      "bytes": 3788
+     },
+     "js": {
+      "count": 19,
+      "bytes": 0
+     },
+     "api": {
+      "count": 1,
+      "bytes": 313
+     },
+     "other": {
+      "count": 12,
+      "bytes": 15685
+     }
+    },
+    "totalBytes": 19786,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 5,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 9,
+    "wallMs": 1995,
+    "cpuSec": -0.32,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "home",
+   "path": "/",
+   "viewport": "tablet-768",
+   "cache": "cold",
+   "slow3G": true,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 13,
+    "fcp": 2764,
+    "dcl": 2757,
+    "load": 15366,
+    "lcp": null,
+    "lcpElement": null,
+    "cls": 0.0048,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 24,
+    "reqCount": 53,
+    "htmlBytes": 16817,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 353928
+     },
+     "img": {
+      "count": 15,
+      "bytes": 121935
+     },
+     "api": {
+      "count": 5,
+      "bytes": 3064
+     },
+     "other": {
+      "count": 7,
+      "bytes": 8027
+     }
+    },
+    "totalBytes": 689331,
+    "api": [
+     {
+      "url": "teachers/distribution",
+      "ms": 423,
+      "bytes": 466
+     },
+     {
+      "url": "blog?limit=3",
+      "ms": 447,
+      "bytes": 1224
+     },
+     {
+      "url": "pages/home",
+      "ms": 477,
+      "bytes": 313
+     },
+     {
+      "url": "promotions/home",
+      "ms": 507,
+      "bytes": 748
+     },
+     {
+      "url": "auth/me",
+      "ms": 537,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 12,
+    "wallMs": 17651,
+    "cpuSec": 3.65,
+    "pageErrors": [],
+    "lcpAttempts": 2
+   }
+  },
+  {
+   "route": "search",
+   "path": "/classes",
+   "viewport": "tablet-768",
+   "cache": "cold",
+   "slow3G": true,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 17,
+    "fcp": 2852,
+    "dcl": 2845,
+    "load": 11847,
+    "lcp": 2852,
+    "lcpElement": "H1.t-h2",
+    "cls": 0.0023,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 32,
+    "reqCount": 45,
+    "htmlBytes": 11552,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 302851
+     },
+     "img": {
+      "count": 7,
+      "bytes": 8530
+     },
+     "api": {
+      "count": 3,
+      "bytes": 3081
+     },
+     "other": {
+      "count": 9,
+      "bytes": 10932
+     }
+    },
+    "totalBytes": 527771,
+    "api": [
+     {
+      "url": "classes",
+      "ms": 497,
+      "bytes": 2455
+     },
+     {
+      "url": "pages/classes",
+      "ms": 437,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 463,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 19,
+    "wallMs": 13711,
+    "cpuSec": 2.33,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "home",
+   "path": "/",
+   "viewport": "tablet-1024",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 15,
+    "fcp": 260,
+    "dcl": 67,
+    "load": 372,
+    "lcp": 244,
+    "lcpElement": "H1.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 232,
+    "reqCount": 60,
+    "htmlBytes": 16817,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 353928
+     },
+     "img": {
+      "count": 20,
+      "bytes": 258241
+     },
+     "api": {
+      "count": 5,
+      "bytes": 3064
+     },
+     "other": {
+      "count": 9,
+      "bytes": 10859
+     }
+    },
+    "totalBytes": 828469,
+    "api": [
+     {
+      "url": "teachers/distribution",
+      "ms": 7,
+      "bytes": 466
+     },
+     {
+      "url": "blog?limit=3",
+      "ms": 9,
+      "bytes": 1224
+     },
+     {
+      "url": "pages/home",
+      "ms": 15,
+      "bytes": 313
+     },
+     {
+      "url": "promotions/home",
+      "ms": 17,
+      "bytes": 748
+     },
+     {
+      "url": "auth/me",
+      "ms": 22,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 8,
+    "wallMs": 2659,
+    "cpuSec": 0.71,
+    "pageErrors": [],
+    "lcpAttempts": 5
+   }
+  },
+  {
+   "route": "home",
+   "path": "/",
+   "viewport": "tablet-1024",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 19,
+    "fcp": 136,
+    "dcl": 47,
+    "load": 137,
+    "lcp": 164,
+    "lcpElement": "H1.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 24,
+    "reqCount": 60,
+    "htmlBytes": 91345,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 18,
+      "bytes": 0
+     },
+     "img": {
+      "count": 20,
+      "bytes": 3900
+     },
+     "api": {
+      "count": 5,
+      "bytes": 1526
+     },
+     "other": {
+      "count": 9,
+      "bytes": 10860
+     }
+    },
+    "totalBytes": 16286,
+    "api": [
+     {
+      "url": "teachers/distribution",
+      "ms": 10,
+      "bytes": 300
+     },
+     {
+      "url": "blog?limit=3",
+      "ms": 12,
+      "bytes": 300
+     },
+     {
+      "url": "pages/home",
+      "ms": 13,
+      "bytes": 313
+     },
+     {
+      "url": "promotions/home",
+      "ms": 23,
+      "bytes": 300
+     },
+     {
+      "url": "auth/me",
+      "ms": 15,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 18,
+    "wallMs": 2410,
+    "cpuSec": -0.22,
+    "pageErrors": [],
+    "lcpAttempts": 5
+   }
+  },
+  {
+   "route": "login",
+   "path": "/login",
+   "viewport": "tablet-1024",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 64,
+    "dcl": 41,
+    "load": 151,
+    "lcp": 264,
+    "lcpElement": "H1.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 16,
+    "reqCount": 33,
+    "htmlBytes": 5046,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 17,
+      "bytes": 228648
+     },
+     "api": {
+      "count": 1,
+      "bytes": 313
+     },
+     "other": {
+      "count": 7,
+      "bytes": 12329
+     }
+    },
+    "totalBytes": 443667,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 7,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 2007,
+    "cpuSec": 0.25,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "login",
+   "path": "/login",
+   "viewport": "tablet-1024",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 5,
+    "fcp": 64,
+    "dcl": 48,
+    "load": 88,
+    "lcp": 172,
+    "lcpElement": "H1.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 16,
+    "reqCount": 32,
+    "htmlBytes": 21349,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 16,
+      "bytes": 0
+     },
+     "api": {
+      "count": 1,
+      "bytes": 313
+     },
+     "other": {
+      "count": 7,
+      "bytes": 12328
+     }
+    },
+    "totalBytes": 12641,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 4,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 8,
+    "wallMs": 1948,
+    "cpuSec": -0.1,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "search",
+   "path": "/classes",
+   "viewport": "tablet-1024",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 12,
+    "fcp": 212,
+    "dcl": 84,
+    "load": 272,
+    "lcp": 212,
+    "lcpElement": "H1.t-h2",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 192,
+    "reqCount": 42,
+    "htmlBytes": 11552,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 302851
+     },
+     "img": {
+      "count": 7,
+      "bytes": 8530
+     },
+     "api": {
+      "count": 4,
+      "bytes": 3450
+     },
+     "other": {
+      "count": 5,
+      "bytes": 6980
+     }
+    },
+    "totalBytes": 524188,
+    "api": [
+     {
+      "url": "classes",
+      "ms": 13,
+      "bytes": 2455
+     },
+     {
+      "url": "pages/classes",
+      "ms": 15,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 15,
+      "bytes": 313
+     },
+     {
+      "url": "search/suggestions?q=0912&limit=5",
+      "ms": 6,
+      "bytes": 369
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 2164,
+    "cpuSec": 0.47,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "search",
+   "path": "/classes",
+   "viewport": "tablet-1024",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 13,
+    "fcp": 184,
+    "dcl": 64,
+    "load": 212,
+    "lcp": 184,
+    "lcpElement": "H1.t-h2",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 40,
+    "reqCount": 42,
+    "htmlBytes": 52700,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 18,
+      "bytes": 0
+     },
+     "img": {
+      "count": 7,
+      "bytes": 2100
+     },
+     "api": {
+      "count": 4,
+      "bytes": 1226
+     },
+     "other": {
+      "count": 5,
+      "bytes": 6979
+     }
+    },
+    "totalBytes": 10305,
+    "api": [
+     {
+      "url": "classes",
+      "ms": 6,
+      "bytes": 300
+     },
+     {
+      "url": "pages/classes",
+      "ms": 6,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 18,
+      "bytes": 313
+     },
+     {
+      "url": "search/suggestions?q=0912&limit=5",
+      "ms": 6,
+      "bytes": 300
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 2077,
+    "cpuSec": -0.16,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "teacher",
+   "path": "/teachers/1",
+   "viewport": "tablet-1024",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 28,
+    "fcp": 248,
+    "dcl": 90,
+    "load": 314,
+    "lcp": 248,
+    "lcpElement": "IMG.nk-avatar-img",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 2,
+    "maxEventMs": 208,
+    "reqCount": 55,
+    "htmlBytes": 17661,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1247
+     },
+     "js": {
+      "count": 18,
+      "bytes": 302852
+     },
+     "api": {
+      "count": 9,
+      "bytes": 8743
+     },
+     "other": {
+      "count": 19,
+      "bytes": 24790
+     }
+    },
+    "totalBytes": 540009,
+    "api": [
+     {
+      "url": "teachers/1/availability?week=0",
+      "ms": 8,
+      "bytes": 744
+     },
+     {
+      "url": "teachers/1/reviews",
+      "ms": 12,
+      "bytes": 409
+     },
+     {
+      "url": "teachers/1",
+      "ms": 13,
+      "bytes": 2372
+     },
+     {
+      "url": "classes",
+      "ms": 25,
+      "bytes": 2455
+     },
+     {
+      "url": "pages/teacher-1",
+      "ms": 30,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 31,
+      "bytes": 313
+     },
+     {
+      "url": "classes/5/schedule",
+      "ms": 25,
+      "bytes": 1294
+     },
+     {
+      "url": "bookings/quote?classId=5",
+      "ms": 26,
+      "bytes": 530
+     },
+     {
+      "url": "pages/teacher-profile",
+      "ms": 6,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 8,
+    "wallMs": 2165,
+    "cpuSec": 0.59,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "teacher",
+   "path": "/teachers/1",
+   "viewport": "tablet-1024",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 25,
+    "fcp": 212,
+    "dcl": 81,
+    "load": 215,
+    "lcp": 212,
+    "lcpElement": "IMG.nk-avatar-img",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 24,
+    "reqCount": 55,
+    "htmlBytes": 103149,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "js": {
+      "count": 18,
+      "bytes": 0
+     },
+     "api": {
+      "count": 9,
+      "bytes": 3521
+     },
+     "other": {
+      "count": 19,
+      "bytes": 24787
+     }
+    },
+    "totalBytes": 28608,
+    "api": [
+     {
+      "url": "teachers/1/availability?week=0",
+      "ms": 11,
+      "bytes": 743
+     },
+     {
+      "url": "teachers/1/reviews",
+      "ms": 57,
+      "bytes": 409
+     },
+     {
+      "url": "teachers/1",
+      "ms": 65,
+      "bytes": 300
+     },
+     {
+      "url": "classes",
+      "ms": 66,
+      "bytes": 300
+     },
+     {
+      "url": "pages/teacher-1",
+      "ms": 60,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 64,
+      "bytes": 313
+     },
+     {
+      "url": "classes/5/schedule",
+      "ms": 58,
+      "bytes": 300
+     },
+     {
+      "url": "bookings/quote?classId=5",
+      "ms": 20,
+      "bytes": 530
+     },
+     {
+      "url": "pages/teacher-profile",
+      "ms": 18,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 11,
+    "wallMs": 2066,
+    "cpuSec": -0.16,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "class",
+   "path": "/classes/5",
+   "viewport": "tablet-1024",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 24,
+    "fcp": 224,
+    "dcl": 74,
+    "load": 296,
+    "lcp": 224,
+    "lcpElement": "P.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 2,
+    "maxEventMs": 24,
+    "reqCount": 41,
+    "htmlBytes": 13092,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 302852
+     },
+     "api": {
+      "count": 6,
+      "bytes": 4175
+     },
+     "other": {
+      "count": 9,
+      "bytes": 10874
+     }
+    },
+    "totalBytes": 520278,
+    "api": [
+     {
+      "url": "classes/5/schedule",
+      "ms": 8,
+      "bytes": 1294
+     },
+     {
+      "url": "classes/5",
+      "ms": 14,
+      "bytes": 1412
+     },
+     {
+      "url": "bookings/quote?classId=5",
+      "ms": 15,
+      "bytes": 530
+     },
+     {
+      "url": "pages/class-5",
+      "ms": 17,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 18,
+      "bytes": 313
+     },
+     {
+      "url": "pages/class-detail",
+      "ms": 5,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2178,
+    "cpuSec": 0.49,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "class",
+   "path": "/classes/5",
+   "viewport": "tablet-1024",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 20,
+    "fcp": 196,
+    "dcl": 63,
+    "load": 178,
+    "lcp": 196,
+    "lcpElement": "P.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 24,
+    "reqCount": 41,
+    "htmlBytes": 59043,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 18,
+      "bytes": 0
+     },
+     "api": {
+      "count": 6,
+      "bytes": 2069
+     },
+     "other": {
+      "count": 9,
+      "bytes": 10874
+     }
+    },
+    "totalBytes": 12943,
+    "api": [
+     {
+      "url": "classes/5/schedule",
+      "ms": 4,
+      "bytes": 300
+     },
+     {
+      "url": "classes/5",
+      "ms": 15,
+      "bytes": 300
+     },
+     {
+      "url": "bookings/quote?classId=5",
+      "ms": 23,
+      "bytes": 530
+     },
+     {
+      "url": "pages/class-5",
+      "ms": 25,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 26,
+      "bytes": 313
+     },
+     {
+      "url": "pages/class-detail",
+      "ms": 12,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 11,
+    "wallMs": 2041,
+    "cpuSec": -0.15,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "student-panel",
+   "path": "/panel",
+   "viewport": "tablet-1024",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 68,
+    "dcl": 56,
+    "load": 167,
+    "lcp": 368,
+    "lcpElement": "H1.t-h3",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 104,
+    "reqCount": 59,
+    "htmlBytes": 5113,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 28,
+      "bytes": 287841
+     },
+     "api": {
+      "count": 3,
+      "bytes": 1863
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1227
+     },
+     "other": {
+      "count": 19,
+      "bytes": 22201
+     }
+    },
+    "totalBytes": 515509,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 7,
+      "bytes": 482
+     },
+     {
+      "url": "panel/overview",
+      "ms": 9,
+      "bytes": 1047
+     },
+     {
+      "url": "materials/mine",
+      "ms": 10,
+      "bytes": 334
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2035,
+    "cpuSec": 0.39,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "student-panel",
+   "path": "/panel",
+   "viewport": "tablet-1024",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 5,
+    "fcp": 80,
+    "dcl": 40,
+    "load": 87,
+    "lcp": 220,
+    "lcpElement": "H1.t-h3",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 16,
+    "reqCount": 59,
+    "htmlBytes": 21867,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 28,
+      "bytes": 0
+     },
+     "api": {
+      "count": 3,
+      "bytes": 1863
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "other": {
+      "count": 19,
+      "bytes": 22202
+     }
+    },
+    "totalBytes": 24365,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 6,
+      "bytes": 482
+     },
+     {
+      "url": "panel/overview",
+      "ms": 13,
+      "bytes": 1047
+     },
+     {
+      "url": "materials/mine",
+      "ms": 25,
+      "bytes": 334
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 1951,
+    "cpuSec": -0.16,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "booking-calendar",
+   "path": "/panel/calendar",
+   "viewport": "tablet-1024",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 5,
+    "fcp": 96,
+    "dcl": 51,
+    "load": 188,
+    "lcp": 368,
+    "lcpElement": "H1.t-h2",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 80,
+    "reqCount": 57,
+    "htmlBytes": 5206,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 28,
+      "bytes": 287841
+     },
+     "api": {
+      "count": 3,
+      "bytes": 1901
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1227
+     },
+     "other": {
+      "count": 17,
+      "bytes": 20337
+     }
+    },
+    "totalBytes": 513683,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 8,
+      "bytes": 482
+     },
+     {
+      "url": "calendar?from=1795293000000&to=1797885000000&offset=0",
+      "ms": 15,
+      "bytes": 372
+     },
+     {
+      "url": "panel/overview",
+      "ms": 18,
+      "bytes": 1047
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2053,
+    "cpuSec": 0.41,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "booking-calendar",
+   "path": "/panel/calendar",
+   "viewport": "tablet-1024",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 6,
+    "fcp": 92,
+    "dcl": 46,
+    "load": 101,
+    "lcp": 244,
+    "lcpElement": "H1.t-h2",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 24,
+    "reqCount": 57,
+    "htmlBytes": 22657,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 28,
+      "bytes": 0
+     },
+     "api": {
+      "count": 3,
+      "bytes": 1901
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "other": {
+      "count": 17,
+      "bytes": 20338
+     }
+    },
+    "totalBytes": 22539,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 7,
+      "bytes": 482
+     },
+     {
+      "url": "calendar?from=1795293000000&to=1797885000000&offset=0",
+      "ms": 11,
+      "bytes": 372
+     },
+     {
+      "url": "panel/overview",
+      "ms": 22,
+      "bytes": 1047
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 1971,
+    "cpuSec": -0.16,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "teacher-panel",
+   "path": "/teacher",
+   "viewport": "tablet-1024",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "teacher",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 72,
+    "dcl": 41,
+    "load": 174,
+    "lcp": 372,
+    "lcpElement": "H1.t-h3",
+    "cls": 0,
+    "tbt": 7,
+    "longTasks": 1,
+    "maxEventMs": 88,
+    "reqCount": 60,
+    "htmlBytes": 5108,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 31,
+      "bytes": 357511
+     },
+     "api": {
+      "count": 2,
+      "bytes": 1700
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1247
+     },
+     "other": {
+      "count": 18,
+      "bytes": 20899
+     }
+    },
+    "totalBytes": 583734,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 6,
+      "bytes": 482
+     },
+     {
+      "url": "panel/overview",
+      "ms": 11,
+      "bytes": 1218
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2047,
+    "cpuSec": 0.46,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "teacher-panel",
+   "path": "/teacher",
+   "viewport": "tablet-1024",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "teacher",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 76,
+    "dcl": 41,
+    "load": 92,
+    "lcp": 212,
+    "lcpElement": "H1.t-h3",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": null,
+    "reqCount": 60,
+    "htmlBytes": 21866,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 31,
+      "bytes": 0
+     },
+     "api": {
+      "count": 2,
+      "bytes": 1700
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "other": {
+      "count": 18,
+      "bytes": 20901
+     }
+    },
+    "totalBytes": 22901,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 7,
+      "bytes": 482
+     },
+     {
+      "url": "panel/overview",
+      "ms": 12,
+      "bytes": 1218
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 1979,
+    "cpuSec": -0.19,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "club",
+   "path": "/club",
+   "viewport": "tablet-1024",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 20,
+    "fcp": 188,
+    "dcl": 72,
+    "load": 276,
+    "lcp": 188,
+    "lcpElement": "P.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 32,
+    "reqCount": 35,
+    "htmlBytes": 13100,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 302860
+     },
+     "api": {
+      "count": 3,
+      "bytes": 3037
+     },
+     "other": {
+      "count": 6,
+      "bytes": 7614
+     }
+    },
+    "totalBytes": 515888,
+    "api": [
+     {
+      "url": "club/catalog?role=student",
+      "ms": 9,
+      "bytes": 2411
+     },
+     {
+      "url": "pages/club",
+      "ms": 15,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 27,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 3393,
+    "cpuSec": 0.37,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "club",
+   "path": "/club",
+   "viewport": "tablet-1024",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 21,
+    "fcp": 188,
+    "dcl": 84,
+    "load": 203,
+    "lcp": 188,
+    "lcpElement": "P.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": null,
+    "reqCount": 35,
+    "htmlBytes": 68386,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 18,
+      "bytes": 0
+     },
+     "api": {
+      "count": 3,
+      "bytes": 926
+     },
+     "other": {
+      "count": 6,
+      "bytes": 7617
+     }
+    },
+    "totalBytes": 8543,
+    "api": [
+     {
+      "url": "club/catalog?role=student",
+      "ms": 13,
+      "bytes": 300
+     },
+     {
+      "url": "pages/club",
+      "ms": 13,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 13,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 10,
+    "wallMs": 3315,
+    "cpuSec": -0.13,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "league",
+   "path": "/panel/club",
+   "viewport": "tablet-1024",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 104,
+    "dcl": 37,
+    "load": 203,
+    "lcp": 368,
+    "lcpElement": "P.",
+    "cls": 0.0073,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 88,
+    "reqCount": 65,
+    "htmlBytes": 5265,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 31,
+      "bytes": 363069
+     },
+     "api": {
+      "count": 7,
+      "bytes": 8166
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1227
+     },
+     "other": {
+      "count": 18,
+      "bytes": 20972
+     }
+    },
+    "totalBytes": 595811,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 6,
+      "bytes": 482
+     },
+     {
+      "url": "club/catalog?role=student",
+      "ms": 30,
+      "bytes": 2411
+     },
+     {
+      "url": "club",
+      "ms": 34,
+      "bytes": 2909
+     },
+     {
+      "url": "club/sessions",
+      "ms": 39,
+      "bytes": 542
+     },
+     {
+      "url": "club/academic",
+      "ms": 42,
+      "bytes": 462
+     },
+     {
+      "url": "pages/club",
+      "ms": 44,
+      "bytes": 313
+     },
+     {
+      "url": "panel/overview",
+      "ms": 46,
+      "bytes": 1047
+     }
+    ],
+    "heapMB": 7,
+    "wallMs": 2062,
+    "cpuSec": 0.44,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "league",
+   "path": "/panel/club",
+   "viewport": "tablet-1024",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 5,
+    "fcp": 104,
+    "dcl": 67,
+    "load": 106,
+    "lcp": 208,
+    "lcpElement": "P.",
+    "cls": 0.0072,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 16,
+    "reqCount": 65,
+    "htmlBytes": 22890,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 31,
+      "bytes": 0
+     },
+     "api": {
+      "count": 7,
+      "bytes": 6055
+     },
+     "img": {
+      "count": 1,
+      "bytes": 300
+     },
+     "other": {
+      "count": 18,
+      "bytes": 20973
+     }
+    },
+    "totalBytes": 27328,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 5,
+      "bytes": 482
+     },
+     {
+      "url": "club/catalog?role=student",
+      "ms": 27,
+      "bytes": 300
+     },
+     {
+      "url": "club",
+      "ms": 35,
+      "bytes": 2909
+     },
+     {
+      "url": "club/sessions",
+      "ms": 38,
+      "bytes": 542
+     },
+     {
+      "url": "club/academic",
+      "ms": 42,
+      "bytes": 462
+     },
+     {
+      "url": "pages/club",
+      "ms": 52,
+      "bytes": 313
+     },
+     {
+      "url": "panel/overview",
+      "ms": 86,
+      "bytes": 1047
+     }
+    ],
+    "heapMB": 11,
+    "wallMs": 1965,
+    "cpuSec": -0.17,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "blog",
+   "path": "/blog",
+   "viewport": "tablet-1024",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 17,
+    "fcp": 196,
+    "dcl": 69,
+    "load": 270,
+    "lcp": 196,
+    "lcpElement": "IMG.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 168,
+    "reqCount": 43,
+    "htmlBytes": 12022,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "img": {
+      "count": 3,
+      "bytes": 14674
+     },
+     "js": {
+      "count": 19,
+      "bytes": 307955
+     },
+     "api": {
+      "count": 1,
+      "bytes": 313
+     },
+     "other": {
+      "count": 12,
+      "bytes": 16774
+     }
+    },
+    "totalBytes": 542093,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 6,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 2126,
+    "cpuSec": 0.42,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "blog",
+   "path": "/blog",
+   "viewport": "tablet-1024",
+   "cache": "warm",
+   "slow3G": false,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 18,
+    "fcp": 180,
+    "dcl": 71,
+    "load": 164,
+    "lcp": 180,
+    "lcpElement": "IMG.",
+    "cls": 0,
+    "tbt": 0,
+    "longTasks": 0,
+    "maxEventMs": 24,
+    "reqCount": 43,
+    "htmlBytes": 51859,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 0
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 0
+     },
+     "img": {
+      "count": 3,
+      "bytes": 0
+     },
+     "js": {
+      "count": 19,
+      "bytes": 0
+     },
+     "api": {
+      "count": 1,
+      "bytes": 313
+     },
+     "other": {
+      "count": 12,
+      "bytes": 16774
+     }
+    },
+    "totalBytes": 17087,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 6,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 9,
+    "wallMs": 2025,
+    "cpuSec": -0.18,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  },
+  {
+   "route": "home",
+   "path": "/",
+   "viewport": "tablet-1024",
+   "cache": "cold",
+   "slow3G": true,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 15,
+    "fcp": 2804,
+    "dcl": 2796,
+    "load": 15120,
+    "lcp": null,
+    "lcpElement": null,
+    "cls": 0.0058,
+    "tbt": 27,
+    "longTasks": 3,
+    "maxEventMs": 24,
+    "reqCount": 51,
+    "htmlBytes": 16817,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 353928
+     },
+     "img": {
+      "count": 15,
+      "bytes": 121935
+     },
+     "api": {
+      "count": 5,
+      "bytes": 3064
+     },
+     "other": {
+      "count": 5,
+      "bytes": 7008
+     }
+    },
+    "totalBytes": 688312,
+    "api": [
+     {
+      "url": "teachers/distribution",
+      "ms": 423,
+      "bytes": 466
+     },
+     {
+      "url": "blog?limit=3",
+      "ms": 436,
+      "bytes": 1224
+     },
+     {
+      "url": "pages/home",
+      "ms": 464,
+      "bytes": 313
+     },
+     {
+      "url": "promotions/home",
+      "ms": 491,
+      "bytes": 748
+     },
+     {
+      "url": "auth/me",
+      "ms": 508,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 13,
+    "wallMs": 17395,
+    "cpuSec": 3.67,
+    "pageErrors": [],
+    "lcpAttempts": 2
+   }
+  },
+  {
+   "route": "search",
+   "path": "/classes",
+   "viewport": "tablet-1024",
+   "cache": "cold",
+   "slow3G": true,
+   "auth": "guest",
+   "metrics": {
+    "ttfb": 13,
+    "fcp": 2828,
+    "dcl": 2820,
+    "load": 11853,
+    "lcp": 2828,
+    "lcpElement": "H1.t-h2",
+    "cls": 0.0021,
+    "tbt": 15,
+    "longTasks": 1,
+    "maxEventMs": 24,
+    "reqCount": 42,
+    "htmlBytes": 11552,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 3,
+      "bytes": 42289
+     },
+     "js": {
+      "count": 18,
+      "bytes": 302851
+     },
+     "img": {
+      "count": 8,
+      "bytes": 9777
+     },
+     "api": {
+      "count": 3,
+      "bytes": 3081
+     },
+     "other": {
+      "count": 5,
+      "bytes": 6981
+     }
+    },
+    "totalBytes": 525067,
+    "api": [
+     {
+      "url": "classes",
+      "ms": 577,
+      "bytes": 2455
+     },
+     {
+      "url": "pages/classes",
+      "ms": 454,
+      "bytes": 313
+     },
+     {
+      "url": "auth/me",
+      "ms": 484,
+      "bytes": 313
+     }
+    ],
+    "heapMB": 8,
+    "wallMs": 13739,
+    "cpuSec": 2.4,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  }
+ ]
+}

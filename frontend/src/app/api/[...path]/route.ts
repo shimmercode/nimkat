@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { gzipSync } from 'node:zlib';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -8,6 +9,10 @@ const ALLOWED_REQUEST_HEADERS = [
   'content-type',
   'accept',
   'accept-language',
+  // Conditional requests: without forwarding these the backend never sees the
+  // client's ETag and every revalidation returned a full 200 (M33 — ETag/304).
+  'if-none-match',
+  'if-modified-since',
   'x-csrf-token',
   'x-support-token',
   'authorization',
@@ -90,7 +95,12 @@ async function proxy(req: NextRequest, context: { params: Promise<{ path?: strin
         headers: forwardHeaders,
         body: bodyBuffer && bodyBuffer.byteLength > 0 ? bodyBuffer : undefined,
         redirect: 'manual',
-        cache: 'no-store',
+        // 'no-store'/'default' make undici inject `Cache-Control: no-cache` into
+        // the upstream request, which Express's `fresh` check reads as a
+        // client directive and answers 200 instead of honoring if-none-match.
+        // 'no-cache' mode only adds `max-age=0` (harmless) and still forces a
+        // network round-trip — there is no HTTP cache layer in this proxy.
+        cache: 'no-cache',
       });
 
       const ct = res.headers.get('content-type') || '';
@@ -125,6 +135,23 @@ async function proxy(req: NextRequest, context: { params: Promise<{ path?: strin
     if (val) resHeaders.set(name, val);
   }
 
+  // Performance (M33): API responses were proxied uncompressed (e.g. /api/classes
+  // = 10.8KB raw). Negotiate gzip for compressible GET bodies and make the
+  // caching policy explicit: `private, no-cache` keeps responses out of shared
+  // caches while still allowing ETag revalidation (304) in the browser.
+  const method = req.method;
+  const isGetLike = method === 'GET' || method === 'HEAD';
+  const acceptsGzip = (req.headers.get('accept-encoding') || '').includes('gzip');
+  if (isGetLike && !resHeaders.has('cache-control')) {
+    resHeaders.set('cache-control', 'private, no-cache');
+  }
+  if (isGetLike) {
+    const existingVary = resHeaders.get('vary');
+    if (!existingVary || !/accept-encoding/i.test(existingVary)) {
+      resHeaders.set('vary', existingVary ? `${existingVary}, Accept-Encoding` : 'Accept-Encoding');
+    }
+  }
+
   const setCookies =
     typeof (upstreamRes.headers as any).getSetCookie === 'function'
       ? (upstreamRes.headers as any).getSetCookie()
@@ -149,7 +176,36 @@ async function proxy(req: NextRequest, context: { params: Promise<{ path?: strin
 
   const responseBuffer = req.method === 'HEAD' ? null : await upstreamRes.arrayBuffer();
 
-  return new Response(responseBuffer, {
+  let responseBody: Buffer | null = responseBuffer ? Buffer.from(responseBuffer) : null;
+  const compressibleType = /^(application\/json|application\/[^;]*\+json|text\/|application\/javascript|image\/svg\+xml)/i.test(contentType);
+  if (
+    method === 'GET' &&
+    acceptsGzip &&
+    responseBody &&
+    responseBody.byteLength >= 1024 &&
+    compressibleType &&
+    !upstreamRes.headers.get('content-encoding') &&
+    upstreamRes.status !== 204 &&
+    upstreamRes.status !== 304
+  ) {
+    const compressed = gzipSync(responseBody, { level: 6 });
+    if (compressed.byteLength < responseBody.byteLength) {
+      responseBody = compressed;
+      resHeaders.set('content-encoding', 'gzip');
+    }
+  }
+  if (responseBody) {
+    if (responseBody.byteLength > 0) {
+      resHeaders.set('content-length', String(responseBody.byteLength));
+    } else {
+      resHeaders.delete('content-length');
+    }
+  }
+
+  // 204/304 are null-body statuses — passing an empty (non-null) body throws.
+  const finalBody = responseBody && responseBody.byteLength > 0 ? new Uint8Array(responseBody) : null;
+
+  return new Response(finalBody, {
     status: upstreamRes.status,
     statusText: upstreamRes.statusText,
     headers: resHeaders,

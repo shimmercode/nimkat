@@ -39,3 +39,62 @@
   src: url('/fonts/YekanBakhFaNum-ExtraBlack.woff2') format('woff2');
   font-weight: 950; font-style: normal; font-display: swap;
 }
+
+/* ===== Metric-matched fallback (M33 — CLS) =====
+   During the font-display:swap window, text renders in the platform
+   fallback which is up to 24% wider for bold weights — that mismatch
+   reflowed above-fold content after first paint (measured CLS 0.12 on
+   /classes/5 mobile). These faces re-render the SAME local fallback
+   fonts with YekanBakh's advance widths (size-adjust, measured in
+   browser: YekanBakh width / fallback width over4 Persian samples at
+   100px per weight) and YekanBakh's vertical metrics, so the swap
+   causes no layout shift. Post-load rendering is untouched: as soon as
+   YekanBakh loads, it is used exactly as before. */
+@font-face {
+  font-family: 'YekanBakh Fallback';
+  src: local('Segoe UI'), local('Tahoma'), local('DejaVu Sans'), local('Liberation Sans'), local('Noto Sans'), local('Noto Naskh Arabic'), local('Roboto'), local('Geeza Pro'), local('Arial');
+  font-weight: 100; font-style: normal; font-display: swap;
+  size-adjust: 95.36%; ascent-override: 100%; descent-override: 55%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'YekanBakh Fallback';
+  src: local('Segoe UI'), local('Tahoma'), local('DejaVu Sans'), local('Liberation Sans'), local('Noto Sans'), local('Noto Naskh Arabic'), local('Roboto'), local('Geeza Pro'), local('Arial');
+  font-weight: 300; font-style: normal; font-display: swap;
+  size-adjust: 95.48%; ascent-override: 100%; descent-override: 55%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'YekanBakh Fallback';
+  src: local('Segoe UI'), local('Tahoma'), local('DejaVu Sans'), local('Liberation Sans'), local('Noto Sans'), local('Noto Naskh Arabic'), local('Roboto'), local('Geeza Pro'), local('Arial');
+  font-weight: 400; font-style: normal; font-display: swap;
+  size-adjust: 95.35%; ascent-override: 100%; descent-override: 55%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'YekanBakh Fallback';
+  src: local('Segoe UI'), local('Tahoma'), local('DejaVu Sans'), local('Liberation Sans'), local('Noto Sans'), local('Noto Naskh Arabic'), local('Roboto'), local('Geeza Pro'), local('Arial');
+  font-weight: 600; font-style: normal; font-display: swap;
+  size-adjust: 81.26%; ascent-override: 100%; descent-override: 55%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'YekanBakh Fallback';
+  src: local('Segoe UI'), local('Tahoma'), local('DejaVu Sans'), local('Liberation Sans'), local('Noto Sans'), local('Noto Naskh Arabic'), local('Roboto'), local('Geeza Pro'), local('Arial');
+  font-weight: 700; font-style: normal; font-display: swap;
+  size-adjust: 80.59%; ascent-override: 100%; descent-override: 55%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'YekanBakh Fallback';
+  src: local('Segoe UI'), local('Tahoma'), local('DejaVu Sans'), local('Liberation Sans'), local('Noto Sans'), local('Noto Naskh Arabic'), local('Roboto'), local('Geeza Pro'), local('Arial');
+  font-weight: 800; font-style: normal; font-display: swap;
+  size-adjust: 78.74%; ascent-override: 100%; descent-override: 55%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'YekanBakh Fallback';
+  src: local('Segoe UI'), local('Tahoma'), local('DejaVu Sans'), local('Liberation Sans'), local('Noto Sans'), local('Noto Naskh Arabic'), local('Roboto'), local('Geeza Pro'), local('Arial');
+  font-weight: 900; font-style: normal; font-display: swap;
+  size-adjust: 76.31%; ascent-override: 100%; descent-override: 55%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'YekanBakh Fallback';
+  src: local('Segoe UI'), local('Tahoma'), local('DejaVu Sans'), local('Liberation Sans'), local('Noto Sans'), local('Noto Naskh Arabic'), local('Roboto'), local('Geeza Pro'), local('Arial');
+  font-weight: 950; font-style: normal; font-display: swap;
+  size-adjust: 74.83%; ascent-override: 100%; descent-override: 55%; line-gap-override: 0%;
+}

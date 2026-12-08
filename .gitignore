@@ -56,3 +56,6 @@ audit-reports/**/screenshots/
 
 # مأموریت ۲۶ — شواهد runtime (اسکرین‌شات‌های preview) خارج از repo/ZIP
 preview-shots*/
+
+# root symlink to frontend/node_modules for perf tooling (local only)
+/node_modules

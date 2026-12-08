@@ -30,6 +30,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <head>
       {/* فونت بدنه از سرور خودمان — preload برای کاهش LCP (بخش ۲۹ چک‌لیست ممیزی نهایی) */}
       <link rel="preload" href="/fonts/YekanBakhFaNum-Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      {/* M33 (CLS): وزن‌های پرکاربرد متن بالای صفحه باید قبل از اولین رندر برسند تا
+          پنجرهٔ font-display:swap باعث جابه‌جایی متن نشود. fetchpriority=low تا
+          در لینک کند (Slow3G) با HTML/CSS/JS رقابت نکنند. */}
+      <link rel="preload" href="/fonts/YekanBakhFaNum-SemiBold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" fetchPriority="low" />
+      <link rel="preload" href="/fonts/YekanBakhFaNum-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" fetchPriority="low" />
+      <link rel="preload" href="/fonts/YekanBakhFaNum-ExtraBold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" fetchPriority="low" />
+      <link rel="preload" href="/fonts/YekanBakhFaNum-Black.woff2" as="font" type="font/woff2" crossOrigin="anonymous" fetchPriority="low" />
     </head>
     <body>{canonicalSite&&<JsonLd data={{'@context':'https://schema.org','@type':'Organization',name:'نیمکت',url:canonicalSite}}/>}<Providers>{children}</Providers></body></html>;
 }
