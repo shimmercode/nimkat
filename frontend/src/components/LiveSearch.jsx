@@ -2,8 +2,8 @@
 import { useState, useEffect, useRef, useId, useCallback } from 'react';
 import { useNavigate } from '../routing/navigation';
 import { api } from '../api.js';
-import { faNum, faPrice } from '../utils/fa.js';
-import { IconSearch, IconBook, IconUser, IconStar, IconArrowLeft } from './icons.jsx';
+import { faNum } from '../utils/fa.js';
+import { IconSearch, IconUser, IconStar, IconArrowLeft } from './icons.jsx';
 
 export function normalizePersianQuery(value) {
   return String(value || '')
@@ -20,13 +20,13 @@ export function normalizePersianQuery(value) {
 
 export default function LiveSearch({
   initialValue = '',
-  placeholder = 'جستجوی زنده نام کلاس، استاد یا درس (مثلاً: فیزیک، سارا محمدی، کنکور)…',
+  placeholder = 'جستجوی زنده نام استاد، تخصص یا درس (مثلاً: فیزیک، سارا محمدی، کنکور)…',
   onSelectQuery,
   autoFocus = false,
   compact = false,
   showSubmitButton = true,
   className = '',
-  inputAriaLabel = 'جستجوی زنده کلاس، استاد و درس',
+  inputAriaLabel = 'جستجوی زنده استادها',
 }) {
   const navigate = useNavigate();
   const listboxId = useId();
@@ -38,7 +38,7 @@ export default function LiveSearch({
   const [open, setOpen] = useState(Boolean(autoFocus));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [results, setResults] = useState({ subjects: [], classes: [], teachers: [] });
+  const [results, setResults] = useState({ subjects: [], teachers: [] });
   const [activeIndex, setActiveIndex] = useState(-1);
 
   useEffect(() => {
@@ -61,7 +61,6 @@ export default function LiveSearch({
         if (seq !== requestSeqRef.current) return;
         setResults({
           subjects: Array.isArray(data?.subjects) ? data.subjects : [],
-          classes: Array.isArray(data?.classes) ? data.classes : [],
           teachers: Array.isArray(data?.teachers) ? data.teachers : [],
         });
         setActiveIndex(-1);
@@ -110,21 +109,13 @@ export default function LiveSearch({
       subject: s.subject,
     });
   }
-  for (const c of results.classes) {
-    flatItems.push({
-      type: 'class',
-      key: `cls-${c.id}`,
-      label: c.title,
-      sub: `${c.teacherName ? `استاد ${c.teacherName} · ` : ''}${c.mode || 'آنلاین'} · ${faPrice(c.price)} تومان`,
-      href: c.href || `/classes/${c.id}`,
-    });
-  }
+  /* مأموریت نهایی/بند ۲ — نتایج جست‌وجو فقط پروفایل استادهاست؛ درس‌ها ویژگی پروفایل‌اند */
   for (const t of results.teachers) {
     flatItems.push({
       type: 'teacher',
       key: `tch-${t.id}`,
       label: t.name,
-      sub: `${t.subject} · ${t.level || 'استاد نیمکت'} · امتیاز ${faNum(t.rating)}`,
+      sub: `${t.subject}${t.level ? ` · ${t.level}` : ''} · امتیاز ${faNum(t.rating)}${t.classCount ? ` · ${faNum(t.classCount)} کلاس فعال` : ''}`,
       href: t.href || `/teachers/${t.id}`,
     });
   }
@@ -186,8 +177,7 @@ export default function LiveSearch({
     }
   };
 
-  const hasAnyResults =
-    results.subjects.length > 0 || results.classes.length > 0 || results.teachers.length > 0;
+  const hasAnyResults = results.subjects.length > 0 || results.teachers.length > 0;
   const normalizedQ = normalizePersianQuery(query);
 
   return (
@@ -260,7 +250,7 @@ export default function LiveSearch({
         >
           {loading && !hasAnyResults ? (
             <div className="nk-live-search__state" role="status">
-              در حال جستجوی هوشمند در کلاس‌ها و اساتید…
+              در حال جستجوی استادهای نیمکت…
             </div>
           ) : error ? (
             <div className="nk-live-search__state nk-live-search__state--error" role="alert">
@@ -275,7 +265,7 @@ export default function LiveSearch({
             </div>
           ) : !hasAnyResults ? (
             <div className="nk-live-search__state" role="status">
-              نتیجه‌ای برای «{query.trim()}» یافت نشد. واژهٔ دیگری را امتحان کنید یا همهٔ کلاس‌ها را ببینید.
+              استادی برای «{query.trim()}» پیدا نشد. نام استاد، تخصص یا درس دیگری را امتحان کنید.
             </div>
           ) : (
             <div className="nk-live-search__sections">
@@ -308,41 +298,7 @@ export default function LiveSearch({
                 </div>
               )}
 
-              {results.classes.length > 0 && (
-                <div className="nk-live-search__group">
-                  <div className="nk-live-search__group-title">کلاس‌های آموزشی</div>
-                  {results.classes.map((c) => {
-                    const idx = flatItems.findIndex((it) => it.key === `cls-${c.id}`);
-                    const isActive = idx === activeIndex;
-                    return (
-                      <button
-                        key={c.id}
-                        id={`${listboxId}-opt-${idx}`}
-                        type="button"
-                        role="option"
-                        aria-selected={isActive}
-                        className={`nk-live-search__item ${isActive ? 'is-active' : ''}`}
-                        onMouseEnter={() => setActiveIndex(idx)}
-                        onClick={() => handleSelectOption(flatItems[idx])}
-                      >
-                        <span className="nk-live-search__item-ic">
-                          <IconBook size={17} />
-                        </span>
-                        <span className="nk-live-search__item-body">
-                          <strong>{c.title}</strong>
-                          <small>
-                            {c.teacherName ? `استاد ${c.teacherName} · ` : ''}
-                            پایه {c.grade} · {c.mode || 'آنلاین'}
-                          </small>
-                        </span>
-                        <span className="nk-live-search__item-end num">
-                          {faPrice(c.price)} تومان
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+
 
               {results.teachers.length > 0 && (
                 <div className="nk-live-search__group">

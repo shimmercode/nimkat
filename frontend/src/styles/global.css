@@ -1253,6 +1253,20 @@ button.faq-q:focus-visible { outline: 3px solid var(--accent); outline-offset: 3
   opacity: 0.16;
 }
 .nk-video-frame.has-poster .nk-video-blob { display: none; }
+/* thumbnail برندشدهٔ «چرا نیمکت؟» — سبک، بدون رسانهٔ خارجی، LCP-safe */
+.nk-video-frame--branded { background: linear-gradient(135deg, var(--secondary-50) 0%, #ffffff 55%, var(--accent-50) 100%); }
+.nk-video-brand {
+  position: absolute; inset-inline-start: 26px; bottom: 22px; z-index: 1;
+  display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
+}
+.nk-video-brand b { font-size: 21px; font-weight: 900; color: var(--primary-900); }
+.nk-video-brand small { font-size: 12px; color: var(--n700); }
+@media (max-width: 640px) {
+  .nk-video-brand { inset-inline-start: 18px; bottom: 16px; }
+  .nk-video-brand b { font-size: 17px; }
+  .nk-video-brand small { font-size: 11px; }
+  .nk-video-brand svg { width: 36px; height: 36px; }
+}
 .nk-video-play {
   position: absolute; inset: 0; margin: auto; z-index: 2;
   width: 92px; height: 92px; border-radius: 50%;

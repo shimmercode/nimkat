@@ -39,6 +39,7 @@ function mapApiClass(c) {
     id: c.id,
     teacherId: t.id || c.teacher_id || 1,
     kind: KIND_MAP[c.kind] || c.kind || 'گروهی',
+    kindRaw: c.kind || 'group',
     mode: c.mode || 'آنلاین',
     platform: c.platform || (c.mode === 'حضوری' ? 'منزل شاگرد' : 'اسکای‌روم'),
     grade: c.grade || 'یازدهم',
@@ -330,7 +331,14 @@ export default function ClassesSearch({ content = {}, preview = false } = {}) {
       if (sort === 'کمترین قیمت') return a.price - b.price;
       if (sort === 'بالاترین امتیاز' || sort === 'بیشترین امتیاز') return b.ratingNum - a.ratingNum;
       if (sort === 'نزدیک‌ترین جلسه' || sort === 'نزدیک‌ترین زمان') return (a.seatsLeft ?? 99) - (b.seatsLeft ?? 99);
-      return 0;
+      /* مأموریت نهایی/بند ۳ — اولویت نمایش و رزرو: ۱) خصوصی ۲) عمومی/گروهی ۳) دوستانه؛
+         سپس امتیاز بالاتر (ترتیب پایدار با id) */
+      const KIND_PRIORITY = { private: 0, group: 1, friendly: 2 };
+      const pa = KIND_PRIORITY[a.kindRaw] ?? 1;
+      const pb = KIND_PRIORITY[b.kindRaw] ?? 1;
+      if (pa !== pb) return pa - pb;
+      if ((b.ratingNum || 0) !== (a.ratingNum || 0)) return (b.ratingNum || 0) - (a.ratingNum || 0);
+      return (a.id || 0) - (b.id || 0);
     });
   }, [filtered, sort]);
 
@@ -508,7 +516,7 @@ export default function ClassesSearch({ content = {}, preview = false } = {}) {
             </div>
 
             <div style={{ marginTop: 16 }}>
-              <div className="field-label" style={{ marginBottom: 6 }}>جستجوی زنده درس، استاد یا عنوان کلاس</div>
+              <div className="field-label" style={{ marginBottom: 6 }}>جستجوی زنده استاد (نام، تخصص یا درس)</div>
               <LiveSearch
                 variant="catalog"
                 value={query}
@@ -520,7 +528,7 @@ export default function ClassesSearch({ content = {}, preview = false } = {}) {
                   setQuery(val);
                   setPage(1);
                 }}
-                placeholder="نام درس، موضوع یا نام استاد را بنویسید (مثلاً: فیزیک، شیمی، سارا محمدی)…"
+                placeholder="نام استاد، تخصص یا درس را بنویسید (مثلاً: فیزیک، شیمی، سارا محمدی)…"
               />
             </div>
 
@@ -1333,6 +1341,11 @@ function ResultCard({ c }) {
               {b}
             </span>
           ))}
+          {c.kind === 'خصوصی' && (
+            <span className="chip dark" style={{ fontSize: 11.5 }}>
+              خصوصی
+            </span>
+          )}
           {c.kind === 'دوستانه' && (
             <span className="chip soft-orange" style={{ fontSize: 11.5 }}>
               دوستانه

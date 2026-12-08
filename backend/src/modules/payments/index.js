@@ -4,9 +4,10 @@ const error = (message, status = 400) => Object.assign(new Error(message), { sta
 const keyPattern = /^[a-zA-Z0-9_-]{16,100}$/;
 function paymentModule(app, { db, auth, settings, providers, scheduling, onConfirmed = () => {}, onCreated=()=>{}, now = Date.now }) {
   const columns = db.prepare('PRAGMA table_info(bookings)').all();
-  const additions = {booking_origin:"TEXT NOT NULL DEFAULT 'standard'",  idempotency_key: 'TEXT', request_hash: 'TEXT', hold_until: 'INTEGER', payment_id: 'TEXT', schema_version: 'INTEGER NOT NULL DEFAULT 1' };
+  const additions = {booking_origin:"TEXT NOT NULL DEFAULT 'standard'",  idempotency_key: 'TEXT', request_hash: 'TEXT', hold_until: 'INTEGER', payment_id: 'TEXT', schema_version: 'INTEGER NOT NULL DEFAULT 1', code: 'TEXT' };
   db.transaction(() => { for (const [name, type] of Object.entries(additions)) if (!columns.some((c) => c.name === name)) db.exec(`ALTER TABLE bookings ADD COLUMN ${name} ${type}`); })();
-  db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS bookings_idempotency ON bookings(user_id,idempotency_key);
+  db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS bookings_code_unique ON bookings(code) WHERE code IS NOT NULL;
+    CREATE UNIQUE INDEX IF NOT EXISTS bookings_idempotency ON bookings(user_id,idempotency_key);
     CREATE TABLE IF NOT EXISTS booking_seats (class_id INTEGER NOT NULL, seat INTEGER NOT NULL, booking_id INTEGER NOT NULL, PRIMARY KEY(class_id,seat));
     CREATE TABLE IF NOT EXISTS payment_intents (
       id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, booking_id INTEGER, purpose TEXT NOT NULL,
@@ -34,6 +35,24 @@ function paymentModule(app, { db, auth, settings, providers, scheduling, onConfi
     return id;
   }
   const vouchers=voucherStore({db,settings,journal,now});
+  /* کد رزرو یکتا و انسانی‌خوان (مأموریت نهایی/بند ۵): NK-XXXXXXXX — الفبای بدون نویسه‌های گنگ؛
+     تولید داخل تراکنش با کنترل یکتایی؛ رزروهای قدیمی بدون کد در migration بک‌فیل می‌شوند. */
+  const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  function newBookingCode() {
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const bytes = crypto.randomBytes(8);
+      let code = 'NK-';
+      for (let i = 0; i < 8; i++) code += CODE_ALPHABET[bytes[i] % CODE_ALPHABET.length];
+      if (!db.prepare('SELECT 1 FROM bookings WHERE code=?').get(code)) return code;
+    }
+    throw error('تولید کد رزرو یکتا ممکن نشد؛ دوباره تلاش کنید.', 500);
+  }
+  db.transaction(() => {
+    for (const row of db.prepare('SELECT id FROM bookings WHERE code IS NULL ORDER BY id').all()) {
+      db.prepare('UPDATE bookings SET code=? WHERE id=?').run(newBookingCode(), row.id);
+    }
+  })();
+
   function quote(body,userId) {
     const { classId, sessions = 1, people = 1, coupon } = body;
     if (!Number.isInteger(classId) || !Number.isInteger(sessions) || sessions < 1 || sessions > 32 || !Number.isInteger(people) || people < 1 || people > 5) throw error('کلاس، تعداد جلسات یا تعداد نفرات نامعتبر است.');
@@ -68,9 +87,11 @@ function paymentModule(app, { db, auth, settings, providers, scheduling, onConfi
   }
   const paymentView = (row) => {
     const isLocalDev = Boolean(row.authority && String(row.authority).startsWith('LOCALDEV_'));
+    const booking = row.booking_id ? db.prepare('SELECT code FROM bookings WHERE id=?').get(row.booking_id) : null;
     return {
       id: row.id,
       bookingId: row.booking_id,
+      bookingCode: booking?.code || null,
       purpose: row.purpose,
       amountRial: row.amount_rial,
       amount: row.amount_rial / 10,
@@ -126,7 +147,7 @@ function paymentModule(app, { db, auth, settings, providers, scheduling, onConfi
     if (previous) {
       if (previous.request_hash !== hash) throw error('این شناسه قبلاً برای درخواست متفاوت استفاده شده است.', 409);
       const payment = previous.payment_id && db.prepare('SELECT * FROM payment_intents WHERE id=?').get(previous.payment_id);
-      return res.json({ ok: true, bookingId: previous.id, status: previous.status, total: previous.total, payment: payment ? paymentView(payment) : null });
+      return res.json({ ok: true, bookingId: previous.id, status: previous.status, code: previous.code, total: previous.total, payment: payment ? paymentView(payment) : null });
     }
     const config = method === 'gateway' ? providers.paymentConfig() : null;
     const result = db.transaction(() => {
@@ -139,8 +160,9 @@ function paymentModule(app, { db, auth, settings, providers, scheduling, onConfi
       const people = body.people || 1, chosen = seats.length ? seats : available.slice(0, people);
       if (chosen.length !== people || chosen.some((seat) => !available.includes(seat))) throw error('ظرفیت یا صندلی انتخابی تکمیل شده است؛ گزینهٔ دیگری انتخاب کنید.', 409);
       const paymentId = method === 'gateway' ? crypto.randomUUID() : null;
-      const info = db.prepare('INSERT INTO bookings (user_id,class_id,sessions,people,seats,friends,gross,discount,total,per_person,coupon,status,idempotency_key,request_hash,hold_until,payment_id,schema_version) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,2)')
-        .run(req.user.id, q.cls.id, body.sessions || 1, people, JSON.stringify(chosen), '[]', q.gross, q.gross - q.total, q.total, q.per_person, body.coupon || null, method === 'wallet' ? 'confirmed' : 'held', key, hash, method === 'wallet' ? null : now() + 15 * 60000, paymentId);
+      const bookingCode = newBookingCode();
+      const info = db.prepare('INSERT INTO bookings (user_id,class_id,sessions,people,seats,friends,gross,discount,total,per_person,coupon,status,idempotency_key,request_hash,hold_until,payment_id,schema_version,code) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        .run(req.user.id, q.cls.id, body.sessions || 1, people, JSON.stringify(chosen), '[]', q.gross, q.gross - q.total, q.total, q.per_person, body.coupon || null, method === 'wallet' ? 'confirmed' : 'held', key, hash, method === 'wallet' ? null : now() + 15 * 60000, paymentId, 2, bookingCode);
       const id = Number(info.lastInsertRowid);
       onCreated(id);
       if (scheduling) scheduling.attach(id, occurrenceIds);
@@ -153,9 +175,10 @@ function paymentModule(app, { db, auth, settings, providers, scheduling, onConfi
       settings.audit(req.user.id, 'booking.created', String(id), { method, amountRial: q.amount_rial });
       return { id, paymentId };
     })();
-    if (method === 'wallet') { onConfirmed(result.id); return res.json({ ok: true, bookingId: result.id, status: 'confirmed', sessions: Number(body.sessions) || 1, total: q.total }); }
+    if (method === 'wallet') { onConfirmed(result.id); const booked = db.prepare('SELECT code FROM bookings WHERE id=?').get(result.id); return res.json({ ok: true, bookingId: result.id, status: 'confirmed', code: booked?.code || null, sessions: Number(body.sessions) || 1, total: q.total }); }
     const intent = db.prepare('SELECT * FROM payment_intents WHERE id=?').get(result.paymentId);
-    res.json({ ok: true, bookingId: result.id, status: 'held', total: q.total, payment: await initiate(intent, config, req.user) });
+    const held = db.prepare('SELECT code FROM bookings WHERE id=?').get(result.id);
+    res.json({ ok: true, bookingId: result.id, status: 'held', code: held?.code || null, total: q.total, payment: await initiate(intent, config, req.user) });
   }));
   app.post('/api/wallet/charge', auth, safe(async (req, res) => {
     const { amount: rawAmount, idempotencyKey: key } = req.body || {};
@@ -181,7 +204,25 @@ function paymentModule(app, { db, auth, settings, providers, scheduling, onConfi
     transactions: db.prepare('SELECT e.amount_rial,j.kind,j.created_at,j.reference FROM ledger_entries e JOIN ledger_journals j ON j.id=e.journal_id WHERE e.account=? ORDER BY e.id DESC LIMIT 100').all(`user:${req.user.id}`) }));
   app.get('/api/bookings/mine', auth, safe((req, res) => {
     db.transaction(expire)();
-    res.json({ bookings: db.prepare("SELECT b.id,b.class_id,b.status,b.sessions,b.people,b.seats,b.total,b.payment_id,b.hold_until,c.title FROM bookings b JOIN classes c ON c.id=b.class_id WHERE b.user_id=? AND b.booking_origin!='friendly_hold' AND b.schema_version=2 ORDER BY b.id DESC LIMIT 100").all(req.user.id) });
+    res.json({ bookings: db.prepare("SELECT b.id,b.code,b.class_id,b.status,b.sessions,b.people,b.seats,b.total,b.payment_id,b.hold_until,c.title FROM bookings b JOIN classes c ON c.id=b.class_id WHERE b.user_id=? AND b.booking_origin!='friendly_hold' AND b.schema_version=2 ORDER BY b.id DESC LIMIT 100").all(req.user.id) });
+  }));
+  /* پیگیری رزرو با کد یکتا (مأموریت نهایی/بند ۵) — فقط خریدار، استادِ همان کلاس یا مدیر؛
+     خروجی حداقلی و بدون اطلاعات خصوصی (بدون موبایل/ایمیل). */
+  app.get('/api/bookings/track/:code', auth, safe((req, res) => {
+    const code = String(req.params.code || '').trim().toUpperCase();
+    if (!/^NK-[A-HJ-Z2-9]{8}$/.test(code)) throw error('قالب کد رزرو معتبر نیست (مثال: NK-AB23CD56).');
+    const b = db.prepare('SELECT b.*, c.title AS class_title, c.teacher_id FROM bookings b JOIN classes c ON c.id=b.class_id WHERE b.code=?').get(code);
+    if (!b) throw error('رزروی با این کد پیدا نشد.', 404);
+    const isBuyer = b.user_id === req.user.id;
+    const isTeacher = db.prepare("SELECT 1 FROM teacher_accounts WHERE teacher_id=? AND user_id=? AND status='approved'").get(b.teacher_id, req.user.id);
+    const isAdmin = req.user.role === 'admin';
+    if (!isBuyer && !isTeacher && !isAdmin) throw error('اجازهٔ مشاهدهٔ این رزرو را ندارید.', 403);
+    const first = db.prepare('SELECT o.starts_at FROM booking_occurrences bo JOIN class_occurrences o ON o.id=bo.occurrence_id WHERE bo.booking_id=? ORDER BY o.starts_at LIMIT 1').get(b.id);
+    res.json({
+      code: b.code, status: b.status, classId: b.class_id, classTitle: b.class_title,
+      sessions: b.sessions, people: b.people, total: b.total, createdAt: b.created_at,
+      firstOccurrenceAt: first?.starts_at || null,
+    });
   }));
   app.get('/api/payments/:id', auth, (req, res) => {
     const row = db.prepare('SELECT * FROM payment_intents WHERE id=? AND user_id=?').get(req.params.id, req.user.id);

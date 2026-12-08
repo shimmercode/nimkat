@@ -217,7 +217,7 @@ export default function HeroSearch({
             showSubmitButton={false}
             value={liveQuery}
             onChange={setLiveQuery}
-            placeholder="جستجوی سریع نام درس، استاد یا موضوع کلاس…"
+            placeholder="جستجوی سریع نام استاد، تخصص یا درس…"
           />
         </div>
       )}

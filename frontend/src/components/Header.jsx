@@ -282,7 +282,7 @@ export default function Header() {
           <div className="container site-header-search-panel__inner">
             <LiveSearch
               autoFocus
-              placeholder="جستجوی زنده نام کلاس، استاد یا درس در نیمکت…"
+              placeholder="جستجوی زنده نام استاد، تخصص یا درس در نیمکت…"
               inputAriaLabel="جستجوی زنده در هدر سایت"
             />
           </div>

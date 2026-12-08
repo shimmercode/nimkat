@@ -14,6 +14,8 @@ const STUDENT_NAV = [
   {
     group: '',
     items: [
+      /* مأموریت نهایی/بند ۶ — پروفایل، اولین گزینهٔ سایدبار در همهٔ نقش‌ها */
+      { to: '/panel/profile', label: 'پروفایل', icon: IconUser },
       { to: '/panel', end: true, label: 'خانه', icon: IconHome },
       { to: '/panel/calendar', label: 'کلاس‌های من', icon: IconBook, badge: '۲' },
       { to: '/panel/chat', label: 'نیم‌چت', icon: IconChat, badge: '۵' },
@@ -33,7 +35,6 @@ const STUDENT_NAV = [
     items: [
       { to: '/panel/club', label: 'نیمکت کلاب', icon: IconCrown },
       { to: '/contact', label: 'پشتیبانی', icon: IconHeadset },
-      { to: '/panel/profile', label: 'پروفایل', icon: IconUser },
     ],
   },
 ];
@@ -42,6 +43,7 @@ const TEACHER_NAV = [
   {
     group: '',
     items: [
+      { to: '/teacher/profile', label: 'پروفایل', icon: IconUser },
       { to: '/teacher', end: true, label: 'خانه', icon: IconHome },
       { to: '/teacher/calendar', label: 'کلاس‌های من', icon: IconBook, badge: '۳' },
       { to: '/teacher/calendar', label: 'تقویم کاری', icon: IconCalendar },
@@ -62,12 +64,13 @@ const TEACHER_NAV = [
     items: [
       { to: '/teacher/club', label: 'نیمکت کلاب', icon: IconCrown },
       { to: '/contact', label: 'پشتیبانی', icon: IconHeadset },
-      { to: '/teacher/profile', label: 'پروفایل', icon: IconUser },
       { to: '/teacher/application', label: 'پروفایل و رزومه', icon: IconUser },
     ],
   },
 ];
 
+/* نقش والد صفحهٔ پروفایل مستقل ندارد (مسیر /parent/profile در محصول وجود ندارد)؛
+   طبق مأموریت فقط «سایدبار صفحه کاربری» (دانش‌آموز/استاد) پروفایل اول می‌شود. */
 const PARENT_NAV = [
   {
     group: 'اطلاعات مجاز خانواده',

@@ -391,12 +391,30 @@ export default function Home({ initialSchema = null, user = null, preview = fals
         </div>
       </section>
 
-      {/* ============ INTRO VIDEO (text-free placeholder — thumbnail + play only) ============ */}
+      {/* ============ چرا نیمکت؟ — ویدیوی معرفی (مأموریت نهایی/بند ۱۲) ============
+          عنوان دقیق «چرا نیمکت؟»؛ thumbnail برندشدهٔ سبک (بدون بارگذاری ویدیو در ورود اولیه)؛
+          پخش در همان قاب و فقط پس از کلیک کاربر — LCP صفحهٔ اصلی دست‌نخورده می‌ماند. */}
       <section className="section-tight" id="intro-video">
         <div className="container">
-          <div className="nk-video-frame" data-testid="intro-video-placeholder">
+          <div className="section-head">
+            <div className="titles">
+              <span className="eyebrow green">ویدیوی معرفی</span>
+              <h2 className="section-title">چرا نیمکت؟</h2>
+              <p className="section-sub">در دو دقیقه ببینید نیمکت چطور یادگیری را به تجربه‌ای واقعی تبدیل می‌کند.</p>
+            </div>
+          </div>
+          <div className="nk-video-frame nk-video-frame--branded" data-testid="intro-video-placeholder">
             <span className="nk-video-blob nk-video-blob--green" aria-hidden="true" />
             <span className="nk-video-blob nk-video-blob--orange" aria-hidden="true" />
+            <span className="nk-video-brand" aria-hidden="true">
+              <svg viewBox="0 0 44 44" width="46" height="46" focusable="false">
+                <rect x="4" y="10" width="36" height="24" rx="7" fill="var(--primary)" />
+                <rect x="10" y="16" width="24" height="4.5" rx="2.25" fill="var(--secondary-50)" />
+                <rect x="10" y="23.5" width="16" height="4.5" rx="2.25" fill="var(--accent)" />
+              </svg>
+              <b>نیمکت</b>
+              <small>صندلی جلو برای هر یادگیرنده</small>
+            </span>
             <button
               type="button"
               className="nk-video-play"

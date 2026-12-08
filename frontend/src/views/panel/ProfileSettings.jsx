@@ -508,18 +508,8 @@ export default function ProfileSettings() {
                 placeholder="09120000000"
               />
             </label>
-
-            <label className="field">
-              <span className="label">کد کشور (ISO)</span>
-              <input
-                className="input"
-                dir="ltr"
-                maxLength={2}
-                value={form.country}
-                onChange={(e) => setForm((f) => ({ ...f, country: e.target.value.toUpperCase() }))}
-                placeholder="IR"
-              />
-            </label>
+            {/* مأموریت نهایی/بند ۶ — فیلد «کد کشور (ISO)» از UI حذف شد؛ مقدار فنی country
+                با پیش‌فرض 'IR' حفظ می‌شود تا اعتبارسنجی ISO سرور (B-S11) بدون تغییر بماند. */}
           </div>
 
           <label className="field" style={{ marginTop: 14 }}>

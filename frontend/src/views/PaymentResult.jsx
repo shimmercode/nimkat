@@ -147,6 +147,11 @@ export default function PaymentResult() {
                   : 'افزایش موجودی کیف پول'}
               </b>
             </div>
+            {payment.bookingCode && (
+              <div className="num" data-testid="booking-code">
+                کد رزرو: <b style={{ letterSpacing: 1 }}>{faNum(payment.bookingCode)}</b> — برای پیگیری و پشتیبانی
+              </div>
+            )}
             <div className="num">
               مبلغ: <b>{faPrice(payment.amount)} تومان</b> ({faPrice(payment.amountRial)} ریال)
             </div>

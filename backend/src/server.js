@@ -374,36 +374,30 @@ app.get('/api/search/suggestions', (req, res) => {
     href: `/classes?subject=${encodeURIComponent(subject)}`,
   }));
 
+  /* مأموریت نهایی/بند ۲ — جست‌وجوی اصلی فقط استاد را نتیجه می‌دهد؛ درس‌ها ویژگی پروفایل استادند
+     (classCount) و دروس، فقط «فیلتر مرتبط» هستند. کلاس‌ها به‌عنوان نتیجهٔ مستقل حذف شدند. */
+  const classCountByTeacher = new Map();
+  for (const c of allClasses) classCountByTeacher.set(c.teacher_id, (classCountByTeacher.get(c.teacher_id) || 0) + 1);
+  const teacherView = (t) => ({
+    id: t.id,
+    name: t.name,
+    subject: t.subject,
+    level: t.level,
+    rating: t.rating,
+    price: t.price,
+    area: String(t.areas || '').slice(0, 80),
+    classCount: classCountByTeacher.get(t.id) || 0,
+    href: `/teachers/${t.id}`,
+  });
   if (!nq) {
     return res.json({
       query: '',
       normalizedQuery: '',
       subjects: allSubjects.slice(0, 6),
-      classes: allClasses.slice(0, 4).map((c) => {
-        const t = teacherMap.get(c.teacher_id);
-        return {
-          id: c.id,
-          title: c.title,
-          subject: c.subject,
-          grade: c.grade,
-          kind: c.kind,
-          mode: c.mode,
-          price: c.price,
-          rating: c.rating,
-          teacherName: t?.name || '',
-          teacherId: c.teacher_id,
-          href: `/classes/${c.id}`,
-        };
-      }),
-      teachers: allTeachers.slice(0, 4).map((t) => ({
-        id: t.id,
-        name: t.name,
-        subject: t.subject,
-        level: t.level,
-        rating: t.rating,
-        price: t.price,
-        href: `/teachers/${t.id}`,
-      })),
+      teachers: [...allTeachers]
+        .sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0) || (b.reviews_count || 0) - (a.reviews_count || 0))
+        .slice(0, 4)
+        .map(teacherView),
     });
   }
 
@@ -431,46 +425,12 @@ app.get('/api/search/suggestions', (req, res) => {
     .slice(0, 4)
     .map(({ score, ...rest }) => rest);
 
-  const matchedClasses = allClasses
-    .map((c) => {
-      const t = teacherMap.get(c.teacher_id);
-      const score = scoreText(`${c.title} ${c.subject} ${c.grade}`, `${t?.name || ''} ${c.field || ''} ${c.mode || ''} ${c.days || ''}`);
-      return {
-        score: score > 0 ? score + (Number(c.rating) || 0) : 0,
-        item: {
-          id: c.id,
-          title: c.title,
-          subject: c.subject,
-          grade: c.grade,
-          kind: c.kind,
-          mode: c.mode,
-          price: c.price,
-          rating: c.rating,
-          teacherName: t?.name || '',
-          teacherId: c.teacher_id,
-          href: `/classes/${c.id}`,
-        },
-      };
-    })
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map((x) => x.item);
-
   const matchedTeachers = allTeachers
     .map((t) => {
       const score = scoreText(`${t.name} ${t.subject}`, `${t.title || ''} ${t.level || ''} ${t.areas || ''}`);
       return {
         score: score > 0 ? score + (Number(t.rating) || 0) : 0,
-        item: {
-          id: t.id,
-          name: t.name,
-          subject: t.subject,
-          level: t.level,
-          rating: t.rating,
-          price: t.price,
-          href: `/teachers/${t.id}`,
-        },
+        item: teacherView(t),
       };
     })
     .filter((x) => x.score > 0)
@@ -482,7 +442,6 @@ app.get('/api/search/suggestions', (req, res) => {
     query: rawQuery.trim(),
     normalizedQuery: nq,
     subjects: matchedSubjects,
-    classes: matchedClasses,
     teachers: matchedTeachers,
   });
 });

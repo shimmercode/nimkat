@@ -1737,6 +1737,56 @@ optgroup {
   cursor: pointer;
 }
 
+/* ---------- تقویم جلالی رزرو (مأموریت نهایی/بند ۴) ---------- */
+.nk-cal__bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nk-cal__nav {
+  width: 34px; height: 34px; border-radius: var(--r-full, 999px); border: 1.5px solid var(--border);
+  background: var(--white); color: var(--primary); font-size: 20px; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+  transition: border-color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard);
+}
+.nk-cal__nav:hover:not(:disabled) { border-color: var(--primary); background: var(--secondary-50); }
+.nk-cal__nav:disabled { opacity: 0.4; cursor: not-allowed; }
+.nk-cal__nav:focus-visible { outline: var(--focus-ring, 2px solid var(--primary)); outline-offset: 2px; }
+.nk-cal__month { font-size: 14px; color: var(--primary-900); min-width: 110px; text-align: center; }
+.nk-cal__hint { color: var(--n500); font-size: 11.5px; margin-inline-start: auto; }
+.nk-cal { border: 1.5px solid var(--border); border-radius: var(--r-md, 12px); background: var(--white); padding: 10px; }
+.nk-cal__week, .nk-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.nk-cal__wd { text-align: center; font-size: 11px; font-weight: 800; color: var(--n500); padding: 4px 0; }
+.nk-cal__cell {
+  position: relative; min-height: 38px; border-radius: 10px; border: 1.5px solid transparent;
+  background: none; font: inherit; font-size: 13px; padding: 0; display: inline-flex;
+  align-items: center; justify-content: center; flex-direction: column; gap: 2px;
+}
+.nk-cal__day { cursor: default; color: var(--n700); }
+.nk-cal__day.is-bookable { cursor: pointer; background: var(--secondary-50); color: var(--primary-900); border-color: var(--border); }
+.nk-cal__day.is-bookable:hover { border-color: var(--primary); background: var(--secondary-100, #cfe6dd); }
+.nk-cal__day.is-bookable:focus-visible { outline: var(--focus-ring, 2px solid var(--primary)); outline-offset: 1px; }
+.nk-cal__day.is-off { color: var(--n200); background: none; }
+.nk-cal__day.is-open { border-color: var(--primary); background: var(--secondary-50); }
+.nk-cal__day.is-selected { border-color: var(--accent); background: var(--accent-50); color: var(--accent-800); }
+.nk-cal__day.is-today::after {
+  content: ''; position: absolute; top: 3px; inset-inline-end: 5px; width: 5px; height: 5px;
+  border-radius: 999px; background: var(--accent);
+}
+.nk-cal__dot { width: 5px; height: 5px; border-radius: 999px; background: var(--primary); }
+.nk-cal__slots { border: 1.5px dashed var(--border); border-radius: var(--r-md, 12px); padding: 10px 12px; background: var(--white); }
+.nk-cal__slots-title { font-size: 12.5px; color: var(--primary-900); display: block; margin-bottom: 6px; }
+.nk-cal__slot-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.nk-cal__slot { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 14px; }
+.nk-cal__slot small { font-weight: 600; color: var(--n500); font-size: 10.5px; }
+.nk-cal__slot.is-on small { color: var(--primary-900); }
+.nk-cal__picked { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.nk-cal__picked li {
+  font-size: 12.5px; font-weight: 700; color: var(--primary-900);
+  background: var(--secondary-50); border-radius: var(--r-sm, 8px); padding: 7px 12px;
+}
+@media (max-width: 480px) {
+  .nk-cal__cell { min-height: 34px; font-size: 12px; }
+  .nk-cal__hint { display: none; }
+  .nk-cal__slot { padding: 8px 16px; }
+}
+
 .schedule-options label span {
   display: flex;
   flex-direction: column;
