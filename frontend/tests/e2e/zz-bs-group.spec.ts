@@ -190,9 +190,9 @@ test('B-S3/1 bottom navigation: role-aware, mobile-only, real navigation and act
   const n = await items.count();
   expect(n).toBeGreaterThanOrEqual(4);
   expect(n).toBeLessThanOrEqual(5);
-  // آیتم فعال واقعی (خانه) — از منوی واقعی نقش مشتق شده نه برچسب نمایشی
-  await expect(items.first()).toContainText(/خانه|و دسترسی/);
-  await expect(items.first()).toHaveClass(/is-active/);
+  // آیتم اول «پروفایل» (بند ۶) و آیتم فعال واقعی «خانه» — از منوی واقعی نقش مشتق شده نه برچسب نمایشی
+  await expect(items.first()).toContainText('پروفایل');
+  await expect(nav.getByRole('link', {name: 'خانه'})).toHaveClass(/is-active/);
   // ناوبری واقعی به مقصد موجود در منوی نقش
   const clubItem = nav.getByRole('link', {name: 'نیمکت کلاب'});
   if (await clubItem.count()) {

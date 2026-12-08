@@ -86,7 +86,7 @@ test('teaching desk and reservation schedule remain usable from 320px to desktop
   await page.setViewportSize({width,height:900});await page.goto('/admin/teaching');
   await expect(page.getByRole('heading',{name:'مدیریت مدرس و برنامه جلسات'})).toBeVisible();
   await expect(page.getByRole('button',{name:'بررسی تداخل و انتشار'})).toBeVisible();await noOverflow(page,'.teaching-page');
-  await page.goto('/classes/5');await expect(page.getByText('انتخاب زمان جلسات',{exact:true})).toBeVisible();
+  await page.goto('/classes/5');await expect(page.getByText('انتخاب زمان جلسات')).toBeVisible();
   await noOverflow(page,'.booking-box');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
  }
 });

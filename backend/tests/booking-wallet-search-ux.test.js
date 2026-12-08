@@ -344,13 +344,21 @@ test('0.5 & Phase 3/4/5/8/9: Complete Booking Proof (1-session, multi-session, /
   });
   assert.equal(repeatMehr05.status, 409);
 
-  // Step 9 (NIM-008): Numeric grade queries (فیزیک ۱۱, فیزیک ١١, فیزیک 11) match word grade (فیزیک یازدهم)
+  // Step 9 (NIM-008, مأموریت نهایی/بند ۲): کنتراکت جدید «فقط استاد» — کلاس نتیجهٔ مستقل نیست؛
+  // و یکسان‌سازی ارقام (فیزیک ۱۱، فیزیک ١١، فیزیک 11) پاسخ یکسان می‌دهد
   const qWord = await student.request(`/api/search/suggestions?q=${encodeURIComponent('فیزیک یازدهم')}`);
   const qFaNum = await student.request(`/api/search/suggestions?q=${encodeURIComponent('فیزیک ۱۱')}`);
   const qArNum = await student.request(`/api/search/suggestions?q=${encodeURIComponent('فیزیک ١١')}`);
   const qEnNum = await student.request(`/api/search/suggestions?q=${encodeURIComponent('فیزیک 11')}`);
-  assert.ok(qWord.data.classes.length > 0);
-  assert.equal(qFaNum.data.classes.length, qWord.data.classes.length);
-  assert.equal(qArNum.data.classes.length, qWord.data.classes.length);
-  assert.equal(qEnNum.data.classes.length, qWord.data.classes.length);
+  assert.ok(!('classes' in qWord.data), 'classes must not be an independent search result anymore');
+  assert.ok(Array.isArray(qWord.data.teachers));
+  const searchCore = (d) => ({ normalizedQuery: d.normalizedQuery, subjects: d.subjects, teachers: d.teachers });
+  assert.deepEqual(searchCore(qFaNum.data), searchCore(qWord.data));
+  assert.deepEqual(searchCore(qArNum.data), searchCore(qWord.data));
+  assert.deepEqual(searchCore(qEnNum.data), searchCore(qWord.data));
+  // درس همچنان به‌عنوان فیلتر (نه نتیجهٔ مستقل) در دسترس است
+  const subjQ = await student.request(`/api/search/suggestions?q=${encodeURIComponent('فیزیک')}`);
+  assert.ok(subjQ.status === 200);
+  assert.ok(subjQ.data.subjects.some((x) => String(x.subject).includes('فیزیک')));
+  assert.ok(subjQ.data.teachers.length > 0);
 });

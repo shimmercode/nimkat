@@ -80,6 +80,9 @@ test('B-A2/A reduced-motion: content fully visible, decorative loops stopped, in
 test('B-A2/A reduced-motion: mobile sheet opens/uses/closes with no enter animation and no leftover overlay @390', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 860 });
+  // پروموی خودکار MEHR05 یک [role=dialog] جداست و ممکن است وسط تست باز شود؛
+  // کلید dismissal از قبل ست می‌شود تا شمارش leftover-overlay فقط مربوط به sheet منو باشد.
+  await page.addInitScript((k: string) => window.localStorage.setItem(k, '1'), 'nk_first_reg_promo_dismissed_v1');
   await page.goto('/');
   await page.getByRole('button', { name: 'فهرست صفحات' }).click();
   const sheet = page.locator('[role="dialog"]');

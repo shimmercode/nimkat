@@ -129,8 +129,9 @@ test.describe('Final QA Gate — Real Chromium 153 Playwright E2E Verification (
     await page.getByRole('button', { name: /۱ جلسه/ }).first().click();
     await expect(page.getByText('کلاسی برای رزرو انتخاب نشده')).toHaveCount(0);
 
-    // Wait until schedule checkboxes load inside first schedule-picker
-    await expect(picker1.locator('input[type="checkbox"]').first()).toBeVisible();
+    // Wait until the real Jalali calendar renders with the auto-selected first session (nk-cal contract)
+    await expect(picker1.locator('.nk-cal__day.is-bookable').first()).toBeVisible();
+    await expect(picker1.locator('.nk-cal__picked li')).toHaveCount(1);
 
     // Select wallet payment method and submit booking in UI
     await page.getByRole('button', { name: 'کیف پول', exact: true }).click();
@@ -155,21 +156,26 @@ test.describe('Final QA Gate — Real Chromium 153 Playwright E2E Verification (
     await page.goto('/classes/6');
     const picker6 = page.locator('fieldset.schedule-picker').first();
     await expect(picker6).toContainText('انتخاب زمان جلسات');
-    await expect(picker6.locator('input[type="checkbox"]').first()).toBeVisible();
+    // Wait until the real calendar loads with the auto-selected first session (nk-cal contract)
+    await expect(picker6.locator('.nk-cal__day.is-bookable').first()).toBeVisible();
+    await expect(picker6.locator('.nk-cal__picked li')).toHaveCount(1);
     await page.getByRole('button', { name: /۴ جلسه/ }).first().click();
 
-    // Uncheck first occurrence if it overlaps with class 1's first occurrence and pick 4 non-overlapping ones
-    const checkboxes = picker6.locator('input[type="checkbox"]');
-    const cbCount = await checkboxes.count();
-    expect(cbCount).toBeGreaterThanOrEqual(6);
-    for (let i = 0; i < cbCount; i++) {
-      if (await checkboxes.nth(i).isChecked()) {
-        await checkboxes.nth(i).uncheck();
-      }
-    }
+    // The auto-selected first session is simultaneous with B3's class-1 booking (same seed slot) → deselect it
+    await expect(picker6.locator('.nk-cal__slot.is-on')).toHaveCount(1);
+    await picker6.locator('.nk-cal__slot.is-on').first().click();
+    await expect(picker6.locator('.nk-cal__picked li')).toHaveCount(0);
+
+    // Pick 4 sessions from the following days (skip the first day)
+    const days = picker6.locator('.nk-cal__day.is-bookable');
+    expect(await days.count()).toBeGreaterThanOrEqual(5);
     for (let i = 1; i <= 4; i++) {
-      await checkboxes.nth(i).check();
+      await days.nth(i).click();
+      const slot = picker6.locator('.nk-cal__slot').first();
+      await expect(slot).toBeVisible();
+      await slot.click();
     }
+    await expect(picker6.locator('.nk-cal__picked li')).toHaveCount(4);
 
     await page.getByRole('button', { name: 'کیف پول', exact: true }).click();
     const multiBookPromise = page.waitForResponse((r) => r.url().includes('/api/bookings') && r.request().method() === 'POST');
@@ -215,18 +221,19 @@ test.describe('Final QA Gate — Real Chromium 153 Playwright E2E Verification (
     await expect(headerSearch).toBeVisible();
 
     // Type Arabic/Persian query and verify live suggestions listbox opens
-    await headerSearch.fill('فيزيك يازدهم');
+    await headerSearch.fill('فيزيك');
     const listbox = page.locator('.site-header [role="listbox"]').first();
     await expect(listbox).toBeVisible();
-    await expect(listbox).toContainText('فیزیک یازدهم');
+    await expect(listbox).toContainText('فیزیک');
+    await expect(listbox).toContainText('سارا محمدی');
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'b5-live-search-suggestions.png') });
 
     // Keyboard navigation + selecting a suggestion from the live listbox
     await headerSearch.press('ArrowDown');
-    const firstClassOption = listbox.locator('.nk-live-search__item').first();
-    await expect(firstClassOption).toBeVisible();
-    await firstClassOption.click();
-    await expect(page).toHaveURL(/\/classes\/(1|5)/);
+    const firstTeacherOption = listbox.locator('.nk-live-search__item').first();
+    await expect(firstTeacherOption).toBeVisible();
+    await firstTeacherOption.click();
+    await expect(page).toHaveURL(/\/teachers\/\d+/);
 
     // Navigate to /classes?kind=گروهی and verify promo modal does NOT appear on internal routes AND 'مناسب سطح شما' persists across filter changes and reload
     await page.goto('/classes?kind=گروهی');

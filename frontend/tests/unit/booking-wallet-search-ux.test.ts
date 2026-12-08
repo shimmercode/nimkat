@@ -34,7 +34,12 @@ describe('Booking, Wallet, Live Search & Home UX Frontend Root-Cause Verificatio
 
   it('3, 4, 5, 6 & 8. SchedulePicker, ClassDetail, TeacherProfile, and PublicTeacherSchedule support 1-session and multi-session bookings and guard empty schedules', () => {
     const picker = fs.readFileSync(path.join(ROOT, 'src/components/SchedulePicker.jsx'), 'utf8');
-    expect(picker).toContain('<legend>انتخاب زمان جلسات</legend>');
+    /* کنتراکت جدید (مأموریت نهایی/بند ۴): تقویم جلالی تعاملی به‌جای فهرست ساده */
+    expect(picker).toContain('<legend>انتخاب زمان جلسات از تقویم استاد</legend>');
+    expect(picker).toContain('persianMonthGrid');
+    expect(picker).toContain('nk-cal__day');
+    expect(picker).toContain('nk-cal__slot');
+    expect(picker).toContain('aria-label="ماه بعد"');
     expect(picker).toContain('onOccurrencesChange');
     expect(picker).toContain('زمان قابل رزروی ثبت نشده است');
     expect(picker).toContain('انتخاب خودکار');
