@@ -78,7 +78,7 @@ export default function BlogTeasers() {
           <div className="journal-grid" aria-label="یادداشت‌های مجله">
             {items.map((post) => {
               const coverSrc =
-                post.coverImage || `/images/blog/${post.cover || 'learning'}.png`;
+                post.coverImage || `/images/blog/${post.cover || 'learning'}.webp`;
               const minutes = post.readingMinutes || post.readTime || 5;
               return (
                 <article className="journal-card" key={post.id || post.slug}>

@@ -44,7 +44,20 @@ const ROUTES = [
   { id: 'club', path: '/club' },
   { id: 'league', path: '/panel/club', auth: 'student' }, // league section lives in panel club
   { id: 'blog', path: '/blog' },                // image/content heavy
+  // m35: pages required by the performance mission that were not covered yet
+  { id: 'student-profile', path: '/panel/profile', auth: 'student' },
+  { id: 'student-chat', path: '/panel/chat', auth: 'student' },   // گپ
+  { id: 'admin-analytics', path: '/admin/analytics', auth: 'admin' }, // پنل مدیریت (root /admin has no page → 404)
 ];
+
+// Optional filters for focused re-measurements (kept additive so the full
+// default run stays byte-for-byte comparable with earlier labels):
+//   PERF_ROUTES=league,home   PERF_VPS=tablet-768   PERF_CACHE=cold
+const routeFilter = (process.env.PERF_ROUTES || '').split(',').filter(Boolean);
+const vpFilter = (process.env.PERF_VPS || '').split(',').filter(Boolean);
+const cacheFilter = process.env.PERF_CACHE || '';
+const activeRoutes = routeFilter.length ? ROUTES.filter((r) => routeFilter.includes(r.id)) : ROUTES;
+const activeVps = vpFilter.length ? VIEWPORTS.filter((v) => vpFilter.includes(v.id)) : VIEWPORTS;
 
 const SLOW3G = { latency: 400, download: 50_000, upload: 50_000 }; // 400kbps / 400ms RTT profile
 
@@ -229,7 +242,7 @@ async function runPair(browser, route, vp, { slow3G, cookies }) {
 
   const out = [];
   out.push({ cache: 'cold', metrics: await navWithLcpRetry('cold') });
-  if (!slow3G) out.push({ cache: 'warm', metrics: await navWithLcpRetry('warm') });
+  if (!slow3G && cacheFilter !== 'cold') out.push({ cache: 'warm', metrics: await navWithLcpRetry('warm') });
   await ctx.close();
   return out;
 }
@@ -241,13 +254,14 @@ async function main() {
   });
   const student = await loginCookies('09120000001');
   const teacher = await loginCookies('09120000002');
+  const admin = await loginCookies('09120000000');
   const results = [];
   let done = 0;
   const total = ROUTES.length * VIEWPORTS.length * 2 + 4; // cold+warm + slow3g(2 routes × 2 vps)
 
-  for (const vp of VIEWPORTS) {
-    for (const route of ROUTES) {
-      const cookies = route.auth === 'student' ? student : route.auth === 'teacher' ? teacher : undefined;
+  for (const vp of activeVps) {
+    for (const route of activeRoutes) {
+      const cookies = route.auth === 'student' ? student : route.auth === 'teacher' ? teacher : route.auth === 'admin' ? admin : undefined;
       try {
         const runs = await runPair(browser, route, vp, { slow3G: false, cookies });
         for (const r of runs) {
@@ -261,8 +275,8 @@ async function main() {
       }
       done++; // counts warm too (approximate progress)
     }
-    // Slow 3G: home + search, cold, each viewport
-    for (const id of ['home', 'search']) {
+    // Slow 3G: home + search, cold, each viewport (skipped in focused filter runs)
+    for (const id of routeFilter.length ? [] : ['home', 'search']) {
       const route = ROUTES.find((r) => r.id === id);
       try {
         const runs = await runPair(browser, route, vp, { slow3G: true, cookies: undefined });

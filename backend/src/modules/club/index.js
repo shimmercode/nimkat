@@ -34,7 +34,13 @@ function clubModule(app,dependencies){
   const kind=['weekly','monthly','yearly','all'].includes(req.query.period)?req.query.period:'monthly',pk=period(now(),kind);
   const location={};for(const k of ['country','province','city'])if(req.query[k]){if(typeof req.query[k]!=='string'||req.query[k].length>80)fail('فیلتر مکان نامعتبر است.');location[k]=req.query[k];}
   const users=db.prepare('SELECT a.*,u.role FROM loyalty_accounts a JOIN users u ON u.id=a.user_id WHERE a.league_opt_in=1 AND u.role!=\'admin\'').all();
-  const scores=users.map(a=>{const p=JSON.parse(a.profile);const points=db.prepare('SELECT points,created_at FROM loyalty_ledger WHERE user_id=? AND points>0').all(a.user_id).filter(x=>period(x.created_at,kind)===pk).reduce((s,x)=>s+x.points,0);return {uid:a.user_id,alias:p.alias||'عضو نیمکت',points,profile:p};}).filter(a=>Object.entries(location).every(([k,v])=>a.profile[k]===v)).sort((a,b)=>b.points-a.points||a.uid-b.uid);
+  // m35 (N+1): قبلاً به‌ازای هر کاربر داوطلب یک کوئری جداگانه زده می‌شد (1+N).
+  // حالا یک بارگیری واحد + همان فیلتر period() قبلی در JS — نتایج دقیقاً یکسان‌اند
+  // (رگرسیون: tests/club.test.js خط65-66).
+  const ledgerRows=db.prepare('SELECT user_id,points,created_at FROM loyalty_ledger WHERE points>0').all();
+  const pointsByUser=new Map();
+  for(const x of ledgerRows){if(period(x.created_at,kind)===pk)pointsByUser.set(x.user_id,(pointsByUser.get(x.user_id)||0)+x.points);}
+  const scores=users.map(a=>{const p=JSON.parse(a.profile);const points=pointsByUser.get(a.user_id)||0;return {uid:a.user_id,alias:p.alias||'عضو نیمکت',points,profile:p};}).filter(a=>Object.entries(location).every(([k,v])=>a.profile[k]===v)).sort((a,b)=>b.points-a.points||a.uid-b.uid);
   const at=scores.findIndex(a=>a.uid===req.user.id),current=at<0?null:{rank:at+1,toNext:at>0?scores[at-1].points-scores[at].points+1:0};
   res.json({enabled:true,period:kind,total:scores.length,current,rows:scores.slice(0,50).map((x,i)=>({rank:i+1,alias:x.alias,points:x.points,isMe:x.uid===req.user.id}))});
  }));

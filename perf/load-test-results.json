@@ -1,0 +1,83 @@
+{
+ "base": "http://localhost:5173",
+ "timestamp": "2026-12-09T12:47:53.981Z",
+ "durationSec": 60,
+ "mix": [
+  "GET /",
+  "GET /api/classes",
+  "GET /api/teachers/distribution",
+  "GET /api/search/suggestions?q=%D8%B1%DB%8C%D8%A7%D8%B6%DB%8C",
+  "GET /api/testimonials",
+  "POST /api/bookings/quote",
+  "GET /api/panel/overview (authed)",
+  "GET /api/bookings/mine (authed)"
+ ],
+ "sandbox": {
+  "cpus": 2,
+  "totalMemMb": 3940
+ },
+ "results": [
+  {
+   "concurrency": 25,
+   "durationSec": 60.133,
+   "requests": 21117,
+   "rps": 351,
+   "p50": 42,
+   "p95": 262,
+   "p99": 332,
+   "max": 495,
+   "errors": {
+    "401": 0,
+    "timeout": 0,
+    "net": 0,
+    "5xx": 0
+   },
+   "errorRate": 0,
+   "timeoutRate": 0,
+   "hostCpuPct": 83,
+   "hostMemAvailMb": 2956,
+   "byPath": {
+    "home": {
+     "n": 2651,
+     "p50": 254,
+     "p95": 355
+    },
+    "api:classes": {
+     "n": 2629,
+     "p50": 35,
+     "p95": 99
+    },
+    "api:distribution": {
+     "n": 2632,
+     "p50": 37,
+     "p95": 67
+    },
+    "api:suggest": {
+     "n": 2635,
+     "p50": 38,
+     "p95": 55
+    },
+    "api:testimonials": {
+     "n": 2638,
+     "p50": 39,
+     "p95": 57
+    },
+    "api:panel": {
+     "n": 2644,
+     "p50": 44,
+     "p95": 68
+    },
+    "api:mine": {
+     "n": 2647,
+     "p50": 50,
+     "p95": 84
+    },
+    "api:quote": {
+     "n": 2641,
+     "p50": 42,
+     "p95": 66
+    }
+   }
+  }
+ ]
+}

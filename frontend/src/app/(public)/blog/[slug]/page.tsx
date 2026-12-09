@@ -168,7 +168,7 @@ export default async function Article({ params }: Props) {
           </div>
           <Image
             className="journal-article-cover"
-            src={`/images/blog/${p.cover}.png`}
+            src={`/images/blog/${p.cover}.webp`}
             alt={p.coverAlt || p.title}
             width={1200}
             height={630}
@@ -365,7 +365,7 @@ export default async function Article({ params }: Props) {
               {prevPost ? (
                 <Link href={`/blog/${prevPost.slug}`} className="wm-post-nav__card">
                   <Image
-                    src={`/images/blog/${prevPost.cover}.png`}
+                    src={`/images/blog/${prevPost.cover}.webp`}
                     alt={prevPost.coverAlt || prevPost.title}
                     width={160}
                     height={110}
@@ -387,7 +387,7 @@ export default async function Article({ params }: Props) {
                     <strong>{nextPost.title}</strong>
                   </div>
                   <Image
-                    src={`/images/blog/${nextPost.cover}.png`}
+                    src={`/images/blog/${nextPost.cover}.webp`}
                     alt={nextPost.coverAlt || nextPost.title}
                     width={160}
                     height={110}
@@ -421,7 +421,7 @@ export default async function Article({ params }: Props) {
                   <Link href={`/blog/${x.slug}`} className="journal-card-link">
                     <div className="journal-card-cover-wrap">
                       <Image
-                        src={`/images/blog/${x.cover}.png`}
+                        src={`/images/blog/${x.cover}.webp`}
                         alt={x.coverAlt || x.title}
                         width={1200}
                         height={630}
@@ -521,7 +521,7 @@ export default async function Article({ params }: Props) {
                 {recentPosts.map((rp) => (
                   <Link key={rp.id} href={`/blog/${rp.slug}`} className="wm-recent-item">
                     <Image
-                      src={`/images/blog/${rp.cover}.png`}
+                      src={`/images/blog/${rp.cover}.webp`}
                       alt={rp.coverAlt || rp.title}
                       width={160}
                       height={110}

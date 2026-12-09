@@ -1,0 +1,269 @@
+{
+ "base": "http://localhost:5173",
+ "timestamp": "2026-12-09T12:46:51.722Z",
+ "durationSec": 12,
+ "mix": [
+  "GET /",
+  "GET /api/classes",
+  "GET /api/teachers/distribution",
+  "GET /api/search/suggestions?q=%D8%B1%DB%8C%D8%A7%D8%B6%DB%8C",
+  "GET /api/testimonials",
+  "POST /api/bookings/quote",
+  "GET /api/panel/overview (authed)",
+  "GET /api/bookings/mine (authed)"
+ ],
+ "sandbox": {
+  "cpus": 2,
+  "totalMemMb": 3940
+ },
+ "results": [
+  {
+   "concurrency": 10,
+   "durationSec": 12.059,
+   "requests": 3215,
+   "rps": 267,
+   "p50": 25,
+   "p95": 117,
+   "p99": 169,
+   "max": 397,
+   "errors": {
+    "401": 0,
+    "timeout": 0,
+    "net": 0,
+    "5xx": 0
+   },
+   "errorRate": 0,
+   "timeoutRate": 0,
+   "hostCpuPct": 85,
+   "hostMemAvailMb": 3173,
+   "byPath": {
+    "api:classes": {
+     "n": 403,
+     "p50": 22,
+     "p95": 48
+    },
+    "home": {
+     "n": 401,
+     "p50": 113,
+     "p95": 186
+    },
+    "api:distribution": {
+     "n": 404,
+     "p50": 20,
+     "p95": 35
+    },
+    "api:suggest": {
+     "n": 405,
+     "p50": 22,
+     "p95": 45
+    },
+    "api:testimonials": {
+     "n": 405,
+     "p50": 22,
+     "p95": 44
+    },
+    "api:panel": {
+     "n": 398,
+     "p50": 26,
+     "p95": 46
+    },
+    "api:mine": {
+     "n": 399,
+     "p50": 29,
+     "p95": 52
+    },
+    "api:quote": {
+     "n": 400,
+     "p50": 23,
+     "p95": 47
+    }
+   }
+  },
+  {
+   "concurrency": 50,
+   "durationSec": 12.131,
+   "requests": 3932,
+   "rps": 324,
+   "p50": 92,
+   "p95": 586,
+   "p99": 713,
+   "max": 1561,
+   "errors": {
+    "401": 0,
+    "timeout": 0,
+    "net": 0,
+    "5xx": 0
+   },
+   "errorRate": 0,
+   "timeoutRate": 0,
+   "hostCpuPct": 82,
+   "hostMemAvailMb": 3126,
+   "byPath": {
+    "api:classes": {
+     "n": 484,
+     "p50": 80,
+     "p95": 133
+    },
+    "api:distribution": {
+     "n": 489,
+     "p50": 76,
+     "p95": 132
+    },
+    "api:suggest": {
+     "n": 490,
+     "p50": 78,
+     "p95": 132
+    },
+    "api:testimonials": {
+     "n": 491,
+     "p50": 83,
+     "p95": 146
+    },
+    "api:panel": {
+     "n": 498,
+     "p50": 99,
+     "p95": 150
+    },
+    "api:mine": {
+     "n": 492,
+     "p50": 104,
+     "p95": 170
+    },
+    "api:quote": {
+     "n": 496,
+     "p50": 92,
+     "p95": 162
+    },
+    "home": {
+     "n": 492,
+     "p50": 540,
+     "p95": 713
+    }
+   }
+  },
+  {
+   "concurrency": 100,
+   "durationSec": 12.137,
+   "requests": 4078,
+   "rps": 336,
+   "p50": 169,
+   "p95": 1121,
+   "p99": 1365,
+   "max": 4528,
+   "errors": {
+    "401": 0,
+    "timeout": 0,
+    "net": 0,
+    "5xx": 0
+   },
+   "errorRate": 0,
+   "timeoutRate": 0,
+   "hostCpuPct": 84,
+   "hostMemAvailMb": 3080,
+   "byPath": {
+    "api:classes": {
+     "n": 503,
+     "p50": 155,
+     "p95": 255
+    },
+    "api:distribution": {
+     "n": 502,
+     "p50": 153,
+     "p95": 262
+    },
+    "api:suggest": {
+     "n": 510,
+     "p50": 153,
+     "p95": 268
+    },
+    "api:testimonials": {
+     "n": 505,
+     "p50": 157,
+     "p95": 269
+    },
+    "api:panel": {
+     "n": 508,
+     "p50": 169,
+     "p95": 279
+    },
+    "api:mine": {
+     "n": 517,
+     "p50": 172,
+     "p95": 273
+    },
+    "api:quote": {
+     "n": 505,
+     "p50": 167,
+     "p95": 262
+    },
+    "home": {
+     "n": 528,
+     "p50": 1010,
+     "p95": 1296
+    }
+   }
+  },
+  {
+   "concurrency": 250,
+   "durationSec": 12.745,
+   "requests": 4154,
+   "rps": 326,
+   "p50": 270,
+   "p95": 2468,
+   "p99": 10005,
+   "max": 10015,
+   "errors": {
+    "401": 0,
+    "timeout": 80,
+    "net": 0,
+    "5xx": 0
+   },
+   "errorRate": 0.0193,
+   "timeoutRate": 0.0193,
+   "hostCpuPct": 84,
+   "hostMemAvailMb": 2986,
+   "byPath": {
+    "api:distribution": {
+     "n": 473,
+     "p50": 227,
+     "p95": 484
+    },
+    "api:classes": {
+     "n": 456,
+     "p50": 231,
+     "p95": 518
+    },
+    "api:suggest": {
+     "n": 498,
+     "p50": 235,
+     "p95": 965
+    },
+    "api:testimonials": {
+     "n": 517,
+     "p50": 260,
+     "p95": 2177
+    },
+    "api:panel": {
+     "n": 547,
+     "p50": 266,
+     "p95": 2569
+    },
+    "api:mine": {
+     "n": 556,
+     "p50": 284,
+     "p95": 1285
+    },
+    "api:quote": {
+     "n": 538,
+     "p50": 270,
+     "p95": 2501
+    },
+    "home": {
+     "n": 569,
+     "p50": 1474,
+     "p95": 2580
+    }
+   }
+  }
+ ]
+}

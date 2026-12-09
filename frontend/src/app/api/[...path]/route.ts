@@ -139,11 +139,27 @@ async function proxy(req: NextRequest, context: { params: Promise<{ path?: strin
   // = 10.8KB raw). Negotiate gzip for compressible GET bodies and make the
   // caching policy explicit: `private, no-cache` keeps responses out of shared
   // caches while still allowing ETag revalidation (304) in the browser.
+  //
+  // m35 (item 50 — Stale-While-Revalidate): a tight whitelist of fully-public,
+  // rarely-changing reads may be served by the browser for 60s and revalidated
+  // in the background for up to 10min. Anything user-specific or availability
+  // sensitive (classes/teachers lists, search, auth, panel, bookings…) keeps
+  // `private, no-cache` and never enters a shared cache.
   const method = req.method;
   const isGetLike = method === 'GET' || method === 'HEAD';
   const acceptsGzip = (req.headers.get('accept-encoding') || '').includes('gzip');
+  const apiPath = `/api/${path.join('/')}`;
+  // توجه m35: promotions/home عمداً از لیست خارج شد — eligibility آن پس از اولین
+  // رزرو باید فوراً تغییر کند (E2E B3/B4 این را گرفت) و پاسخ بین کاربران متفاوت است.
+  const isPublicSwr =
+    upstreamRes.status === 200 &&
+    (/^\/api\/(testimonials|club\/catalog|blog)(\/|$)/.test(apiPath) ||
+      /^\/api\/(teachers\/distribution|pages\/)/.test(apiPath));
   if (isGetLike && !resHeaders.has('cache-control')) {
-    resHeaders.set('cache-control', 'private, no-cache');
+    resHeaders.set(
+      'cache-control',
+      isPublicSwr ? 'public, max-age=60, stale-while-revalidate=600' : 'private, no-cache',
+    );
   }
   if (isGetLike) {
     const existingVary = resHeaders.get('vary');

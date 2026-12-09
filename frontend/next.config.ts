@@ -25,6 +25,16 @@ const config: NextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
       },
       {
+        // m35 (item 53): content-stable public images/icons get the same weekly
+        // window as fonts (file names are not hashed, so no immutable caching).
+        source: '/images/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
+      },
+      {
+        source: '/icons/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
+      },
+      {
         // Fallback pages must never be served stale by an intermediary cache.
         source: '/:fallback(offline|service-unavailable).html',
         headers: [{ key: 'Cache-Control', value: 'no-cache' }],

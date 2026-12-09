@@ -74,7 +74,7 @@ export default async function Blog({ searchParams }: Props) {
           <Link href={`/blog/${featured.slug}`} className="journal-feature">
             <div className="journal-feature-cover">
               <Image
-                src={`/images/blog/${featured.cover}.png`}
+                src={`/images/blog/${featured.cover}.webp`}
                 alt={featured.coverAlt || featured.title}
                 width={1200}
                 height={630}
@@ -142,7 +142,7 @@ export default async function Blog({ searchParams }: Props) {
               <article className="journal-card" key={p.id}>
                 <Link href={`/blog/${p.slug}`} className="journal-card-cover" tabIndex={-1} aria-hidden="true">
                   <Image
-                    src={`/images/blog/${p.cover}.png`}
+                    src={`/images/blog/${p.cover}.webp`}
                     alt=""
                     width={1200}
                     height={630}

@@ -348,7 +348,8 @@ export default function Home({ initialSchema = null, user = null, preview = fals
             </picture>
             <picture>
               <source srcSet={heroTeacherWebp.src || heroTeacherWebp} type="image/webp" />
-              <img className="hero-photo photo-2" src={heroTeacherPng.src || heroTeacherPng} alt="استاد نیمکت" decoding="async" />
+              {/* m35: عنصر LCP صفحهٔ خانه همین تصویر است (شواهد m35-baseline) — اولویت بالا */}
+              <img className="hero-photo photo-2" src={heroTeacherPng.src || heroTeacherPng} alt="استاد نیمکت" fetchPriority="high" decoding="async" />
             </picture>
             <div className="bubble b1">توی درس ریاضی مشکل دارم</div>
             <div className="bubble b2">میتونید کمکم کنید؟</div>

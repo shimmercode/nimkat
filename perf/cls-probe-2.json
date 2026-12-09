@@ -1,0 +1,130 @@
+{
+ "label": "cls-probe-2",
+ "timestamp": "2026-12-09T12:03:50.727Z",
+ "base": "http://localhost:5173",
+ "conditions": {
+  "viewports": [
+   {
+    "id": "desktop",
+    "width": 1440,
+    "height": 900
+   },
+   {
+    "id": "mobile",
+    "width": 390,
+    "height": 844
+   },
+   {
+    "id": "tablet-768",
+    "width": 768,
+    "height": 1024
+   },
+   {
+    "id": "tablet-1024",
+    "width": 1024,
+    "height": 768
+   }
+  ],
+  "slow3G": {
+   "latency": 400,
+   "download": 50000,
+   "upload": 50000
+  },
+  "promoDismissed": true,
+  "ua": "Chromium desktop UA at both widths (width-based media queries)",
+  "inlp": "lab proxy — keystroke into first visible input (Event Timing durationThreshold=16)"
+ },
+ "results": [
+  {
+   "route": "league",
+   "path": "/panel/club",
+   "viewport": "tablet-768",
+   "cache": "cold",
+   "slow3G": false,
+   "auth": "student",
+   "metrics": {
+    "ttfb": 4,
+    "fcp": 116,
+    "dcl": 55,
+    "load": 262,
+    "lcp": 460,
+    "lcpElement": "P.",
+    "cls": 0.2587,
+    "tbt": 0,
+    "longTasks": 1,
+    "maxEventMs": 104,
+    "reqCount": 66,
+    "htmlBytes": 5299,
+    "byType": {
+     "font": {
+      "count": 5,
+      "bytes": 160088
+     },
+     "preload": {
+      "count": 4,
+      "bytes": 44174
+     },
+     "js": {
+      "count": 31,
+      "bytes": 363076
+     },
+     "api": {
+      "count": 7,
+      "bytes": 8910
+     },
+     "img": {
+      "count": 1,
+      "bytes": 1227
+     },
+     "other": {
+      "count": 18,
+      "bytes": 21118
+     }
+    },
+    "totalBytes": 598593,
+    "api": [
+     {
+      "url": "auth/me",
+      "ms": 5,
+      "bytes": 460
+     },
+     {
+      "url": "club/catalog?role=student",
+      "ms": 6,
+      "bytes": 2411
+     },
+     {
+      "url": "club",
+      "ms": 51,
+      "bytes": 3193
+     },
+     {
+      "url": "club/sessions",
+      "ms": 66,
+      "bytes": 808
+     },
+     {
+      "url": "club/academic",
+      "ms": 72,
+      "bytes": 462
+     },
+     {
+      "url": "pages/club",
+      "ms": 70,
+      "bytes": 313
+     },
+     {
+      "url": "panel/overview",
+      "ms": 69,
+      "bytes": 1263
+     }
+    ],
+    "heapMB": 6,
+    "wallMs": 2155,
+    "cpuSec": 0.55,
+    "pageErrors": [],
+    "lcpAttempts": 1
+   }
+  }
+ ]
+}

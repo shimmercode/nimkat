@@ -230,8 +230,10 @@ export default function PanelLayout({ role: propRole = '', variant = '', childre
 
           <div style={{ flex: 1 }}>
             <div style={{ textAlign: 'right', paddingRight: 12 }}>
-              <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{roleLabel} · مای نیمکت</div>
-              <b style={{ fontSize: 15 }}>{TITLES[pathname] || 'مای نیمکت'}</b>
+              {/* m35 CLS: عرض ستون عنوان با بازشدن مقدار کیف پول («مشاهده»→عدد) تنگ می‌شد و
+                  زیرعنوان wrap می‌کرد (+۴۱px جابه‌جایی در عرض‌های باریک). nowrap پایداری ارتفاع را تضمین می‌کند. */}
+              <div style={{ fontSize: 11.5, color: 'var(--muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{roleLabel} · مای نیمکت</div>
+              <b style={{ fontSize: 15, whiteSpace: 'nowrap' }}>{TITLES[pathname] || 'مای نیمکت'}</b>
             </div>
           </div>
 
@@ -329,30 +331,33 @@ export default function PanelLayout({ role: propRole = '', variant = '', childre
                 </div>
               </div>
 
-              {!isAdmin && !isParent && summary?.profileCompletion && (
+              {!isAdmin && !isParent && (
+                // m35 CLS: این دو بلوک قبلاً فقط پس از رسیدن summary mount می‌شدند و
+                // در عرض‌های ≤960px (سایدبار بالای محتوا) کل پنل را ~۶۸px به پاین می‌راندند
+                // (CLS تا 0.259). اکنون همیشه با ساختار و ارتفاع یکسان رندر می‌شوند.
                 <Link to={isTeacher ? '/teacher/application' : '/panel/profile'} className="side-user-completion">
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, fontWeight: 700 }}>
                     <span>تکمیل پروفایل</span>
                     <span className="num" style={{ color: 'var(--primary)' }}>
-                      {faNum(summary.profileCompletion.percent || 0)}٪
+                      {summary?.profileCompletion ? `${faNum(summary.profileCompletion.percent || 0)}٪` : '—'}
                     </span>
                   </div>
                   <div className="side-user-completion__bar">
-                    <i style={{ width: `${summary.profileCompletion.percent || 0}%` }} />
+                    <i style={{ width: `${summary?.profileCompletion?.percent || 0}%` }} />
                   </div>
                 </Link>
               )}
 
-              {!isAdmin && !isParent && summary && (
+              {!isAdmin && !isParent && (
                 <div className="side-user-metrics">
                   <Link to={isTeacher ? '/teacher/finance' : '/panel/finance'} className="side-user-metric">
                     <span className="t-caption t-muted">کیف پول</span>
-                    <b className="num">{faPrice(summary.wallet || 0)} ت</b>
+                    <b className="num">{summary ? `${faPrice(summary.wallet || 0)} ت` : '—'}</b>
                   </Link>
                   <Link to={isTeacher ? '/teacher/club' : '/panel/club'} className="side-user-metric">
                     <span className="t-caption t-muted">سکه کلاب</span>
                     <b className="num" style={{ color: 'var(--accent-800)' }}>
-                      {faNum(summary.club?.coins || 0)} سکه
+                      {summary ? `${faNum(summary.club?.coins || 0)} سکه` : '—'}
                     </b>
                   </Link>
                 </div>
