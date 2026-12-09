@@ -1,8 +1,11 @@
 import {test, expect} from '@playwright/test';
 
-/* مأموریت ۲۶: بازگردانی خانه به RC — B-A8/1 (بنرها) و B-A8/3..6 (اسلایدر نظرات) skip ماندند.
+/* مأموریت ۲۶: بازگردانی خانه به RC — B-A8/1 (بنرها) و B-A8/3..6 (اسلایدر نظرات) skip شدند.
    مأموریت ۲۷ (به انتخاب مالک): نقشهٔ ایران + ماسکات به‌عنوان تجربهٔ کامل بازیابی شدند؛
-   بنابراین B-A8/2 و B-A8/7 دوباره فعال‌اند. B-A3/A4/A5/A6/A7 معتبرند.
+   بنابراین B-A8/2 و B-A8/7 دوباره فعال شدند.
+   مأموریت ۳۴: بنرهای Home + اسلایدر نظرات تأییدشده از a44b986 (آخرین نسخهٔ سالم پیش از n26)
+   بازیابی شدند و هر پنج تست B-A8/1 و B-A8/3..6 بدون کوچک‌ترین تغییر در Assertion دوباره فعال شدند
+   (صفر test.skip در کل سوئیت). B-A3/A4/A5/A6/A7 معتبرند.
    ---------------------------------------------------------------
    B-A3..A8 — گروه B-A سند ۲۰ آبان (Ledger):
    B-A3 ده حالت دکمه / B-A4 عمق کارت‌ها / B-A5 سلسله‌مراتب بصری /
@@ -27,7 +30,7 @@ async function otpLogin(page, mobile) {
 }
 
 /* ============ B-A8: بنرهای CTA واقعی ============ */
-test.skip('B-A8/1 home banners: two real CTA links with product destinations', async ({ page }) => {
+test('B-A8/1 home banners: two real CTA links with product destinations', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const banners = page.locator('.nk-home-banner');
@@ -77,7 +80,7 @@ test('B-A8/2 Iran map: real aggregated markers from DB, legend, privacy note', a
 });
 
 /* ============ B-A8: اسلایدر نظرات — وضعیت ready با دادهٔ واقعی تأییدشده ============ */
-test.skip('B-A8/3 testimonials slider ready: only verified reviews, dots, prev disabled at start', async ({ page }) => {
+test('B-A8/3 testimonials slider ready: only verified reviews, dots, prev disabled at start', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const api = await page.request.get(`${base}/api/testimonials`);
@@ -112,7 +115,7 @@ test.skip('B-A8/3 testimonials slider ready: only verified reviews, dots, prev d
 });
 
 /* ============ B-A8: وضعیت loading (تأخیر واقعی شبکه با route) ============ */
-test.skip('B-A8/4 testimonials slider loading: skeleton while API pending', async ({ page }) => {
+test('B-A8/4 testimonials slider loading: skeleton while API pending', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   let release: (() => void) | null = null;
   const gate = new Promise<void>((res) => { release = res; });
@@ -129,7 +132,7 @@ test.skip('B-A8/4 testimonials slider loading: skeleton while API pending', asyn
 });
 
 /* ============ B-A8: وضعیت empty — ماسکات + پیام (شبیه‌سازی پاسخ خالی) ============ */
-test.skip('B-A8/5 testimonials empty: mascot + honest empty message', async ({ page }) => {
+test('B-A8/5 testimonials empty: mascot + honest empty message', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.route('**/api/testimonials*', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [] }) }));
@@ -142,7 +145,7 @@ test.skip('B-A8/5 testimonials empty: mascot + honest empty message', async ({ p
 });
 
 /* ============ B-A8: وضعیت error — alert + retry + ماسکات نگران ============ */
-test.skip('B-A8/6 testimonials error: role=alert, retry button, no fake data', async ({ page }) => {
+test('B-A8/6 testimonials error: role=alert, retry button, no fake data', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.route('**/api/testimonials*', (route) => route.abort('connectionrefused'));
   await page.goto('/');

@@ -97,6 +97,9 @@ test('B-A2/A reduced-motion: mobile sheet opens/uses/closes with no enter animat
 });
 
 test('B-A2/B normal motion: decorative loops run, smooth scroll on, route transition completes @1280', async ({ page }) => {
+  // m34: پرومودال خودکار MEHR05 (تایمر ۴۵۰ms) ممکن است وسط شمارش leftover-dialog
+  // باز شود — همان الگوی مستندشدهٔ تست بالایی (خط ۸۳–۸۵)؛ assertion دست‌نخورده.
+  await page.addInitScript((k: string) => window.localStorage.setItem(k, '1'), 'nk_first_reg_promo_dismissed_v1');
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto('/');
   // hydration readiness: motion styles + React trees are live before we measure anything
