@@ -43,7 +43,7 @@
 | `.env` واقعی / DB / secret در ZIP | ✅ صفر (فقط `.env.example`) |
 | وابستگی native | ✅ `better-sqlite3@13.0.3` با `prebuilds/linux-x64.node` داخل تاریخچه — بارگذاری موفق بدون کامپایل |
 | Node مورد نیاز | Node **22.x** (تست‌شده 22.22.x) — پیش‌فرض Ubuntu 22.04 (v12) **کافی نیست** → نصب طبق بخش۲ الزامی |
-| nginx پیش‌فرض Ubuntu 22.04 | **1.18** — همهٔ دستورهای بخش۴ سازگارند؛ اما دستور جدید `http2 on;` (nginx≥1.25) را **نباید** استفاده کرد → از سینتکس قدیمی `listen443 ssl http2;` استفاده شده ✓ |
+| nginx پیش‌فرض Ubuntu 22.04 | **1.18** — همهٔ دستورهای بخش۴ سازگارند؛ اما دستور جدید `http2 on;` (nginx≥1.25) را **نباید** استفاده کرد → از سینتکس قدیمی `listen 443 ssl http2;` استفاده شده ✓ |
 | تست اجرایی امروز | ✅ کل زنجیرهٔ نصب→بیلد→اجرا→سلامت (جدول صدر سند) |
 
 ---
@@ -67,7 +67,16 @@ sudo useradd --system --create-home --home-dir /var/lib/nimkat \
   --shell /usr/sbin/nologin nimkat
 sudo mkdir -p /var/lib/nimkat/data /var/backups/nimkat /etc/nimkat
 sudo chown -R nimkat:nimkat /var/lib/nimkat /var/backups/nimkat
-sudo chmod750 /var/lib/nimkat/data
+sudo chmod 750 /var/lib/nimkat/data
+sudo chmod 700 /var/backups/nimkat
+sudo chown root:nimkat /etc/nimkat && sudo chmod 750 /etc/nimkat
+
+# لاگ cron — از قبل با مالک nimkat ساخته شود (وگرنه redirect در cron با خطای مجوز شکست می‌خورد):
+sudo install -o nimkat -g nimkat -m 640 /dev/null /var/log/nimkat-backup.log
+
+# کلید بکاپ — باید «جدا» از NIMKAT_SETTINGS_KEY تولید شود (ابزار خودش برابری را رد می‌کند):
+sudo sh -c 'umask 077; openssl rand -hex 32 > /etc/nimkat/backup.key'
+sudo chown root:nimkat /etc/nimkat/backup.key && sudo chmod 640 /etc/nimkat/backup.key
 ```
 
 **نکات Native:**
@@ -79,7 +88,7 @@ sudo chmod750 /var/lib/nimkat/data
 
 ## ۳. نصب گام‌به‌گام: از صفر تا انتها (systemd + Nginx) (بند۳)
 
-> وضعیت اعتبارسنجی: مراحل۳.۱–۳.۴ و۳.۷ (استخراج، env، npm، بیلد، اجرا، health) **امروز اجرا شد**؛ مراحل systemd/nginx/certbot/ufw (**۳.۵–۳.۶،۳.۸**) فقط بازبینی‌شده‌اند و اجرای واقعی با چک‌لیست بخش۹ روی سرور مالک است.
+> وضعیت اعتبارسنجی: مراحل۳.۱–۳.۴ (استخراج، env، npm، بیلد با PID مشخص، health محلی) **امروز اجرا شد**؛ مراحل **۳.۵–۳.۷** (nginx/certbot/ufw و بررسی‌های HTTPS) فقط بازبینی + lint شده‌اند و اجرای واقعی با چک‌لیست بخش۹ روی سرور مالک است.
 
 ### ۳.۱ استخراج بسته
 ```bash
@@ -107,7 +116,7 @@ COOKIE_SAME_SITE=lax
 COOKIE_PARTITIONED=false
 TRUST_PROXY=1
 EOF
-sudo chmod600 backend/.env
+sudo chown root:root backend/.env && sudo chmod 600 backend/.env
 
 # frontend/.env
 sudo tee frontend/.env >/dev/null <<EOF
@@ -116,8 +125,15 @@ BACKEND_INTERNAL_PORT=8000
 NEXT_TELEMETRY_DISABLED=1
 SITE_URL=https://nimkat.ir
 EOF
-sudo chmod600 frontend/.env
+sudo chown root:root frontend/.env && sudo chmod 600 frontend/.env
 ```
+
+**مدل مجوزها (systemd + Secretها — بند۳ الزامی):**
+- هر دو فایل `.env`: مالک **`root:root`**، مجوز **`600`** — هیچ کاربر/گروه دیگری قابل خواندن نیست.
+- سرویس با `User=nimkat` اجرا می‌شود اما **خودِ فایل را نمی‌خواند**: فرآیند systemd (با امتیاز root) `EnvironmentFile` را **قبل از** پایین‌آوردن به کاربر می‌خواند و متغیرها را به پروسه تزریق می‌کند → دسترسی لازم فراهم می‌شود **بدون** باز کردن فایل به روی nimkat یا دیگران.
+- مراحل نصب/بیلد نیز با root اجرا می‌شوند (بخش۳.۳) → همان `600 root:root` برای همه کافی است.
+- پوشه‌های والد: `/opt/nimkat` و `/opt/nimkat/nimkat-release-3fb4fe5` → `root:root` مجوز `755` (کاربر سرویس در کد حق نوشتن ندارد).
+- کلید بکاپ (بخش۲): `/etc/nimkat/backup.key` با **`640 root:nimkat`** داخل پوشهٔ **`750 root:nimkat`** — فقط گروه nimkat (کاربرِ خط cron) می‌خواند؛ «others» صفر دسترسی. کلید **جدا** از `NIMKAT_SETTINGS_KEY` نگه داشته می‌شود (الزام ابزار بکاپ).
 **هشدارهای الزامی (از INSTALLATION-GUIDE آزموده‌شده):**
 - متغیرهای کامنت‌شدهٔ `.env.example` باید **uncomment و مقداردار** شوند (مثل `NIMKAT_DATA_DIR`) وگرنه اعمال نمی‌شوند.
 - `SITE_URL` باید **https** باشد وگرنه `/rss.xml` با 503 رد می‌کند (fail-closed).
@@ -127,22 +143,34 @@ sudo chmod600 frontend/.env
 
 ### ۳.۳ نصب وابستگی‌ها و بیلد
 ```bash
-cd /opt/nimkat/nimkat-release-3fb4fe5/backend  && sudo -u nimkat npm ci --no-audit --no-fund
-cd ../frontend                                 && sudo -u nimkat npm ci --no-audit --no-fund
+cd /opt/nimkat/nimkat-release-3fb4fe5/backend
+sudo npm ci --no-audit --no-fund
+cd /opt/nimkat/nimkat-release-3fb4fe5/frontend
+sudo npm ci --no-audit --no-fund
 
 # نکتهٔ مجوزها: نصب/بیلد با root انجام می‌شود (خروجی root-owned و فقط‌خواندنی است)؛
 # سرویس‌ها با کاربر nimkat فقط می‌خوانند و فقط در NIMKAT_DATA_DIR می‌نویسند.
 
-# ابتدا بک‌اند را موقتاً بالا بیاورید (بیلد به API زنده نیاز دارد تا صفحات SSR با دادهٔ CMS پر شوند):
-cd backend && set -a && . ./.env && set +a && node src/server.js > /tmp/nimkat-build-api.log 2>&1 &
-sleep3; curl -s http://127.0.0.1:8000/api/health     # انتظار: {"ok":true,...}
+# --- بک‌اند موقتِ مرحلهٔ بیلد، با PID مشخص ---
+cd /opt/nimkat/nimkat-release-3fb4fe5/backend
+set -a && . ./.env && set +a
+node src/server.js > /tmp/nimkat-build-api.log 2>&1 &
+API_PID=$!
+sleep 3
+curl -sf http://127.0.0.1:8000/api/health || { echo "API build-time UP نشد — /tmp/nimkat-build-api.log را ببینید"; }
 
-# سپس بیلد فرانت (حتماً با env):
-cd ../frontend && set -a && . ./.env && set +a && npx next build
-# انتظار: ✓ Compiled Successfully + Generating static pages
+# --- بیلد فرانت (مسیر مطلق؛ بدون تکیه بر cd قبلی) ---
+cd /opt/nimkat/nimkat-release-3fb4fe5/frontend
+set -a && . ./.env && set +a
+npx next build
+BUILD_RC=$?
 
-# توقف پروسهٔ موقت مرحلهٔ بیلد (فقط همین):
-pkill -f "node src/server.js"
+# --- توقف «فقط همان PID» (بدون کشتن گروهی پروسه‌ها) ---
+kill "$API_PID" 2>/dev/null || true
+wait "$API_PID" 2>/dev/null || true
+
+# نتیجهٔ بیلد را صریح ببینید:
+if [ "$BUILD_RC" -eq 0 ]; then echo "BUILD OK"; else echo "BUILD FAILED rc=$BUILD_RC"; fi
 ```
 
 ### ۳.۴ سرویس‌های systemd
@@ -199,18 +227,29 @@ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3000/
 - چرخش/حجم لاگ: `journald` با `SystemMaxUse=200M` در `/etc/systemd/journald.conf` (الگوی GO-LIVE §۲) — لاگ‌رایتر خارجی لازم نیست.
 - پورت‌های 8000/3000 روی `127.0.0.1` bind شده‌اند (دفاع در عمق — پشت nginx).
 
-### ۳.۵ پیکربندی Nginx و HTTPS
-فایل کامل در **بخش۴**. خلاصهٔ اجرا:
+### ۳.۵ پیکربندی Nginx و HTTPS — ترتیب الزامی (بدون وابستگی اولین `nginx -t` به گواهی)
+فایل‌های کامل در **بخش۴** (دو فاز). ترتیب اجرا:
 ```bash
-# فایل کامل را از بخش۴ بردارید و ذخیره کنید:
-sudo nano /etc/nginx/sites-available/nimkat     # ← متن کامل سند در بخش۴
-sudo ln -s /etc/nginx/sites-available/nimkat /etc/nginx/sites-enabled/nimkat
+# --- گام1: فایل «فاز۱ = فقط HTTP» (بدون ssl_certificate → اولین nginx -t هرگز به گواهی وابسته نیست) ---
+sudo mkdir -p /var/www/certbot
+sudo nano /etc/nginx/sites-available/nimkat        # ← «فاز۱» بخش۴ را جایگذاری کنید
+sudo ln -sf /etc/nginx/sites-available/nimkat /etc/nginx/sites-enabled/nimkat
 sudo rm -f /etc/nginx/sites-enabled/default
-sudo nginx -t && sudo systemctl reload nginx
+sudo nginx -t && sudo systemctl reload nginx        # انتظار: syntax is ok
 
-# گواهی SSL (پس از اتصال DNS دامنه به IP سرور):
-sudo certbot --nginx -d nimkat.ir -d www.nimkat.ir --redirect --hsts
-sudo systemctl status certbot.timer     # تمدید خودکار (پیش‌فرض فعال)
+# --- گام2: صدور گواهی (پس از اتصال DNS دامنه به IP سرور) ---
+sudo certbot certonly --webroot -w /var/www/certbot \
+  -d nimkat.ir -d www.nimkat.ir --agree-tos -m OWNER-EMAIL --non-interactive
+# OWNER-EMAIL = ایمیل مالک (جایگزین کنید)
+
+# --- گام3: جایگزینی با «فاز۲ = HTTPS کامل» (بخش۴) و فعال‌سازی ---
+sudo nano /etc/nginx/sites-available/nimkat        # ← «فاز۲» بخش۴ را جایگذاری کنید
+sudo nginx -t && sudo systemctl reload nginx        # انتظار: syntax is ok
+
+# --- گام4: اعتبارسنجی تمدید خودکار ---
+sudo systemctl enable --now certbot.timer
+sudo systemctl list-timers certbot.timer --no-pager    # باید certbot.timer را نشان دهد
+sudo certbot renew --dry-run                         # انتظار: simulated renewal succeeded
 ```
 
 ### ۳.۶ فایروال
@@ -218,8 +257,8 @@ sudo systemctl status certbot.timer     # تمدید خودکار (پیش‌فر
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
 sudo ufw allow OpenSSH
-sudo ufw allow80/tcp
-sudo ufw allow443/tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
 sudo ufw enable && sudo ufw status verbose
 # پورت8000/3000 هرگز allow نمی‌شوند (فقط localhost)
 ```
@@ -239,8 +278,34 @@ sudo systemctl is-enabled nimkat-api nimkat-web               # enabled enabled
 
 ## ۴. پیکربندی Nginx: HTTPS · Reverse Proxy · SSE · WebSocket (بند۴)
 
+دو فاز الزامی (ترتیب: اول فاز۱ بدون گواهی → certbot → فاز۲ — جزئیات در۳.۵):
+
+### فاز۱ — فقط HTTP (برای اولین `nginx -t` و صدور گواهی؛ بدون `ssl_certificate`)
 ```nginx
-# /etc/nginx/sites-available/nimkat
+# /etc/nginx/sites-available/nimkat — فاز۱ (HTTP-only)
+server {
+    listen 80;
+    listen [::]:80;
+    server_name nimkat.ir www.nimkat.ir;
+    server_tokens off;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+### فاز۲ — HTTPS کامل (پس از صدور گواهی با certbot)
+```nginx
+# /etc/nginx/sites-available/nimkat — فاز۲
 # الگوی مخزن: nginx.conf (نسخهٔ docker) — این نسخه برای سرور واقعی با127.0.0.1 بازنویسی شده.
 
 map $http_upgrade $connection_upgrade {
@@ -250,7 +315,7 @@ map $http_upgrade $connection_upgrade {
 
 # --- HTTP: ACME + ریدایرکت به HTTPS ---
 server {
-    listen80;
+    listen 80;
     listen [::]:80;
     server_name nimkat.ir www.nimkat.ir;
     server_tokens off;
@@ -259,13 +324,13 @@ server {
         root /var/www/certbot;
     }
     location / {
-        return301 https://$host$request_uri;
+        return 301 https://$host$request_uri;
     }
 }
 
 # --- HTTPS ---
 server {
-    listen443 ssl http2;              # ← سینتکس سازگار با nginx1.18 (Ubuntu 22.04)
+    listen 443 ssl http2;              # ← سینتکس سازگار با nginx1.18 (Ubuntu 22.04)
     listen [::]:443 ssl http2;
     server_name nimkat.ir www.nimkat.ir;
     server_tokens off;
@@ -279,12 +344,12 @@ server {
     add_header X-Frame-Options "SAMEORIGIN" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 
-    client_max_body_size6m;           # بیشینهٔ واقعی: آپلود تصویر5MB (کد: JSON256KB)
+    client_max_body_size 6m;           # بیشینهٔ واقعی: آپلود تصویر5MB (کد: JSON256KB)
 
     # --- SSE (realtime) : /api/events ---
     location /api/events {
         proxy_pass http://127.0.0.1:8000;
-        proxy_http_version1.1;
+        proxy_http_version 1.1;
         proxy_set_header Connection "";          # حذف hop-by-hop؛ keepalive برای SSE
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -292,24 +357,26 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_buffering off;                     # الزامی — استریم فوری
         proxy_cache off;
-        proxy_read_timeout3600s;                 # اتصال بلندمدت SSE
+        proxy_read_timeout 3600s;                # اتصال بلندمدت SSE
+        proxy_send_timeout 3600s;                # جلوگیری از قطع استریم بی‌صدا
     }
 
     # --- API ---
     location /api/ {
         proxy_pass http://127.0.0.1:8000;
-        proxy_http_version1.1;
+        proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_read_timeout60s;                   # ≥60s (SSE داخلی30s + headroom)
+        proxy_read_timeout 60s;                   # ≥60s (SSE داخلی30s + headroom)
+        proxy_send_timeout 60s;
     }
 
     # --- Next.js ---
     location / {
         proxy_pass http://127.0.0.1:3000;
-        proxy_http_version1.1;
+        proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;   # WebSocket pass-through اختیاری (نکست در production نیاز ندارد)
         proxy_set_header Connection $connection_upgrade;
         proxy_set_header Host $host;
@@ -331,7 +398,7 @@ server {
 | `client_max_body_size` | ✅ | 6m ≥ بیشینهٔ واقعی آپلود5MB |
 | Double-gzip | ✅ | Next خودش gzip می‌دهد؛ nginx gzip را فعال **نکنید** |
 | `http2` | ✅ | با سینتکس `listen…ssl http2` (nginx1.18) |
-| اعتبارسنجی `nginx -t` | ⏳ سرور واقعی | در سندباکس nginx نصب نیست — دستور `nginx -t` در۳.۵ الزامی است |
+| اعتبارسنجی `nginx -t` | ⏳ سرور واقعی | در سندباکس binary nginx نیست → فقط lint ساختاری/فاصله‌گذاری انجام شد؛ `nginx -t` در هر دو فاز (۳.۵ گام1 و گام3) روی سرور واقعی الزامی است |
 
 ---
 
@@ -384,23 +451,53 @@ server {
 ## ۷. Cron بکاپ روزانه و بررسی سلامت Backup (بند۷)
 
 ```cron
-# /etc/cron.d/nimkat-backup   (روزانه03:30 — کاربر nimkat)
-303 * * * nimkat NIMKAT_BACKUP_KEY=$(cat /etc/nimkat/backup.key) /usr/bin/node /opt/nimkat/nimkat-release-3fb4fe5/backend/scripts/backup.js backup /var/lib/nimkat/data /var/backups/nimkat/nimkat-$(date +\%F).enc >> /var/log/nimkat-backup.log2>&1
+# /etc/cron.d/nimkat-backup
+# قالب:۵ فیلد زمان + کاربر + فرمان (هر خط = یک فرمان تک‌خطی)؛ مجوز فایل:644؛ newline پایانی الزامی.
+# \% = فرارِ cron برای date (بدون آن، cron کاراکتر % را به newline تبدیل می‌کند).
 
-# بررسی سلامت نیم‌ساعت بعد (فایل امروز باید >100KB باشد؛ وگرنه در لاگ شکست ثبت می‌شود)
-353 * * * root [ -s /var/backups/nimkat/nimkat-$(date +\%F).enc ] && [ $(stat -c%s /var/backups/nimkat/nimkat-$(date +\%F).enc) -gt100000 ] || echo "$(date -Is) BACKUP-HEALTH-FAILED" >> /var/log/nimkat-backup.log
+# خط1 — ساعت۰۳:۳۰: بکاپ روزانه با کاربر nimkat؛ شکست با rc صریح در لاگ ثبت می‌شود
+30 3 * * * nimkat NIMKAT_BACKUP_KEY=$(cat /etc/nimkat/backup.key) /usr/bin/node /opt/nimkat/nimkat-release-3fb4fe5/backend/scripts/backup.js backup /var/lib/nimkat/data /var/backups/nimkat/nimkat-$(date +\%F).enc >> /var/log/nimkat-backup.log 2>&1 || echo "$(date -Is) BACKUP-FAILED rc=$?" >> /var/log/nimkat-backup.log
 
-# نگه‌داری۳۰ روز (قابل تنظیم مالک)
-154 * * * root find /var/backups/nimkat -name 'nimkat-*.enc' -mtime +30 -delete
+# خط2 — ساعت۰۳:۵۳: بررسی سلامت بکاپِ «امروز» (وجود + حداقل حجم + هدر معتبر)؛ فقط در صورت موفقیت OK ثبت می‌شود
+53 3 * * * root f=/var/backups/nimkat/nimkat-$(date +\%F).enc; if [ -s "$f" ] && [ "$(wc -c < "$f")" -gt 100000 ] && head -c 14 "$f" | grep -q NIMKAT-BACKUP-1; then echo "$(date -Is) BACKUP-HEALTH-OK" >> /var/log/nimkat-backup.log; else echo "$(date -Is) BACKUP-HEALTH-FAILED" >> /var/log/nimkat-backup.log; fi
+
+# خط3 — ساعت۰۴:۱۵: نگه‌داری۳۰روزه؛ «فقط» پس از معتبر بودن بکاپ امروز اجرا می‌شود (وگرنه skip با ثبت لاگ)
+15 4 * * * root f=/var/backups/nimkat/nimkat-$(date +\%F).enc; if [ -s "$f" ] && head -c 14 "$f" | grep -q NIMKAT-BACKUP-1; then find /var/backups/nimkat -name 'nimkat-*.enc' -mtime +30 -delete; echo "$(date -Is) RETENTION-OK" >> /var/log/nimkat-backup.log; else echo "$(date -Is) RETENTION-SKIPPED-no-valid-todays-backup" >> /var/log/nimkat-backup.log; fi
 ```
 ```bash
-sudo chmod644 /etc/cron.d/nimkat-backup
-# فرمان cron را یک‌بار دستی اجرا و نتیجه را ببینید (اجرای شبیه‌سازی‌شدهٔ امروز ✓ جدول بخش۶):
-sudo -u nimkat NIMKAT_BACKUP_KEY=$(cat /etc/nimkat/backup.key) node \
-  /opt/nimkat/nimkat-release-3fb4fe5/backend/scripts/backup.js \
-  backup /var/lib/nimkat/data /var/backups/nimkat/nimkat-$(date +%F).enc
+# --- نوشتن و اعتبارسنجی فایل cron.d (قالب + newline + فرارِ %) ---
+sudo nano /etc/cron.d/nimkat-backup        # ← متن بالا را جایگذاری کنید
+sudo chmod 644 /etc/cron.d/nimkat-backup
+
+# بررسی1: هر خط فعال باید ساختار «۵ فیلد زمان + کاربر + فرمان» را داشته باشد (min/hour عددی):
+sudo awk '
+  substr($1,1,1)=="#" || NF==0 {next}
+  $1 !~ /^([0-9]|[1-5][0-9])$/          {print "BAD minute:",$1; bad=1}
+  $2 !~ /^([0-9]|1[0-9]|2[0-3])$/        {print "BAD hour:",$2; bad=1}
+  ($3!="*" && $3 !~ /^([1-9]|[12][0-9]|3[01])$/) {print "BAD dom:",$3; bad=1}
+  ($4!="*" && $4 !~ /^([1-9]|1[0-2])$/)  {print "BAD month:",$4; bad=1}
+  ($5!="*" && $5 !~ /^[0-7]$/)           {print "BAD dow:",$5; bad=1}
+  $6 !~ /^(root|nimkat)$/                {print "BAD user:",$6; bad=1}
+  END {if (!bad) print "CRON-FIELDS-OK"}
+' /etc/cron.d/nimkat-backup
+
+# بررسی2: newline پایانی (خروجی خالی = آخرین کاراکتر newline است → OK):
+test -z "$(sudo tail -c 1 /etc/cron.d/nimkat-backup)" && echo "TRAILING-NEWLINE-OK"
+
+# بررسی3: هر کاراکتر % باید escape شده باشد (خروجی خالی = OK):
+sudo grep -n '%' /etc/cron.d/nimkat-backup | grep -v '\\%' || echo "ESCAPED-PERCENT-OK"
+
+# بررسی4: سرویس cron فعال (در Ubuntu نامش «cron» است):
+sudo systemctl is-active cron
+
+# --- اجرای دستی معادل خط cron (با محیط و مجوزهای واقعی) ---
+sudo -u nimkat NIMKAT_BACKUP_KEY=$(sudo cat /etc/nimkat/backup.key) \
+  /usr/bin/node /opt/nimkat/nimkat-release-3fb4fe5/backend/scripts/backup.js \
+  backup /var/lib/nimkat/data /var/backups/nimkat/manual-$(date +%F).enc
+# انتظار: {"bytes":<n>,"created":true} و فایل با مجوز600؛ سپس فایل تست را حذف کنید:
+sudo -u nimkat rm -f /var/backups/nimkat/manual-$(date +%F).enc
 ```
-**دریل ماهانهٔ بازیابی (الزامی — GO-LIVE §۶):** هر ماه یک restore آزمایشی به مسیر موقت + `integrity:"ok"` + مقایسهٔ شمار ردیف‌ها (دستورها: بخش۶ یا `BACKUP-RESTORE.md §۳`).
+**دریل ماهانهٔ بازیابی (الزامی — GO-LIVE §۶):** هر ماه یک restore آزمایشی به مسیر موقت + `integrity:"ok"` + مقایسهٔ شمار ردیف‌ها (دستورها: بخش۶ یا `BACKUP-RESTORE.md §۳`) — بازیابی هرگز روی مسیر زنده اجرا نمی‌شود (ابزار خودش از overwrite جلوگیری می‌کند).
 **هشدار:** پشتهٔ SMTP ندارد → اعلانِ شکست بکاپ فقط لاگ است؛ روش اطلاع‌رسانی (لاگ‌خوانی دستی یا ابزار خارجی مالک) = تصمیم مالک.
 
 ---
@@ -493,8 +590,8 @@ NIMKAT_BACKUP_KEY=$(cat /etc/nimkat/backup.key) node \
   backup /var/lib/nimkat/data /var/backups/pre-upgrade-$(date +%F).enc
 
 #1) نسخهٔ جدید را کنار نسخهٔ فعلی استخراج کنید (هرگز in-place پاک نکنید)
-sudo unzip /path/to/nimkat-release-<NEW>.zip -d /opt/nimkat/
-cd /opt/nimkat/nimkat-release-<NEW>
+sudo unzip /path/to/nimkat-release-NEW-VERSION.zip -d /opt/nimkat/
+cd /opt/nimkat/nimkat-release-NEW-VERSION
 
 #2) envها را از نسخهٔ قبلی کپی کنید (خارج از ZIP هستند)
 sudo cp /opt/nimkat/nimkat-release-3fb4fe5/backend/.env  backend/.env
@@ -568,3 +665,20 @@ curl -s http://127.0.0.1:8000/api/health
 | هزینه/سرویس جدید/تغییر Release/تغییر کد | ✅ صفر مورد |
 
 **بستهٔ Release بدون هیچ تغییری باقی ماند:** `dist/nimkat-release-3fb4fe5.zip` · SHA-256 `7c0f8229…e525409` · commit `3fb4fe5`.
+
+---
+
+## ۱۴. فهرست دقیق اصلاحات نسخهٔ M39 (اعتبارسنجی اجرایی)
+
+| # | محل | اصلاح |
+|---|---|---|
+| 1 | بخش۷ — Cron | فیلدهای زمان خراب `303/353/154` → **`30 3` (۰۳:۳۰ بکاپ)**، **`53 3` (۰۳:۵۳ سلامت)**، **`15 4` (۰۴:۱۵ نگه‌داری)** · رفع `log2>&1` → `log 2>&1` · افزودن `|| echo BACKUP-FAILED rc=$?` (شکست بکاپ هرگز پنهان نمی‌شود) · سلامت با سه شرط (وجود فایل امروز + حداقل حجم با `wc -c` به‌جای `stat -c%s` که کاراکتر `%` دارد + هدر `NIMKAT-BACKUP-1`) · نگه‌داری **فقط پس از اعتبار بکاپ امروز** (وگرنه skip + لاگ) · دستورهای اعتبارسنجی قالب/`newline` پایانی/فرار `%`/فعال‌بودن سرویس `cron` + اجرای دستی معادل با `sudo -u nimkat` اضافه شد |
+| 2 | بخش‌های ۲–۴ و۱۱ — Shell | فاصله‌گذاری: `chmod750/600/644`، `sleep3`، `ufw allow80/443/tcp`، `listen80/443`، `client_max_body_size6m`، `proxy_read_timeout3600s/60s`، `proxy_http_version1.1` (×۳)، `return301` → همه فاصله‌دار شدند · افزودن `proxy_send_timeout3600s/60s` · placeholder تگ‌دار `<NEW>` (که به‌صورت input redirection تفسیر می‌شد) → `NEW-VERSION` |
+| 3 | بخش۳.۳ — فرایند بیلد | بازنویسی: مسیرهای مطلق (حذف `cd` زنجیره‌ای پس‌زمینه‌ای که `cd ../frontend` را در مسیر اشتباه می‌برد) · **PID صریح `API_PID=$!`** · `sleep 3` + `curl -sf` با پیام خطا · **توقف فقط همان PID (`kill "$API_PID"` + `wait`)** — حذف `pkill -f` · بررسی صریح `BUILD_RC` |
+| 4 | بخش۳.۲ — مجوزی Env | `chown root:root` + `chmod 600` برای هر دو `.env` + بند «مدل مجوزها»: systemd (root) `EnvironmentFile` را **قبل از** `User=nimkat` می‌خواند → سرویس به env دسترسی دارد بدون خواندن فایل · پوشه‌های والد `755 root:root` · `backup.key` با `640 root:nimkat` در `/etc/nimkat` (`750`) · ساخت کلید با `umask 077` · پیش‌سازی `/var/log/nimkat-backup.log` با مالک `nimkat` (وگرنه redirectِ cron با خطای مجوز شکست می‌خورد) · `chmod 700 /var/backups/nimkat` |
+| 5 | بخش‌های۳.۵ و۴ — Nginx/Certbot | ترتیب چهارگام: **فاز۱ HTTP-only** (بدون `ssl_certificate` → اولین `nginx -t` به گواهی وابسته نیست) → `certbot certonly --webroot` → **فاز۲ HTTPS کامل** → `nginx -t` → reload → `certbot.timer` + **`certbot renew --dry-run`** · بلوک فاز۱ به‌صورت فایل جدا اضافه شد · `listen 443 ssl http2;` (سازگار nginx1.18) |
+| 6 | بخش۶/۷ — امنیت بکاپ | جداسازی `NIMKAT_SETTINGS_KEY` ≠ `NIMKAT_BACKUP_KEY` حفظ و تصریح شد · روش اجرای دستی خط cron با مجوزهای واقعی + حذف فایل تست · جلوگیری از overwrite در restore و دریل ماهانه تصریح شد |
+| 7 | بخش۲ — پیش‌نیازها | دستورهای Node22 (NodeSource jammy) + بررسی `node/npm` + شفاف‌سازی build-essential/python3 و `prebuilds/` + اصلاح `chmod750` |
+| 8 | `docs/production/BACKUP-RESTORE.md` §۴ (سند مرتبط) | خط cron با کلید `/root/nimkat-backup-key` برای کاربر `nimkat` **غیرقابل‌خواندن بود (باگ)** → مسیر `/etc/nimkat/backup.key` + ارجاع به گاردهای بخش۷ این سند |
+
+**اعتبارسنجی انجام‌شده روی همین نسخه:** lint توکن‌های بدون‌فاصله = صفر · `bash -n` روی هر ۱۱ بلوک bash = صفر خطا · **ShellCheck v0.11.0** (`-s bash -S error`) = **صفر خطا** (۱۴ هشدار سبک عمدی SC2164/SC2046) · اعتبارسنج cron روی محتوای استخراج‌شده = `03:30/03:53/04:15` ✓ · lint ساختاری nginx روی هر دو فاز = آکولاد متوازن + همهٔ directiveها با `;` + صفر توکن نامعتبر · SHA-256 بسته = `7c0f8229…e525409` (تطابق) · `git diff` = فقط همین دو سند مستنداتی.

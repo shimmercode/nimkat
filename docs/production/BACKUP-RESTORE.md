@@ -47,8 +47,10 @@ curl -s http://127.0.0.1:8000/api/health        # انتظار: {"ok":true,...}
 
 ```cron
 # /etc/cron.d/nimkat-backup  — روزانه 03:30
-30 3 * * * nimkat NIMKAT_BACKUP_KEY=$(cat /root/nimkat-backup-key) node /opt/nimkat/nimkat-final-delivery-1.0.0/backend/scripts/backup.js backup /var/lib/nimkat/data /var/backups/nimkat-$(date +\%F).enc
-# نگه‌داری ۳۰ روز (قابل تنظیم توسط مالک)
+# نکته: کلید در /root نیست چون خط cron با کاربر nimkat اجرا می‌شود و /root برایش خواندنی نیست؛
+# مسیر درست: /etc/nimkat/backup.key با مجوز 640 root:nimkat (جزئیات: UBUNTU-22.04-DEPLOYMENT-PLAN.md بخش۷).
+30 3 * * * nimkat NIMKAT_BACKUP_KEY=$(cat /etc/nimkat/backup.key) node /opt/nimkat/nimkat-final-delivery-1.0.0/backend/scripts/backup.js backup /var/lib/nimkat/data /var/backups/nimkat-$(date +\%F).enc
+# نگه‌داری ۳۰ روز (قابل تنظیم توسط مالک) — با گارد اعتبار بکاپ امروز: UBUNTU-22.04-DEPLOYMENT-PLAN.md بخش۷
 15 4 * * * root find /var/backups -name 'nimkat-*.enc' -mtime +30 -delete
 ```
 
