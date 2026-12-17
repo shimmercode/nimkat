@@ -28,6 +28,7 @@
 | بررسی نشت لاگ | پاک — ۲۰۰ خط اخیر backend فقط `id/path/status/code/msg امن`؛ اسکن `devCode|nk_access=|Bearer|password` در لاگ/کد = صفر ✓ |
 | پرداخت/callback (mock) | در E2E (final-qa B1/B2 سبز) + `m43-hardening` (بند۴) ✓ |
 | ظرفیت و رزرو هم‌زمان | بند۳ تست + سفرهای رزرو E2E سبز ✓ |
+| Concurrency harness M42 روی instance تازه (`:8005`، DB تازه) | **5/5 PASS** (CN-01..05: ۵۰ رزرو هم‌زمان ≤ ظرفیت · قفل نسخه · idempotency · OTP هم‌زمان · بارگذاری موازی، صفر 5xx) ✓ |
 
 ### شکست باقی‌ماندهٔ `final-qa-gate.spec.ts:108` — بازبینی اجباری M43
 
