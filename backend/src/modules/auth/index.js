@@ -42,6 +42,9 @@ module.exports = function registerAuth(app, { db, config = S.config(), sendOtp, 
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !csrfValid(req, session)) return fail(res, 403, 'اعتبار درخواست منقضی شده است.', 'CSRF_REJECTED');
     const user = db.prepare('SELECT * FROM users WHERE id=?').get(session.user_id);
     if (!user) return fail(res, 401, 'کاربر پیدا نشد.', 'UNAUTHENTICATED');
+    // M43 (B-42-05): disabled accounts are rejected on every authenticated call,
+    // on top of session revocation at the moment of disabling.
+    if (user.status === 'disabled') return fail(res, 403, 'حساب کاربری شما غیرفعال شده است؛ برای پیگیری با پشتیبانی تماس بگیرید.', 'ACCOUNT_DISABLED');
     req.user = user;
     req.authSession = session;
     next();
@@ -94,6 +97,8 @@ module.exports = function registerAuth(app, { db, config = S.config(), sendOtp, 
         const info = db.prepare('INSERT INTO users (mobile,name,role,subtitle,letter) VALUES (?,?,?,?,?)').run(mobile, 'کاربر نیمکت', chosen, 'پروفایل کامل نشده', 'ک');
         user = db.prepare('SELECT * FROM users WHERE id=?').get(info.lastInsertRowid);
       }
+      // M43 (B-42-05): a disabled account must never receive a new session.
+      if (user.status === 'disabled') return { error: 'حساب کاربری شما غیرفعال شده است؛ برای پیگیری با پشتیبانی تماس بگیرید.', status: 403, code: 'ACCOUNT_DISABLED' };
       const values = { access: S.random(), refresh: S.random(), csrf: S.random() };
       db.prepare('INSERT INTO auth_sessions (id,user_id,access_hash,access_expires,refresh_hash,csrf_hash,refresh_expires,created_at) VALUES (?,?,?,?,?,?,?,?)').run(S.random(), user.id, S.hash(values.access), now() + cfg.accessMs, S.hash(values.refresh), S.hash(values.csrf), now() + cfg.refreshMs, now());
       // Opportunistic cleanup; durable counters and revocations survive restarts.
@@ -101,7 +106,7 @@ module.exports = function registerAuth(app, { db, config = S.config(), sendOtp, 
       db.prepare('DELETE FROM auth_sessions WHERE refresh_expires<=?').run(now());
       return { user, values };
     })();
-    if (result.error) return fail(res, 400, result.error, 'INVALID_OTP');
+    if (result.error) return fail(res, result.status || 400, result.error, result.code || 'INVALID_OTP');
     S.setCookies(res, cfg, result.values, req);
     res.json({ ok: true, user: result.user });
   });

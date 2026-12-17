@@ -4,9 +4,19 @@ if (process.env.RENDER && process.env.NIMKAT_STRICT_PRODUCTION !== 'true') {
   if (!process.env.TRUST_PROXY) process.env.TRUST_PROXY = '1';
 }
 const express = require('express');
+const crypto = require('node:crypto');
 const db = require('./db');
 
 const app = express();
+
+/* M43 (B-42-03/B-42-04): every request carries a short id — echoed as X-Request-Id,
+   included in error responses and attached to every error log line so a failure can be
+   traced without logging payloads, tokens or financial data. */
+app.use((req, res, next) => {
+  req.id = crypto.randomUUID().replace(/-/g, '').slice(0, 12);
+  res.setHeader('X-Request-Id', req.id);
+  next();
+});
 // Configure only for a controlled reverse proxy that overwrites forwarded headers.
 // S8-UX-020: Express 5 + proxy-addr interpret a numeric STRING like '1' as a subnet
 // rule (trusts nothing), so numeric env values are coerced to real numbers — the
@@ -36,6 +46,7 @@ const settings = require('./modules/settings/store').settingsStore(db);
 const providers = require('./modules/settings/providers').providers(settings);
 const { auth, requireRole } = require('./modules/auth')(app, { db, sendOtp: providers.sendOtp });
 require('./modules/settings/routes')(app, { db, auth, requireRole, settings });
+require('./modules/admin/users').usersAdminModule(app, { db, auth, requireRole, settings });
 require('./modules/blog').blogModule(app, { db, auth, requireRole, settings });
 require('./modules/blog/editorial')(db);
 const events = require('./modules/realtime').realtimeModule(app, { db, auth });
@@ -297,10 +308,35 @@ app.get('/api/teachers/suggestions', (req, res) => {
   res.json({ top: items.filter((t) => t.tone === 'dark').slice(0, 3), custom: items.filter((t) => t.tone === 'soft').slice(0, 3) });
 });
 
+/* M43 (B-42-01): live display capacity. Source of truth = classes.taken (base) plus the
+   seats actually occupied by active booking_seats rows — computed with the SAME formula
+   the reservation uses (payments/index.js: available = [1..capacity].filter(n => n > taken
+   && !occupied), displayTaken = capacity - |available|). The reservation path itself is
+   untouched, so concurrency behaviour is unchanged; only what the display endpoints report
+   becomes real-time (taken goes down after a cancellation/refund, up after a booking). */
+function seatOccupancyMap() {
+  const map = new Map();
+  for (const r of db.prepare('SELECT class_id, seat FROM booking_seats').all()) {
+    if (!map.has(r.class_id)) map.set(r.class_id, new Set());
+    map.get(r.class_id).add(r.seat);
+  }
+  return map;
+}
+function liveTaken(c, occupancy) {
+  const capacity = Number(c.capacity) || 0;
+  const base = Math.min(Math.max(Number(c.taken) || 0, 0), capacity);
+  const occupied = occupancy.get(c.id) || new Set();
+  let free = 0;
+  for (let n = base + 1; n <= capacity; n++) if (!occupied.has(n)) free++;
+  return capacity - free;
+}
+
 app.get('/api/teachers/:id', (req, res) => {
   const t = db.prepare('SELECT * FROM teachers WHERE id=?').get(req.params.id);
   if (!t) return res.status(404).json({ error: 'استاد پیدا نشد' });
-  const activeClasses = db.prepare('SELECT id,title,kind,mode,platform,grade,subject,days,time,sessions,session_minutes,capacity,taken,price,rating FROM classes WHERE teacher_id=? ORDER BY (capacity - taken) DESC, id ASC').all(t.id);
+  const occupancy = seatOccupancyMap();
+  const activeClasses = db.prepare('SELECT id,title,kind,mode,platform,grade,subject,days,time,sessions,session_minutes,capacity,taken,price,rating FROM classes WHERE teacher_id=? ORDER BY (capacity - taken) DESC, id ASC').all(t.id)
+    .map((c) => ({ ...c, taken: liveTaken(c, occupancy) }));
   res.json({
     teacher: {
       ...teacherCard(t),
@@ -311,7 +347,8 @@ app.get('/api/teachers/:id', (req, res) => {
     },
     reviews: db.prepare('SELECT * FROM reviews WHERE teacher_id=?').all(t.id),
     questions: db.prepare('SELECT * FROM questions WHERE teacher_id=?').all(t.id),
-    groupClasses: db.prepare("SELECT id,title,days,time,sessions,capacity,taken,price FROM classes WHERE teacher_id=? AND kind!='private'").all(t.id),
+    groupClasses: db.prepare("SELECT id,title,days,time,sessions,capacity,taken,price FROM classes WHERE teacher_id=? AND kind!='private'").all(t.id)
+      .map((c) => ({ ...c, taken: liveTaken(c, occupancy) })),
     activeClasses,
   });
 });
@@ -336,6 +373,10 @@ app.get('/api/classes', (req, res) => {
       return haystack.includes(nq);
     });
   }
+  // M43 (B-42-01): report live taken (base + occupied seats) after filtering and before
+  // sorting so both the payload and the 'soon' ranking reflect real availability.
+  const occupancy = seatOccupancyMap();
+  rows = rows.map((c) => ({ ...c, taken: liveTaken(c, occupancy) }));
   if (sort === 'price') rows.sort((a, b) => a.price - b.price);
   else if (sort === 'rating') rows.sort((a, b) => b.rating - a.rating);
   else if (sort === 'soon') rows.sort((a, b) => a.taken / a.capacity - b.taken / b.capacity);
@@ -505,7 +546,7 @@ app.get('/api/classes/:id', (req, res) => {
   if (!c) return res.status(404).json({ error: 'کلاس پیدا نشد' });
   const t = db.prepare('SELECT * FROM teachers WHERE id=?').get(c.teacher_id);
   res.json({
-    class: { ...c, badges: J(c.badges, []), syllabus: J(c.syllabus, []), rules: J(c.rules, []) },
+    class: { ...c, taken: liveTaken(c, seatOccupancyMap()), badges: J(c.badges, []), syllabus: J(c.syllabus, []), rules: J(c.rules, []) },
     teacher: teacherCard(t),
     tiers: [
       { sessions: 4, percent: 5 }, { sessions: 8, percent: 10 }, { sessions: 16, percent: 15 },
@@ -578,27 +619,37 @@ app.post('/api/questions', auth, (req, res) => {
 
 app.get('/api/health', (req, res) => res.json({ ok: true, service: 'nimkat-api', version: '1.0.0' }));
 
-app.use((req, res) => res.status(404).json({ error: 'مسیر پیدا نشد' }));
+app.use((req, res) => res.status(404).json({ error: 'مسیر پیدا نشد', requestId: req.id }));
 
+/* M43 (B-42-03/B-42-04): one log format for every failure — request id, method, path
+   (query stripped), status and error code. Stacks only for ≥500. Never bodies, headers,
+   tokens, OTP codes or financial values. Client-facing messages stay generic Persian. */
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
+  const requestId = req.id || '-';
+  const logLine = (status, extra) =>
+    `[api] id=${requestId} ${req.method} ${String(req.originalUrl || req.url || '').split('?')[0]} → ${status}${extra}`;
   // Database busy/locked (better-sqlite3 SQLITE_BUSY) is transient — clients must see retryable 503, not a bug-shaped 500.
   if (err && (err.code === 'SQLITE_BUSY' || err.code === 'SQLITE_LOCKED')) {
-    console.error('API error:', err.code);
-    return res.status(503).json({ error: 'سرویس در لحظه پرمخاطب است؛ چند لحظه بعد دوباره تلاش کنید.', code: 'BUSY' });
+    console.error(logLine(503, ` code=${err.code}`));
+    return res.status(503).json({ error: 'سرویس در لحظه پرمخاطب است؛ چند لحظه بعد دوباره تلاش کنید.', code: 'BUSY', requestId });
   }
-  // body-parser failures carry .type and a technical English message — surface clean Persian errors instead.
+  // body-parser failures carry .type and a technical English message that may quote a
+  // payload fragment — log the type only, never the message (no body content in logs).
   if (err && err.type === 'entity.parse.failed') {
-    console.error('API error:', err.type);
-    return res.status(400).json({ error: 'بدنهٔ درخواست JSON معتبر نیست.', code: 'BAD_JSON' });
+    console.error(logLine(400, ' code=BAD_JSON'));
+    return res.status(400).json({ error: 'بدنهٔ درخواست JSON معتبر نیست.', code: 'BAD_JSON', requestId });
   }
   if (err && err.type === 'entity.too.large') {
-    console.error('API error:', err.type);
-    return res.status(413).json({ error: 'حجم درخواست بیش از حد مجاز است.', code: 'TOO_LARGE' });
+    console.error(logLine(413, ' code=TOO_LARGE'));
+    return res.status(413).json({ error: 'حجم درخواست بیش از حد مجاز است.', code: 'TOO_LARGE', requestId });
   }
   const status = err.status || 500;
-  if (status >= 500) console.error('API error:', err.code || err.name);
-  res.status(status).json({ error: status >= 500 && status !== 503 ? 'خطای داخلی سرور؛ دوباره تلاش کنید.' : err.message });
+  // Stack trace only for genuine server faults; expected business 503s and client errors
+  // get the single structured line (message is already a safe, user-facing Persian text).
+  if (status >= 500 && status !== 503) console.error(logLine(status, ` code=${err.code || err.name || '-'} msg=${err.message || ''}`), '\n', err.stack || '');
+  else console.error(logLine(status, ` code=${err.code || '-'} msg=${err.message || ''}`));
+  res.status(status).json({ error: status >= 500 && status !== 503 ? 'خطای داخلی سرور؛ دوباره تلاش کنید.' : err.message, requestId });
 });
 
 if (require.main === module && process.env.NIMKAT_AUTO_LISTEN !== 'false') {

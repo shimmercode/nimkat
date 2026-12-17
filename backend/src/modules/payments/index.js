@@ -235,7 +235,9 @@ function paymentModule(app, { db, auth, settings, providers, scheduling, onConfi
     const resultUrl = `/payment/result?id=${encodeURIComponent(payment.id)}`;
     const wantsJson = req.query.format === 'json';
     if (['paid', 'paid_unallocated', 'sandbox_paid'].includes(payment.status)) {
-      if (wantsJson) return res.json({ ok: true, idempotent: true, idempotentReplay: true, walletBalance: Math.floor(walletBalance(payment.user_id) / 10), payment: paymentView(payment) });
+      // M43 (B-42-02): the public callback never carries walletBalance — balance stays
+      // available only on the authenticated GET /api/wallet. Replay/idempotency unchanged.
+      if (wantsJson) return res.json({ ok: true, idempotent: true, idempotentReplay: true, payment: paymentView(payment) });
       return res.redirect(303, resultUrl);
     }
     if (!payment.authority || req.query.Authority !== payment.authority) throw error('شناسهٔ بازگشت با درخواست درگاه مطابقت ندارد.');
@@ -301,7 +303,8 @@ function paymentModule(app, { db, auth, settings, providers, scheduling, onConfi
     if (confirmed) onConfirmed(payment.booking_id);
     if (wantsJson) {
       const updated = db.prepare('SELECT * FROM payment_intents WHERE id=?').get(payment.id);
-      return res.json({ ok: true, walletBalance: Math.floor(walletBalance(payment.user_id) / 10), payment: paymentView(updated) });
+      // M43 (B-42-02): no wallet balance in the public callback response (see replay branch).
+      return res.json({ ok: true, payment: paymentView(updated) });
     }
     res.redirect(303, resultUrl);
   }));

@@ -24,7 +24,17 @@ function materialsModule(app,{db,auth,requireRole,settings,education,now=Date.no
  app.get('/api/materials',auth,safe((req,res)=>{const before=req.query.before===undefined?now()+1:Number(req.query.before);if(!Number.isSafeInteger(before)||before<0)fail('محدودهٔ دریافت نامعتبر است.');const oid=Number(req.query.occurrenceId);if(!Number.isSafeInteger(oid)||oid<1||!allowed(req.user,oid))fail('جلسه در دسترس نیست.',404);const rows=db.prepare(`SELECT ${meta} FROM learning_materials m JOIN class_occurrences o ON o.id=m.occurrence_id JOIN classes c ON c.id=o.class_id WHERE m.occurrence_id=? AND m.revoked_at IS NULL AND m.created_at<? ORDER BY m.created_at DESC,m.id DESC LIMIT 100`).all(oid,before);res.json({materials:rows,maxBytes:MAX});}));
  app.post('/api/materials/:occurrenceId',auth,requireRole('teacher'),express.raw({type:'application/octet-stream',limit:MAX}),safe(async(req,res)=>{
   const oid=Number(req.params.occurrenceId);if(!Number.isSafeInteger(oid)||!teacherOwns(req.user.id,oid))fail('جلسهٔ متعلق به مدرس تأییدشده لازم است.',404);
-  const data=req.body;if(!Buffer.isBuffer(data)||!data.length||data.length>MAX)fail('فایل خالی یا بیش از ۵۱۲ کیلوبایت است.',413);const kind=detect(data);
+  // M43 (B-42-03/B-42-04): distinct, truthful messages per failure mode instead of one
+  // misleading 413 for everything (oversized bodies are already rejected by the raw parser
+  // with a clean 413; this route-level check stays as defence in depth).
+  const data=req.body;
+  if(!Buffer.isBuffer(data)){
+    if((req.get('content-type')||'').includes('application/octet-stream'))fail('فایل ارسالی خالی است.',400);
+    fail('محتوای درخواست فایل نیست؛ نوع محتوا را بررسی کنید.',415);
+  }
+  if(!data.length)fail('فایل ارسالی خالی است.',400);
+  if(data.length>MAX)fail('حجم فایل بیش از حد مجاز (۵۱۲ کیلوبایت) است.',413);
+  const kind=detect(data);
   let title;try{title=decodeURIComponent(req.get('X-File-Name')||'');}catch{fail('نام فایل نامعتبر است.');}title=title?.normalize('NFC').trim();if(!title||title.length>120||/[\x00-\x1f\x7f/\\<>\u202a-\u202e\u2066-\u2069]/.test(title))fail('نام کوتاه و بدون مسیر برای فایل لازم است.');
   title=(title.replace(/\.[^.]+$/,'')||'material')+'.'+kind.ext;
   const sha=crypto.createHash('sha256').update(data).digest('hex');

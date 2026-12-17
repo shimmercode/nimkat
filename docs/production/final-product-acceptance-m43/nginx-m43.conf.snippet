@@ -1,0 +1,38 @@
+# M43 — تنظیمات پیشنهادی Nginx (لایهٔ سرور؛ هیچ‌کدام «اصلاح کد» نیست)
+# بر اساس M43-B41-02 (CSP) و ریشه‌یابی TRUST_PROXY/429. فقط مستندسازی —
+# اعمال واقعی روی سرور production نیاز به تأیید مالک دارد (BLOCKED محیطی، مانند M42).
+
+# ── ۱) پروکسی به backend (جلوگیری از 429 غلط + IP واقعی) ─────────────────
+location /api/ {
+    proxy_pass         http://127.0.0.1:8000;
+    proxy_http_version 1.1;
+    proxy_set_header   Host              $host;
+    proxy_set_header   X-Real-IP         $remote_addr;
+    proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+    proxy_set_header   X-Forwarded-Proto $scheme;
+    proxy_set_header   X-Forwarded-Host  $host;
+    # backend باید با TRUST_PROXY=1 اجرا شود تا این هدرها را معتبر بداند؛
+    # بدون آن rate-limit برای همهٔ کلاینت‌ها یکسان می‌شود و 429 غلط می‌دهد.
+}
+
+# ── ۲) هدرهای امنیتی (طبق M42 S-05c — وظیفهٔ Nginx) ─────────────────────
+# HSTS فقط پس از فعال‌سازی کامل HTTPS:
+# add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+add_header X-Frame-Options "SAMEORIGIN" always;   # سازگار با frame-ancestors 'self' جدید FE
+add_header X-Content-Type-Options "nosniff" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+# ── ۳) CSP — فقط اگر Nginx منبع تصمیم باشد ──────────────────────────────
+# قاعده: یک منبع تصمیم بیشتر. اگر FE (next.config.ts) CSP می‌دهد، Nginx هدر
+# زیر را ست نکند (نه overwrite، نه strip). حالت جایگزین فقط با تصمیم مالک:
+#
+# حالت A — enforce (پیش‌فرض production وقتی FE header می‌دهد): هیچ کاری نکنید.
+#
+# حالت B — گزارش‌محور پیش از enforce در لایهٔ Nginx (فقط اگر FE هدر ندهد):
+# add_header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.aparat.com; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; manifest-src 'self'; worker-src 'self' blob:" always;
+#
+# نکته frame-ancestors: مبدأهای پیش‌نمایش (localhost/127.0.0.1/*.e2b.app) در
+# next.config.ts ثبت‌اند؛ در production فقط دامنهٔ واقعی embed نگه داشته شود.
+
+# ── ۴) آپلود/حجم ────────────────────────────────────────────────────────
+client_max_body_size 2m;   # سقف آپلود جزوه 512KB است؛ 2m سرریز امن برای JSON/editor

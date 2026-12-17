@@ -160,7 +160,11 @@ test('0.4 & Phase 2.2: Complete 10-step Wallet Charge Proof (Mock gateway, ledge
   );
   assert.equal(cb1.status, 200);
   assert.equal(cb1.data.payment.status, 'paid');
-  assert.equal(cb1.data.walletBalance, 150000);
+  // M43 (B-42-02): the public callback must not carry walletBalance; balance is only
+  // served by the authenticated GET /api/wallet.
+  assert.equal('walletBalance' in cb1.data, false);
+  const walletAfterCb = await studentA.request('/api/wallet');
+  assert.equal(walletAfterCb.data.balance, 150000);
 
   // Verify ledger journal & double-entry balance in SQLite
   const journalRow = db.prepare('SELECT * FROM ledger_journals WHERE reference=?').get(`payment:${paymentId}`);
@@ -175,7 +179,9 @@ test('0.4 & Phase 2.2: Complete 10-step Wallet Charge Proof (Mock gateway, ledge
   );
   assert.equal(cb2.status, 200);
   assert.equal(cb2.data.idempotent, true);
-  assert.equal(cb2.data.walletBalance, 150000);
+  assert.equal('walletBalance' in cb2.data, false);
+  const walletAfterReplay = await studentA.request('/api/wallet');
+  assert.equal(walletAfterReplay.data.balance, 150000);
 
   // Step 10: Failed / cancelled payment scenario (Status=NOK) — balance must remain 150,000
   const cancelCharge = await studentA.request('/api/wallet/charge', {

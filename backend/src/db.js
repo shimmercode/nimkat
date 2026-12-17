@@ -121,6 +121,15 @@ CREATE TABLE IF NOT EXISTS course_requests (
 CREATE TABLE IF NOT EXISTS coupons (code TEXT PRIMARY KEY, percent INTEGER);
 `);
 
+// Additive migration (M43 / B-42-05): admin account enable-disable.
+// Existing rows get the DEFAULT 'active'; nothing else is rewritten on startup.
+// Disabled accounts are rejected by the auth middleware and at OTP login, and every
+// live session is revoked at the moment of disabling (modules/admin/users.js).
+// No record is ever deleted; financial and learning data stay untouched.
+if (!db.prepare('PRAGMA table_info(users)').all().some((c) => c.name === 'status')) {
+  db.exec("ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'active'");
+}
+
 /* ---------- page builder (editor) ---------- */
 db.exec(`CREATE TABLE IF NOT EXISTS pages (
   slug TEXT PRIMARY KEY,

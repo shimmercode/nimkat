@@ -88,6 +88,7 @@ const ADMIN_NAV = [
     group: 'مدیریت کل',
     items: [
       { to: '/admin/analytics', label: 'شاخص‌های واقعی', icon: IconChart },
+      { to: '/admin/users', label: 'کاربران و دسترسی', icon: IconUsers },
       { to: '/admin/integrations', label: 'اتصال‌ها و درگاه‌ها', icon: IconCrown },
       { to: '/admin/blog', label: 'مجله و سئو', icon: IconBook },
       { to: '/admin/support', label: 'پشتیبانی و دانش', icon: IconHeadset },

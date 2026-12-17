@@ -28,10 +28,17 @@ function classroomModule(app,{db,auth,requireRole,settings,fetcher=fetch,now=Dat
  // This is the documented Nimkat bridge contract, NOT a claim that Skyroom sends
  // this webhook natively. A provider polling/bridge worker must sign normalized events.
  app.post('/api/classroom/attendance/events',safe((req,res)=>{
-  const c=config(),secret=c.secrets.webhookSecret;if(!secret||secret.length<32)fail('کلید وب‌هوک حضور تنظیم نشده است.',503);
+  // M43 (B-41-01): authenticate BEFORE touching service configuration or any data.
+  // 1) HMAC signature → 401 — including when the webhook secret is missing entirely, so an
+  //    unauthenticated caller never learns configuration state (was 503 pre-auth);
+  // 2) only a signed request may see "service not enabled" → 503;
+  // 3) payload validation and append-only processing happen last.
+  const sc=settings.get('classroom'),secret=sc.secrets.webhookSecret;
   const timestamp=req.get('x-nimkat-timestamp'),signature=req.get('x-nimkat-signature')||'';
   if(!/^\d{13}$/.test(timestamp||'')||Math.abs(now()-Number(timestamp))>300000||!/^sha256=[a-f0-9]{64}$/.test(signature))fail('امضای حضور معتبر نیست.',401);
-  const raw=req.rawBody||Buffer.from(JSON.stringify(req.body));const expected='sha256='+crypto.createHmac('sha256',secret).update(timestamp+'.').update(raw).digest('hex');if(!crypto.timingSafeEqual(Buffer.from(signature),Buffer.from(expected)))fail('امضای حضور معتبر نیست.',401);
+  if(!secret||secret.length<32)fail('امضای حضور معتبر نیست.',401);
+  const raw=req.rawBody||Buffer.from(JSON.stringify(req.body||{}));const expected='sha256='+crypto.createHmac('sha256',secret).update(timestamp+'.').update(raw).digest('hex');if(!crypto.timingSafeEqual(Buffer.from(signature),Buffer.from(expected)))fail('امضای حضور معتبر نیست.',401);
+  if(!sc.config.enabled||!sc.secrets.apiKey)fail('سرویس کلاس هنوز توسط مدیر فعال نشده است.',503);
   const {eventId,occurrenceId,userId,joinedAt,leftAt}=req.body||{};if(!/^[a-zA-Z0-9_-]{16,100}$/.test(eventId||'')||![occurrenceId,userId,joinedAt,leftAt].every(Number.isSafeInteger))fail('ساختار رخداد حضور معتبر نیست.');const hash=crypto.createHash('sha256').update(raw).digest('hex');
   db.transaction(()=>{const old=db.prepare('SELECT payload_hash FROM classroom_attendance WHERE event_id=?').get(eventId);if(old){if(old.payload_hash!==hash)fail('رخداد تکراری با محتوای متفاوت.',409);return;}const o=occurrence(occurrenceId);participant(o,userId);if(leftAt<=joinedAt||leftAt>now()||joinedAt<o.starts_at-900000||leftAt>o.ends_at+900000)fail('بازهٔ حضور خارج از جلسه است.');db.prepare('INSERT INTO classroom_attendance VALUES(?,?,?,?,?,?,?)').run(eventId,o.id,userId,joinedAt,leftAt,hash,now());settings.audit(null,'classroom.attendance',eventId,{occurrenceId,userId});})();res.json({ok:true});
  }));
