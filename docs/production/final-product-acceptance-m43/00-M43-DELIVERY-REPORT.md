@@ -57,7 +57,7 @@
 
 | | قبل (M42) | بعد (M43) |
 |---|---|---|
-| commit | `bfdeeb6` | **`73090dc`** |
+| commit | `bfdeeb6` | **`73090dc` (کد M43 — همان commit زیپ) → `3a9b83c` (HEADِ اسناد: گزارش/SHA/نتیجهٔ هم‌زمانی)** |
 | درخت SHA-256 (M42) | `7c0f8229ce424c5ae8a39250b03d1e0d5699899fcf12801dc6a4ef106e525409` | — (معادل: ZIP تازه در پایین) |
 | ZIP | `nimkat-release-bfdeeb6.zip` (M42) | **`dist/nimkat-release-73090dc.zip`** · 11,981,026 bytes · 1,136 فایل · `git archive` + prefix · **SHA-256: `843e54102e4d3894db7ebc63b8d086558af7bae0f865b115365dcc5506a127b4`** · `unzip -t` ✓ |
 | E2E تازه | 120P/1F | **121P/1F** (همان final-qa:108 شناخته‌شده؛ +۱ تست m43 سبز) |
