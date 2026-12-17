@@ -1,0 +1,146 @@
+
+Running 121 tests using 1 worker
+
+[1/121] tests/e2e/blog-guest.spec.ts:3:1 › blog is SSR, semantic, searchable, responsive and exposes RSS without drafts
+[2/121] tests/e2e/blog-guest.spec.ts:19:1 › phone-first chatbot accepts guests, answers, escalates and isolates the transcript
+[3/121] tests/e2e/community-ui.spec.ts:3:1 › 21st navigation: desktop main menu supports keyboard focus and real course filtering
+[4/121] tests/e2e/community-ui.spec.ts:16:1 › 21st mobile sheet traps focus, closes on Escape and navigates at narrow and landscape widths
+[5/121] tests/e2e/community-ui.spec.ts:31:1 › 21st brand adaptations retain Yekan, tokens, functional CTA/footer and reduced motion
+[6/121] tests/e2e/final-qa-gate.spec.ts:24:3 › Final QA Gate — Real Chromium 153 Playwright E2E Verification (B1–B7) › B1 & B2: Real UI Login, Header Wallet Access, Controlled Mock Charge, Ledger Reconciliation, Duplicate Callback Replay & Cancelled Payment
+[7/121] tests/e2e/final-qa-gate.spec.ts:108:3 › Final QA Gate — Real Chromium 153 Playwright E2E Verification (B1–B7) › B3 & B4: Single-Session (/classes/1) & Multi-Session (/classes/6) Booking via Real Browser UI, Calendar Verification & Refresh
+  1) tests/e2e/final-qa-gate.spec.ts:108:3 › Final QA Gate — Real Chromium 153 Playwright E2E Verification (B1–B7) › B3 & B4: Single-Session (/classes/1) & Multi-Session (/classes/6) Booking via Real Browser UI, Calendar Verification & Refresh 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 5
+    Received:    3
+
+      169 |     // Pick 4 sessions from the following days (skip the first day)
+      170 |     const days = picker6.locator('.nk-cal__day.is-bookable');
+    > 171 |     expect(await days.count()).toBeGreaterThanOrEqual(5);
+          |                                ^
+      172 |     for (let i = 1; i <= 4; i++) {
+      173 |       await days.nth(i).click();
+      174 |       const slot = picker6.locator('.nk-cal__slot').first();
+        at /home/user/nimkat/frontend/tests/e2e/final-qa-gate.spec.ts:171:32
+
+    Error Context: test-results/final-qa-gate-Final-QA-Gat-feb77-lendar-Verification-Refresh/error-context.md
+
+
+[8/121] tests/e2e/final-qa-gate.spec.ts:200:3 › Final QA Gate — Real Chromium 153 Playwright E2E Verification (B1–B7) › B5, B6 & B7: Live Search Combobox, Level Suggestion Persistence, Home-Only MEHR05 Modal, RTL & Mobile/Reduced-Motion
+[9/121] tests/e2e/final-qa-gate.spec.ts:263:1 › panel reports renders the real academic dashboard without crash (DsKpiCard dual icon contract)
+[10/121] tests/e2e/login-search-regression.spec.ts:3:1 › late anonymous bootstrap cannot undo a completed OTP login
+[11/121] tests/e2e/login-search-regression.spec.ts:23:44 › hero fields work and inherit Yekan at 320
+[12/121] tests/e2e/login-search-regression.spec.ts:23:44 › hero fields work and inherit Yekan at 375
+[13/121] tests/e2e/login-search-regression.spec.ts:23:44 › hero fields work and inherit Yekan at 768
+[14/121] tests/e2e/login-search-regression.spec.ts:23:44 › hero fields work and inherit Yekan at 1024
+[15/121] tests/e2e/login-search-regression.spec.ts:23:44 › hero fields work and inherit Yekan at 1440
+[16/121] tests/e2e/login-search-regression.spec.ts:39:1 › OTP session survives reload inside a cross-site preview iframe
+[17/121] tests/e2e/login-search-regression.spec.ts:54:1 › blocked cookies give a clear error instead of an endless panel/login bounce
+[18/121] tests/e2e/login-search-regression.spec.ts:60:1 › SMS autofill accepts the full Arabic code and international phone number, then persists a real panel session
+[19/121] tests/e2e/login-search-regression.spec.ts:63:1 › delayed refresh cookie clearing finishes before OTP creates the new session
+[20/121] tests/e2e/login-search-regression.spec.ts:69:1 › PWA offline screen never substitutes cached personal data or a successful payment
+[21/121] tests/e2e/login-search-regression.spec.ts:73:1 › initial OTP focus never jumps back during rapid keyboard entry
+[22/121] tests/e2e/page-editor.spec.ts:40:3 › classes: live edit → draft → publish → SSR and browser
+[23/121] tests/e2e/page-editor.spec.ts:40:3 › teacher-profile: live edit → draft → publish → SSR and browser
+[24/121] tests/e2e/page-editor.spec.ts:40:3 › class-detail: live edit → draft → publish → SSR and browser
+[25/121] tests/e2e/page-editor.spec.ts:40:3 › club: live edit → draft → publish → SSR and browser
+[26/121] tests/e2e/page-editor.spec.ts:72:1 › public pages have real SSR content and RTL, without JavaScript
+[27/121] tests/e2e/page-editor.spec.ts:82:1 › student cannot use the page editor
+[28/121] tests/e2e/page-editor.spec.ts:91:1 › saving and restoring drafts never leaks changes to the published page
+[29/121] tests/e2e/page-editor.spec.ts:118:1 › five public pages stay within mobile, tablet and desktop widths
+[30/121] tests/e2e/page-editor.spec.ts:130:1 › OTP form uses cookies, survives reload and logout revokes the session
+[31/121] tests/e2e/remaining-flows.spec.ts:14:1 › 12-step teacher application persists drafts, records seven consents and earns rewards only after real admin review
+[32/121] tests/e2e/remaining-flows.spec.ts:24:1 › club discount issues an owner-only capped code and the approved booking box applies the real quote
+[33/121] tests/e2e/remaining-flows.spec.ts:28:1 › private invitations, live chat, word filtering, human moderation and older-message pagination work together
+[34/121] tests/e2e/support-responsive.spec.ts:40:3 › support guest responsive 320x640
+[35/121] tests/e2e/support-responsive.spec.ts:40:3 › support guest responsive 375x812
+[36/121] tests/e2e/support-responsive.spec.ts:40:3 › support guest responsive 390x844
+[37/121] tests/e2e/support-responsive.spec.ts:40:3 › support guest responsive 768x1024
+[38/121] tests/e2e/support-responsive.spec.ts:40:3 › support guest responsive 1024x768
+[39/121] tests/e2e/support-responsive.spec.ts:40:3 › support guest responsive 1440x900
+[40/121] tests/e2e/support-responsive.spec.ts:40:3 › support guest responsive 1920x1080
+[41/121] tests/e2e/support-responsive.spec.ts:40:3 › support guest responsive 844x390
+[42/121] tests/e2e/support-responsive.spec.ts:55:1 › mobile user → escalation → admin reply, knowledge editing and closed history
+[43/121] tests/e2e/support-responsive.spec.ts:83:1 › teaching desk and reservation schedule remain usable from 320px to desktop
+[44/121] tests/e2e/support-responsive.spec.ts:94:1 › editor can save and publish a real article, and answer a phone guest from the inbox
+[45/121] tests/e2e/zz-ba1-header-hero.spec.ts:24:1 › B-A1/1 anonymous header: brand, nav, live search round-trip, skip-link, RTL, no overflow @1440
+[46/121] tests/e2e/zz-ba1-header-hero.spec.ts:69:1 › B-A1/2 mobile 320: no overflow, mobile sheet opens, navigates and closes
+[47/121] tests/e2e/zz-ba1-header-hero.spec.ts:92:1 › B-A1/3 student header: wallet pill with real balance, dropdown actions, panel chip, logout @768
+[48/121] tests/e2e/zz-ba1-header-hero.spec.ts:117:1 › B-A1/4 admin header: editor pages shortcut + teacher CTA at desktop
+[49/121] tests/e2e/zz-ba1-header-hero.spec.ts:126:1 › B-A1/5 homepage top section: hero visuals @1280 + responsive reflow @768
+[50/121] tests/e2e/zz-ba2-motion.spec.ts:39:1 › B-A2/A reduced-motion: content fully visible, decorative loops stopped, interactions healthy @320
+[51/121] tests/e2e/zz-ba2-motion.spec.ts:80:1 › B-A2/A reduced-motion: mobile sheet opens/uses/closes with no enter animation and no leftover overlay @390
+[52/121] tests/e2e/zz-ba2-motion.spec.ts:99:1 › B-A2/B normal motion: decorative loops run, smooth scroll on, route transition completes @1280
+[53/121] tests/e2e/zz-ba2-motion.spec.ts:144:1 › B-A2/C button interaction: hover motion, keyboard focus-visible ring, disabled state, real request path @1280
+[54/121] tests/e2e/zz-ba2-motion.spec.ts:177:1 › B-A2/D card hover: transform motion without layout shift or overflow @1280
+[55/121] tests/e2e/zz-ba2-motion.spec.ts:197:1 › B-A2/E dropdown open/close: Escape, no leftover overlay, re-open state clean @768
+[56/121] tests/e2e/zz-ba2-motion.spec.ts:227:1 › B-A2/F responsive sweep: motion surfaces usable with zero overflow @320/390/768/1440
+[57/121] tests/e2e/zz-ba2-motion.spec.ts:249:1 › B-A2/G stability: zero console/pageerror/5xx across a real journey + CLS stays negligible
+[58/121] tests/e2e/zz-ba3a8-home.spec.ts:33:1 › B-A8/1 home banners: two real CTA links with product destinations
+[59/121] tests/e2e/zz-ba3a8-home.spec.ts:49:1 › B-A8/2 Iran map: real aggregated markers from DB, legend, privacy note
+[60/121] tests/e2e/zz-ba3a8-home.spec.ts:83:1 › B-A8/3 testimonials slider ready: only verified reviews, dots, prev disabled at start
+[61/121] tests/e2e/zz-ba3a8-home.spec.ts:118:1 › B-A8/4 testimonials slider loading: skeleton while API pending
+[62/121] tests/e2e/zz-ba3a8-home.spec.ts:135:1 › B-A8/5 testimonials empty: mascot + honest empty message
+[63/121] tests/e2e/zz-ba3a8-home.spec.ts:148:1 › B-A8/6 testimonials error: role=alert, retry button, no fake data
+[64/121] tests/e2e/zz-ba3a8-home.spec.ts:160:1 › B-A8/7 map error state: alert + retry
+[65/121] tests/e2e/zz-ba3a8-home.spec.ts:171:1 › B-A6/1 club medals: earned/locked states rendered from real data
+[66/121] tests/e2e/zz-ba3a8-home.spec.ts:190:1 › B-A3/1 button states: hover elevation, keyboard focus-visible ring, disabled affordance
+[67/121] tests/e2e/zz-ba3a8-home.spec.ts:227:1 › B-A4/1 card depth: hover elevation uses real shadow tokens
+[68/121] tests/e2e/zz-ba3a8-home.spec.ts:241:1 › B-A5/1 visual hierarchy: single h1, structured h2 sections, distinct CTA levels
+[69/121] tests/e2e/zz-ba3a8-home.spec.ts:258:1 › B-A7/1 dead mega-menu removed; header nav intact; mobile sheet works
+[70/121] tests/e2e/zz-bs-group.spec.ts:37:1 › B-S11/1 country code: server rejects non-ISO, accepts and normalizes valid ISO alpha-2
+[71/121] tests/e2e/zz-bs-group.spec.ts:49:1 › B-S5/1 chat reactions: toggle per user, counted likes, deleted/others guarded
+[72/121] tests/e2e/zz-bs-group.spec.ts:77:1 › B-S9/1 league: disabled by default, real opt-in and admin activation flow
+[73/121] tests/e2e/zz-bs-group.spec.ts:107:1 › B-S1/1 friendly group: real invitations, capacity guard, share mismatch, owner unwind
+[74/121] tests/e2e/zz-bs-group.spec.ts:150:1 › B-S1/2 booking race: two concurrent bookings cannot occupy the same seat
+[75/121] tests/e2e/zz-bs-group.spec.ts:175:1 › B-S3/1 bottom navigation: role-aware, mobile-only, real navigation and active state
+[76/121] tests/e2e/zz-bs-group.spec.ts:209:1 › B-S10/1 wallet booking confirmed → appears in calendar → teacher cancels → refund credited
+[77/121] tests/e2e/zz-bs-group.spec.ts:294:1 › B-S13/1 earnings & withdrawals: real balances, amount/source guards, admin access control
+[78/121] tests/e2e/zz-bs-group.spec.ts:314:1 › B-S14/1 materials upload is fail-closed without a live scanner (explicit 503, never silent success)
+[79/121] tests/e2e/zz-bs-group.spec.ts:353:1 › B-S4/1 teacher suggestions API: real top-3 by month_badge/rating + 3 custom, no overlap
+[80/121] tests/e2e/zz-bx-group.spec.ts:63:1 › B-X2/1 classroom: join window enforced before provider, adapter config validated, disabled stays explicit
+[81/121] tests/e2e/zz-bx-group.spec.ts:79:1 › B-X3/1 full survey flow: booking → session end (fixture clock) → admin attendance verify → real survey + B-X4/1 notifications
+[82/121] tests/e2e/zz-bx-group.spec.ts:122:1 › B-X1/1 admin panel: honest readiness, disabled-by-default services, role-scoped admin APIs
+[83/121] tests/e2e/zz-club-audit.spec.ts:5:1 › club public catalog is SSR, five levels, accessible tabs and narrow-screen usable
+[84/121] tests/e2e/zz-club-audit.spec.ts:10:1 › real learner profile, configurable store, coin debit without point loss and administrator delivery
+[85/121] tests/e2e/zz-club-audit.spec.ts:21:1 › technical check never invents health or bandwidth and releases requested media tracks
+[86/121] tests/e2e/zz-commerce.spec.ts:5:1 › commerce mobile panels persist real affiliate applications and reject invalid private invitations
+[87/121] tests/e2e/zz-commerce.spec.ts:6:1 › shop checkout uses the real wallet and leaves no order when funds are insufficient
+[88/121] tests/e2e/zz-editor-advanced.spec.ts:4:1 › editor nested grid uses a real mobile viewport, survives recovery and publishes SSR safely
+[89/121] tests/e2e/zz-editor-advanced.spec.ts:5:1 › editor media upload reencodes the image and is selectable in the inspector
+[90/121] tests/e2e/zz-final-mission.spec.ts:27:1 › F/1 live search shows teachers only — no class results, teacher click → profile
+[91/121] tests/e2e/zz-final-mission.spec.ts:56:1 › F/2 booking calendar: real Jalali month grid, only bookable days enabled, slots per day
+[92/121] tests/e2e/zz-final-mission.spec.ts:101:1 › F/3 sidebar: profile is the FIRST item (student & teacher) + bottom nav follows
+[93/121] tests/e2e/zz-final-mission.spec.ts:119:1 › F/4 profile: ISO country field removed from UI (server rule stays)
+[94/121] tests/e2e/zz-final-mission.spec.ts:131:1 › F/5 «چرا نیمکت؟» exact title + branded thumbnail, mid-page, no video preload
+[95/121] tests/e2e/zz-final-mission.spec.ts:146:1 › F/6 classes catalog default order: private first, friendly last
+[96/121] tests/e2e/zz-final-mission.spec.ts:167:1 › F/7 booking tracking by code: unique code endpoint (API truth on running server)
+[97/121] tests/e2e/zz-m27-experience.spec.ts:22:1 › M27/1 map → province selection → real teacher list → teacher profile page
+[98/121] tests/e2e/zz-m27-experience.spec.ts:93:1 › M27/2 floating bottom mascot: internal SVG rabbit, decorative, animated, respects reduced-motion
+[99/121] tests/e2e/zz-m27-experience.spec.ts:123:1 › M27/3 club gamification visible on fresh DB: missions, medals, wheel, ranking sections
+[100/121] tests/e2e/zz-map-geo.spec.ts:30:1 › GEO/1 real geometry: 31 province paths from Natural Earth + outer border, no empty path
+[101/121] tests/e2e/zz-map-geo.spec.ts:56:1 › GEO/2 hover tooltip: Persian, clamped inside map wrapper, hidden after unhover
+[102/121] tests/e2e/zz-map-geo.spec.ts:82:1 › GEO/3 click empty province: honest empty-province state + back to all provinces
+[103/121] tests/e2e/zz-map-geo.spec.ts:106:1 › GEO/4 keyboard: focus shows tooltip, Enter selects province, screen-reader name present
+[104/121] tests/e2e/zz-map-geo.spec.ts:127:1 › GEO/5 city marker: aggregate city marker click filters list to city, back to whole province
+[105/121] tests/e2e/zz-map-geo.spec.ts:145:1 › GEO/6 by-area contract: public fields only, no private data, honest totals
+[106/121] tests/e2e/zz-map-geo.spec.ts:162:1 › GEO/7 error → retry recovers without page reload (offline path included)
+[107/121] tests/e2e/zz-map-geo.spec.ts:188:1 › GEO/8 responsive: desktop/tablet/mobile — map fits, no horizontal scroll, chips usable
+[108/121] tests/e2e/zz-map-geo.spec.ts:219:1 › GEO/9 reduced motion: province transitions disabled
+[109/121] tests/e2e/zz-map-geo.spec.ts:231:1 › GEO/10 distribution reflects profile change (dynamic data, not static)
+[110/121] tests/e2e/zz-next-modules.spec.ts:7:1 › parent OTP opens a separate panel; child grants selected scopes and revokes access through the real UI
+[111/121] tests/e2e/zz-next-modules.spec.ts:16:1 › admin analytics uses live ledger definitions and student publication consent starts empty
+[112/121] tests/e2e/zz-next-modules.spec.ts:20:1 › public teacher SSR no longer invents reviews or verified counts
+[113/121] tests/e2e/zz-next-modules.spec.ts:24:1 › sitemap includes published CMS pages and never draft or non-CMS slugs
+[114/121] tests/e2e/zz-operations.spec.ts:7:1 › weekly schedule → unanimous reschedule → partial/full refund → real dashboard and support assignment
+[115/121] tests/e2e/zz-proxy-security.spec.ts:18:1 › unauthorized Origin through the real proxy is rejected; same-origin still reaches the backend
+[116/121] tests/e2e/zz-proxy-security.spec.ts:25:1 › client-supplied X-Forwarded-Host is dropped by the proxy; only the real Host is authoritative
+[117/121] tests/e2e/zz-proxy-security.spec.ts:30:1 › rate-limit identity cannot be rotated by spoofed XFF/X-Real-IP through the proxy
+[118/121] tests/e2e/zz-sixpack-cycles.spec.ts:18:1 › six-pack blocks: full create→publish→SSR→validate→edit→delete→saved-block cycle
+[119/121] tests/e2e/zz-teacher-details.spec.ts:30:1 › teacher teaching-details: placeholders visible+dim, save→load cycle, RTL
+[120/121] tests/e2e/zz-teacher-details.spec.ts:83:1 › student profile has no teaching-details section (role gating)
+[121/121] tests/e2e/zzz-bx-gateway-failclosed.spec.ts:22:1 › B-X6/1 payment gateway fail-closed once admin saved a disabled config (explicit 503, never a fake success)
+  1 failed
+    tests/e2e/final-qa-gate.spec.ts:108:3 › Final QA Gate — Real Chromium 153 Playwright E2E Verification (B1–B7) › B3 & B4: Single-Session (/classes/1) & Multi-Session (/classes/6) Booking via Real Browser UI, Calendar Verification & Refresh 
+  120 passed (3.1m)

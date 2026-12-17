@@ -1,0 +1,122 @@
+{
+ "steps": {
+  "buildSizeMB": 219
+ },
+ "samples": {
+  "cold": {
+   "/": [
+    53,
+    15,
+    13
+   ],
+   "/classes": [
+    11,
+    10,
+    10
+   ],
+   "/classes/1": [
+    21,
+    17,
+    30
+   ],
+   "/blog": [
+    29,
+    12,
+    12
+   ]
+  },
+  "warm": {
+   "/": {
+    "p50": 10,
+    "p95": 12
+   },
+   "/classes": {
+    "p50": 8,
+    "p95": 19
+   },
+   "/classes/1": {
+    "p50": 16,
+    "p95": 26
+   },
+   "/blog": {
+    "p50": 13,
+    "p95": 19
+   },
+   "/pricing": {
+    "p50": 2,
+    "p95": 5
+   },
+   "/faq": {
+    "p50": 2,
+    "p95": 3
+   },
+   "/login": {
+    "p50": 2,
+    "p95": 3
+   },
+   "/support": {
+    "p50": 2,
+    "p95": 4
+   }
+  },
+  "api": {
+   "/api/health": {
+    "p50": 1,
+    "p95": 2
+   },
+   "/api/promotions/home": {
+    "p50": 1,
+    "p95": 9
+   },
+   "/api/blog": {
+    "p50": 1,
+    "p95": 1
+   }
+  }
+ },
+ "concurrency": {
+  "20": {
+   "wallMs": 197,
+   "codes": {
+    "200": 20
+   },
+   "serverErr": 0
+  },
+  "50": {
+   "wallMs": 516,
+   "codes": {
+    "200": 50
+   },
+   "serverErr": 0
+  }
+ },
+ "rss": {
+  "processes": [
+   {
+    "pid": "116608",
+    "mb": null,
+    "cmd": "18690 116608 node src/server.js"
+   },
+   {
+    "pid": "82712",
+    "mb": null,
+    "cmd": "  21052 82712 node src/server.js"
+   },
+   {
+    "pid": "96000",
+    "mb": null,
+    "cmd": "  31800 96000 node src/server.js"
+   },
+   {
+    "pid": "79112",
+    "mb": null,
+    "cmd": "  37220 79112 node src/server.js"
+   },
+   {
+    "pid": "76492",
+    "mb": null,
+    "cmd": "  37282 76492 node src/server.js"
+   }
+  ]
+ }
+}

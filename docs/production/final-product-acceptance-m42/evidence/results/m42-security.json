@@ -1,0 +1,94 @@
+{
+ "summary": {
+  "PASS": 8,
+  "NOT APPLICABLE": 1
+ },
+ "results": [
+  {
+   "id": "S-01a",
+   "title": "نشست: توکن نامعتبر / منقضی / refresh تکراری / refresh هم‌زمان / logout-Reuse",
+   "expected": "نامعتبر و منقضی → 401؛ refresh اول 200 و replay شکست؛ بعد از logout شکست؛ هم‌زمان ×3 حداکثر یک 200؛ بدون 5xx",
+   "actual": "invalid=401 expired=401 refresh1=200 accessAfter1=200 replay=401 accessAfterReplay=401 logoutReuse=401 conc=401,401,401 concOk=0",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:10:39.444Z",
+   "replayRevokeBehavior": "accessAfterReplay=401"
+  },
+  {
+   "id": "S-01b",
+   "title": "نشست: غیرفعال‌سازی حساب کاربری",
+   "expected": "وجود مسیر/ستون غیرفعال‌سازی و رفتار بعد از آن",
+   "actual": "users schema بدون ستون status/disabled؛ مسیر admin برای غیرفعال‌سازی حساب یافت نشد → capability غایب",
+   "status": "NOT APPLICABLE",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:10:39.445Z",
+   "reason": "schema و مسیرها بازبینی شد — غیرفعال‌سازی حساب وجود ندارد"
+  },
+  {
+   "id": "S-01c",
+   "title": "جداسازی نشست‌ها: دانشجوی B به رزروی از دانشجوی A دسترسی ندارد",
+   "expected": "لیست B حاوی رزرو A نیست؛ track با کد A برای B موفق نشود",
+   "actual": "class=6(free=5) bookA=200(15) leakInBList=false trackByB=403({\"error\":\"اجازهٔ مشاهدهٔ این رزرو را ندارید.\"})",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:10:39.534Z"
+  },
+  {
+   "id": "S-02a",
+   "title": "ماتریس کنترل دسترسی نقش‌ها (۴ نقش × endpointهای حساس)",
+   "expected": "هر probe در محدودهٔ مجاز خود؛ رد خارج از محدوده 401/403؛ دادهٔ خانوادهٔ دیگر 404",
+   "actual": "student→admin earnings=403 | student→admin refunds=403 | student→admin club=403 | student→admin integrations=403 | student→create occurrence=403 | student→editor media upload-list=403 | teacher2→admin earnings=403 | teacher2→own schedule (allowed)=200 | parent→admin club=403 | teacher3(user103) attendance on class6(teacher_id2)=403(403یا404=درست) | parent cross-link revoke=only-one-link(404=درست|فقط-یک-لینک)",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:10:39.686Z"
+  },
+  {
+   "id": "S-02b",
+   "title": "Mass Assignment: تزریق user_id/role/status در رزرو، پروفایل و OTP",
+   "expected": "فیلدهای اضافی نادیده گرفته شوند؛ رول کاربر admin نشود؛ mobile عوض نشود",
+   "actual": "booking: 200 row={\"user_id\":262,\"status\":\"confirmed\"} | profile PUT=200 roleAfter={\"role\":\"student\",\"mobile\":\"09169022389\"} | otpVerify=200 createdRole=student",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:10:39.886Z"
+  },
+  {
+   "id": "S-02c",
+   "title": "تغییر مالکیت/نقش با شناسه (IDOR)",
+   "expected": "PUT روی رزرو/کاربر یا 404/405 یا 403؛ تغییر ناموفق و وضعیت DB بدون تغییر",
+   "actual": "PUT /api/bookings/:id=404 PUT /api/users/:id=404 role=student",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:10:39.993Z"
+  },
+  {
+   "id": "S-05a",
+   "title": "خطاها و اسرار: JSON خراب، 404، stack trace، دسترسی به backup/.env",
+   "expected": "بدون stack trace در پاسخ؛ بدون فایل حساس در مسیرهای عمومی",
+   "actual": "badJson=400 traceInBody=false nf=404 backup=404 env=404 feEnv=404",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:10:40.007Z"
+  },
+  {
+   "id": "S-05b",
+   "title": "CORS: عدم دسترسی دامنهٔ خارجی به API",
+   "expected": "بدون ACAO برای دامنهٔ غریبه در پاسخ عادی و preflight",
+   "actual": "acao=null preAcao=null preStatus=404",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:10:40.007Z",
+   "note": "اگر ACAO وجود دارد باید دقیقاً origin خودمان باشد"
+  },
+  {
+   "id": "S-05c",
+   "title": "موجودیت هدرهای امنیتی روی پاسخ API (+ مسئولیت Nginx)",
+   "expected": "محلی: نبود HSTS/CSP = ثبت واقعی (Nginx مستقل = BLOCKED برای هدر وظیفهٔ Nginx)؛ nosniff/XFO/Referrer بررسی شوند",
+   "actual": "{\"x-content-type-options\":\"nosniff\",\"x-frame-options\":null,\"referrer-policy\":\"strict-origin-when-cross-origin\",\"content-security-policy\":null,\"strict-transport-security\":null,\"server\":null,\"x-powered-by\":\"Express\",\"permissions-policy\":null,\"access-control-allow-origin\":null}",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:10:40.009Z",
+   "mode": "inventory",
+   "note": "HSTS/XFO/CSP نهایی وظیفهٔ nginx در production — بدون Nginx واقعی = BLOCKED در 05-SECURITY"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "results": [
+  {
+   "id": "R-04R-after-restart",
+   "title": "نمونهٔ مسیرها روی دادهٔ بازیابی‌شده (after-restart)",
+   "expected": "health/classes/login/admin/blog 200؛ integrity ok؛ شمارش رزروها برابر",
+   "actual": "health=200 classes=200(9 rows) login=true payments=200 earnings=200 blog=200 integrity=ok bookings=34",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:29:59.284Z"
+  }
+ ]
+}

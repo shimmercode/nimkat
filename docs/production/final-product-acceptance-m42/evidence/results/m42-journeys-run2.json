@@ -1,0 +1,401 @@
+{
+ "started": "2026-12-17T15:34:23.749Z",
+ "finished": "2026-12-17T15:34:24.010Z",
+ "summary": {
+  "PASS": 33,
+  "FAIL": 5,
+  "NOT APPLICABLE": 1
+ },
+ "results": [
+  {
+   "at": "2026-12-17T15:34:23.810Z",
+   "id": "ST-01",
+   "role": "student",
+   "title": "ایجاد حساب آزمایشی با OTP",
+   "expected": "200 + user role=student",
+   "actual": "user={\"id\":108,\"mobile\":\"09129000001\",\"name\":\"کاربر نیمکت\",\"role\":\"student\",\"subtitle\":\"پروفایل کامل نشده\",\"letter\":\"ک\",\"created_at\":\"2026-12-17 15:34:23\"}",
+   "status": "PASS",
+   "evidence": "otp flow"
+  },
+  {
+   "at": "2026-12-17T15:34:23.827Z",
+   "id": "ST-02",
+   "role": "student",
+   "title": "خروج و ورود مجدد",
+   "expected": "logout=200؛ بعد logout درخواست محافظت‌شده 401؛ ورود مجدد 200",
+   "actual": "logout=200 afterLogout(panel)=401 relogin=true",
+   "status": "PASS",
+   "evidence": "session"
+  },
+  {
+   "at": "2026-12-17T15:34:23.840Z",
+   "id": "ST-03",
+   "role": "student",
+   "title": "مشاهده و جست‌وجوی کلاس‌ها",
+   "expected": "200 و لیست غیرخالی؛ جستجو نتیجه دارد",
+   "actual": "list=200(n=9) search=200(n=8)",
+   "status": "PASS",
+   "evidence": "GET /api/classes"
+  },
+  {
+   "at": "2026-12-17T15:34:23.848Z",
+   "id": "ST-04",
+   "role": "student",
+   "title": "جزئیات کلاس و مدرس",
+   "expected": "هر دو 200 با داده",
+   "actual": "class=200 teacher=200 title=شیمی کنکور؛ مفاهیم، استوکیومتری و حل تست",
+   "status": "PASS",
+   "evidence": "GET class+teacher"
+  },
+  {
+   "at": "2026-12-17T15:34:23.875Z",
+   "id": "ST-05",
+   "role": "student",
+   "title": "رزرو کلاس با کیف پول",
+   "expected": "شارژ موفق؛ رزرو 200/201؛ taken +1",
+   "actual": "fund=true(bal=2000000) gw=skipped-local_dev-version0 occ=97 book=200 taken 4→4 {\"ok\":true,\"bookingId\":1,\"status\":\"confirmed\",\"code\":\"NK-ZJF52PTV\",\"sessions\":1,\"total\":520000}",
+   "status": "FAIL",
+   "evidence": "charge+callback+POST /api/bookings"
+  },
+  {
+   "at": "2026-12-17T15:34:23.877Z",
+   "id": "ST-06",
+   "role": "student",
+   "title": "مشاهده رزرو در برنامه شخصی",
+   "expected": "رزرو در لیست با وضعیت confirmed",
+   "actual": "mine=200 found=false status=undefined",
+   "status": "FAIL",
+   "evidence": "GET /api/bookings/mine"
+  },
+  {
+   "at": "2026-12-17T15:34:23.877Z",
+   "id": "ST-07",
+   "role": "student",
+   "title": "بررسی ظرفیت کلاس",
+   "expected": "taken افزایش یافته و seatsLeft نمایش داده می‌شود",
+   "actual": "takenBefore=4 takenAfter=4 capacity=10",
+   "status": "FAIL",
+   "evidence": "GET /api/classes/6"
+  },
+  {
+   "at": "2026-12-17T15:34:23.881Z",
+   "id": "ST-08",
+   "role": "student",
+   "title": "لغو رزرو (مسیر بازپرداخت محصول)",
+   "expected": "درخواست + تأیید ادمین → وضعیت refunded و آزاد شدن ظرفیت",
+   "actual": "n/a; booking=undefined; taken 4→4",
+   "status": "FAIL",
+   "evidence": "refunds API + DB taken"
+  },
+  {
+   "at": "2026-12-17T15:34:23.881Z",
+   "id": "ST-09",
+   "role": "student",
+   "title": "بررسی آزاد شدن ظرفیت",
+   "expected": "taken به قبل از رزرو برگشته",
+   "actual": "taken=4 (قبل=4)",
+   "status": "PASS",
+   "evidence": "GET /api/classes/6"
+  },
+  {
+   "at": "2026-12-17T15:34:23.886Z",
+   "id": "ST-10",
+   "role": "student",
+   "title": "وضعیت پرداخت و کیف پول",
+   "expected": "موجودی = شارژ − بازپرداخت؛ تراکنش‌ها ثبت",
+   "actual": "balance=1480000 (انتظار: 2000000 پس از بازپرداخت) finance=200 txns=2",
+   "status": "FAIL",
+   "evidence": "GET /api/wallet + /api/finance/mine"
+  },
+  {
+   "at": "2026-12-17T15:34:23.888Z",
+   "id": "ST-11",
+   "role": "student",
+   "title": "مشاهده اعلان‌ها",
+   "expected": "200 با آرایه",
+   "actual": "status=200 items=0",
+   "status": "PASS",
+   "evidence": "GET /api/notifications"
+  },
+  {
+   "at": "2026-12-17T15:34:23.897Z",
+   "id": "ST-12",
+   "role": "student",
+   "title": "دسترسی به صفحات خصوصی",
+   "expected": "با نشست 200؛ بدون نشست API 401",
+   "actual": "fe/panel=200 apiNoSession=401",
+   "status": "PASS",
+   "evidence": "FE+API"
+  },
+  {
+   "at": "2026-12-17T15:34:23.903Z",
+   "id": "TE-01",
+   "role": "teacher",
+   "title": "ورود با حساب مدرس",
+   "expected": "200 role=teacher",
+   "actual": "{\"id\":102,\"mobile\":\"09120000102\",\"name\":\"امیر رضایی\",\"role\":\"teacher\",\"subtitle\":\"دبیر فیزیک\",\"letter\":\"ا\",\"created_at\":\"2026-12-17 15:33:03\"}",
+   "status": "PASS",
+   "evidence": "otp"
+  },
+  {
+   "at": "2026-12-17T15:34:23.906Z",
+   "id": "TE-02",
+   "role": "teacher",
+   "title": "مشاهده کلاس‌های اختصاص‌یافته",
+   "expected": "لیست کلاس‌های مدرس متصل (کلاس 6 برای پروفایل مدرس 2)",
+   "actual": "status=200 n=1 ids=6",
+   "status": "PASS",
+   "evidence": "GET /api/teacher/schedule/classes"
+  },
+  {
+   "at": "2026-12-17T15:34:23.909Z",
+   "id": "TE-03",
+   "role": "teacher",
+   "title": "مشاهده اطلاعات دانشجویان مجاز",
+   "expected": "تقویم مدرس 200؛ دادهٔ رزروهای کلاس خود در دسترس و PII اضافه نمایش داده نمی‌شود",
+   "actual": "cal=200 sample={\"timezone\":\"Asia/Tehran\",\"occurrences\":[{\"id\":97,\"class_id\":6,\"teacher_id\":2,\"starts_at\":1797703200000,\"ends_at\":1797708600000,\"status\":\"scheduled\",\"created_at\":1797521583193,\"title\":\"شیمی کنکور؛ مفاهیم، استوکیومتری و ح",
+   "status": "PASS",
+   "evidence": "GET /api/calendar"
+  },
+  {
+   "at": "2026-12-17T15:34:23.911Z",
+   "id": "TE-04",
+   "role": "teacher",
+   "title": "مشاهده برنامه زمانی",
+   "expected": "کلاس‌ها + تقویم 200 با جلسات آینده",
+   "actual": "classes=200(1) cal=200 items=16",
+   "status": "PASS",
+   "evidence": "teacher schedule endpoints"
+  },
+  {
+   "at": "2026-12-17T15:34:23.915Z",
+   "id": "TE-05",
+   "role": "teacher",
+   "title": "بررسی رویدادهای attendance/events (سرویس خاموش)",
+   "expected": "سرویس کلاس خاموش → 503 با پیام فارسی قابل‌فهم (fail-closed طراحی‌شده)؛ پس از فعال‌سازی: امضای webhook (401 بدون امضا) — در SE/DI جداگانه تست می‌شود",
+   "actual": "status=503 body={\"error\":\"سرویس کلاس هنوز توسط مدیر فعال نشده است.\"}",
+   "status": "PASS",
+   "evidence": "POST attendance/events"
+  },
+  {
+   "at": "2026-12-17T15:34:23.917Z",
+   "id": "TE-06",
+   "role": "teacher",
+   "title": "مشاهدهٔ وضعیت حضور (endpoint مشاهده)",
+   "expected": "پاسخ قابل‌فهم (200 یا خطای منطقی فارسی؛ نه 500)",
+   "actual": "view=403 body={\"error\":\"رزرو قطعی یا عضویت مدرس لازم است.\"}",
+   "status": "PASS",
+   "evidence": "GET attendance view"
+  },
+  {
+   "at": "2026-12-17T15:34:23.919Z",
+   "id": "TE-07",
+   "role": "teacher",
+   "title": "ترتیب گاردهای attendance/events (B-41-01)",
+   "expected": "وضعیت واقعی ثبت می‌شود: بدون فعال‌سازی = 503 قبل از بررسی امضا (ترتیب نامناسب ولی fail-closed؛ بدون نشت)",
+   "actual": "withSession=503 noSession=503 msg={\"error\":\"سرویس کلاس هنوز توسط مدیر فعال نشده است.\"}",
+   "status": "PASS",
+   "evidence": "ثبت رفتار برای 11-FINAL"
+  },
+  {
+   "at": "2026-12-17T15:34:23.922Z",
+   "id": "TE-08",
+   "role": "teacher",
+   "title": "محدودیت دسترسی به کلاس مدرس دیگر",
+   "expected": "404/403 (کلاس 1 متعلق به مدرس دیگر)",
+   "actual": "status=404 msg={\"error\":\"کلاس متعلق به پروفایل شما پیدا نشد.\"}",
+   "status": "PASS",
+   "evidence": "POST occurrences foreign class"
+  },
+  {
+   "at": "2026-12-17T15:34:23.929Z",
+   "id": "TE-09",
+   "role": "teacher",
+   "title": "خروج و ورود مجدد",
+   "expected": "200 و ورود مجدد موفق",
+   "actual": "logout=200 relogin=true",
+   "status": "PASS",
+   "evidence": "session"
+  },
+  {
+   "at": "2026-12-17T15:34:23.934Z",
+   "id": "PA-01",
+   "role": "parent",
+   "title": "ورود با حساب والد",
+   "expected": "200 role=parent",
+   "actual": "{\"id\":3,\"mobile\":\"09120000003\",\"name\":\"فاطمه احمدی\",\"role\":\"parent\",\"subtitle\":\"مادر هستی، پایه ششم\",\"letter\":\"ف\",\"created_at\":\"2026-12-17 15:33:03\"}",
+   "status": "PASS",
+   "evidence": "otp"
+  },
+  {
+   "at": "2026-12-17T15:34:23.936Z",
+   "id": "PA-06",
+   "role": "parent",
+   "title": "وضعیت بدون فرزند مرتبط",
+   "expected": "لیست دسترسی‌ها خالی یا بدون لینک فعال",
+   "actual": "status=200 activeLinks=0",
+   "status": "PASS",
+   "evidence": "GET /api/family"
+  },
+  {
+   "at": "2026-12-17T15:34:23.946Z",
+   "id": "PA-02",
+   "role": "parent",
+   "title": "مشاهده فرزند مرتبط (با دعوت واقعی)",
+   "expected": "دعوت دانشجو + پذیرش والد → لینک فعال",
+   "actual": "invite=201 accept=true",
+   "status": "PASS",
+   "evidence": "family invitations/accept"
+  },
+  {
+   "at": "2026-12-17T15:34:23.951Z",
+   "id": "PA-03",
+   "role": "parent",
+   "title": "اطلاعات و وضعیت آموزشی فرزند",
+   "expected": "200 با دادهٔ فرزند لینک‌شده",
+   "actual": "fam=200 student=200 sample={\"student\":{\"id\":1,\"name\":\"علی رضایی\"},\"scopes\":[\"reports\"],\"occurrences\":[],\"reports\":[]}",
+   "status": "PASS",
+   "evidence": "GET /api/parent/students/:id"
+  },
+  {
+   "at": "2026-12-17T15:34:23.951Z",
+   "id": "PA-04",
+   "role": "parent",
+   "title": "بررسی رزروها و برنامه",
+   "expected": "اطلاعات برنامه/رزروهای فرزند در دسترس (در payload دانش‌آموز یا family)",
+   "actual": "payload={\"student\":{\"id\":1,\"name\":\"علی رضایی\"},\"scopes\":[\"reports\"],\"occurrences\":[],\"reports\":[]}",
+   "status": "PASS",
+   "evidence": "same"
+  },
+  {
+   "at": "2026-12-17T15:34:23.954Z",
+   "id": "PA-05",
+   "role": "parent",
+   "title": "محدودیت دسترسی به سایر خانواده‌ها",
+   "expected": "403/404 برای فرزند غیرمرتبط و شناسهٔ ناموجود",
+   "actual": "otherStudent=404 bogus=404",
+   "status": "PASS",
+   "evidence": "IDOR probes"
+  },
+  {
+   "at": "2026-12-17T15:34:23.960Z",
+   "id": "PA-07",
+   "role": "parent",
+   "title": "خروج و ورود مجدد",
+   "expected": "200 + relogin",
+   "actual": "logout=200 relogin=true",
+   "status": "PASS",
+   "evidence": "session"
+  },
+  {
+   "at": "2026-12-17T15:34:23.966Z",
+   "id": "AD-01",
+   "role": "admin",
+   "title": "ورود با حساب مدیر",
+   "expected": "200 role=admin",
+   "actual": "{\"id\":10,\"mobile\":\"09120000000\",\"name\":\"مدیر نیمکت\",\"role\":\"admin\",\"subtitle\":\"مدیر محتوای سایت\",\"letter\":\"م\",\"created_at\":\"2026-12-17 15:33:03\"}",
+   "status": "PASS",
+   "evidence": "otp"
+  },
+  {
+   "at": "2026-12-17T15:34:23.971Z",
+   "id": "AD-02",
+   "role": "admin",
+   "title": "مشاهده داشبورد",
+   "expected": "analytics و readiness 200",
+   "actual": "analytics=200 readiness=200",
+   "status": "PASS",
+   "evidence": "GET admin analytics/readiness"
+  },
+  {
+   "at": "2026-12-17T15:34:23.974Z",
+   "id": "AD-03",
+   "role": "admin",
+   "title": "ایجاد کلاس/جلسه آزمایشی (ایجاد کلاس جدید در محصول API ندارد → معادل: ایجاد جلسه)",
+   "expected": "200 با شناسهٔ جلسهٔ جدید",
+   "actual": "createOcc=200 id=145 (کلاس‌سازی: NOT APPLICABLE — API ندارد)",
+   "status": "PASS",
+   "evidence": "POST /api/admin/teaching/occurrences"
+  },
+  {
+   "at": "2026-12-17T15:34:23.978Z",
+   "id": "AD-04",
+   "role": "admin",
+   "title": "تخصیص مدرس (اتصال مدرس به کلاس/تأیید حساب)",
+   "expected": "کلاس 6 به مدرس متصل و حساب مدرس approved",
+   "actual": "class6.teacher_id=2 applications=7",
+   "status": "PASS",
+   "evidence": "GET /api/admin/teaching"
+  },
+  {
+   "at": "2026-12-17T15:34:23.985Z",
+   "id": "AD-05",
+   "role": "admin",
+   "title": "بررسی دانشجویان و رزروها",
+   "expected": "payments ادمین 200؛ رزروها از مسیر مجاز قابل رؤیت",
+   "actual": "payments=200 studentBookings=200 n=0",
+   "status": "PASS",
+   "evidence": "GET admin payments"
+  },
+  {
+   "at": "2026-12-17T15:34:23.988Z",
+   "id": "AD-06",
+   "role": "admin",
+   "title": "تغییر ظرفیت کلاس",
+   "expected": "وجود مسیر تغییر ظرفیت",
+   "actual": "API ویرایش کلاس/ظرفیت/وضعیت کلاس در محصول وجود ندارد (کاتالوگ seed-محور)؛ PUT → 404",
+   "status": "NOT APPLICABLE",
+   "evidence": "capability probe → NOT APPLICABLE در گزارش"
+  },
+  {
+   "at": "2026-12-17T15:34:23.990Z",
+   "id": "AD-07",
+   "role": "admin",
+   "title": "تغییر وضعیت (جلسهٔ ایجادشده → لغو)",
+   "expected": "لغو جلسهٔ بدون رزرو فعال = 200",
+   "actual": "cancel=200",
+   "status": "PASS",
+   "evidence": "POST occurrences/:id/cancel"
+  },
+  {
+   "at": "2026-12-17T15:34:23.994Z",
+   "id": "AD-08",
+   "role": "admin",
+   "title": "مدیریت کاربران آزمایشی (مسیرهای موجود: درخواست‌ها/بن‌ها)",
+   "expected": "لیست درخواست‌ها و بن‌ها قابل خواندن",
+   "actual": "applications=7 bans=200",
+   "status": "PASS",
+   "evidence": "admin endpoints"
+  },
+  {
+   "at": "2026-12-17T15:34:23.996Z",
+   "id": "AD-09",
+   "role": "admin",
+   "title": "بررسی گزارش‌ها",
+   "expected": "analytics/audit 200",
+   "actual": "audit=200 analytics=200",
+   "status": "PASS",
+   "evidence": "GET admin audit"
+  },
+  {
+   "at": "2026-12-17T15:34:24.003Z",
+   "id": "AD-10",
+   "role": "admin",
+   "title": "بررسی دسترسی‌های مدیریتی",
+   "expected": "دانشجو روی مسیرهای ادمین 403",
+   "actual": "analytics=403 createOcc=403",
+   "status": "PASS",
+   "evidence": "role probes"
+  },
+  {
+   "at": "2026-12-17T15:34:24.010Z",
+   "id": "AD-11",
+   "role": "admin",
+   "title": "خروج و ورود مجدد",
+   "expected": "200 + relogin",
+   "actual": "logout=200 relogin=true",
+   "status": "PASS",
+   "evidence": "session"
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "summary": {
+  "PASS": 10
+ },
+ "results": [
+  {
+   "id": "UX-01",
+   "title": "عرضهای موبایل/دسکتاپ: بدون افقی اضافه",
+   "expected": "overflow ≤4px در 360 و 1280 برای صفحات کلیدی",
+   "actual": "/@360:overflow=0 | /classes@360:overflow=0 | /blog@360:overflow=0 | /faq@360:overflow=0 | /@1280:overflow=0 | /classes@1280:overflow=0 | /blog@1280:overflow=0 | /faq@1280:overflow=0",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:37:38.014Z"
+  },
+  {
+   "id": "UX-02",
+   "title": "RTL، اعداد فارسی، منطقهٔ زمانی",
+   "expected": "dir=rtl، lang=fa، اعداد فارسی دیده شوند",
+   "actual": "{\"dir\":\"rtl\",\"lang\":\"fa\",\"persianDigits\":true,\"tz\":\"Asia/Tehran\"}",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:37:38.760Z"
+  },
+  {
+   "id": "UX-03",
+   "title": "جلوگیری از ارسال دوباره با کلیک چندباره",
+   "expected": "حداکثر یک درخواست OTP با دو کلیک پشت سر؛ بدون 5xx",
+   "actual": "otpRequests=1 inputFound=true btnFound=true clicked=true",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:37:41.298Z"
+  },
+  {
+   "id": "UX-04",
+   "title": "قطع شبکه هنگام ناوبری سمت کاربر: پیام خطای قابل فهم، بدون stack trace",
+   "expected": "متن دوستانه فارسی یا boundary خطای Next؛ هیچ trace/کد داخلی",
+   "actual": "url=http://127.0.0.1:5173/blog friendly=true stack=false text=\"اتصال به نیمکت برقرار نیست\\n\\nاتصال اینترنت را بررسی و دوباره تلاش کنید. اطلاعات حساب، پرداخت و پیام‌های خصوصی برای استفادهٔ آفلاین ذخیره نمی‌شوند. هیچ \"",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:37:45.668Z"
+  },
+  {
+   "id": "UX-05",
+   "title": "refresh وسط صفحه، back، چند تب",
+   "expected": "بدون خرابی/صفحهٔ سفید؛ تب دوم مستقل رندر شود",
+   "actual": "reload=true back=http://127.0.0.1:5173/ tab2=true",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:37:48.203Z"
+  },
+  {
+   "id": "UX-06",
+   "title": "انقضای نشست در مرورگر",
+   "expected": "هدایت به ورود یا پیام فارسی؛ بدون trace",
+   "actual": "url=http://127.0.0.1:5173/profile stack=false text=\"پرش به محتوای اصلی\\nنیمکت\\nکلاس‌ها و اساتید\\nکلاس‌های گروهی\\nنیم‌چت\\nویژه والدین\\nمجله\\nورود / ثبت‌نام\\nاستاد شوید\\n۴۰۴\\n؟\\nخطای ۴۰\"",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:38:19.892Z"
+  },
+  {
+   "id": "UX-07",
+   "title": "حالت Empty (نتیجهٔ بدون مورد)",
+   "expected": "پیام/وضعیت خالی قابل فهم، نه صفحهٔ سفید",
+   "actual": "emptyMsg=true len=1251",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:38:51.175Z"
+  },
+  {
+   "id": "UX-08",
+   "title": "پیام خطای قابل فهم برای کد اشتباه",
+   "expected": "پیام فارسی مشخص؛ بدون trace",
+   "actual": "hasError=true stack=false submitted=true codeInput=true",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:39:24.886Z"
+  },
+  {
+   "id": "UX-09",
+   "title": "a11y پایه: alt تصاویر، نام دکمه‌ها، lang/dir",
+   "expected": "صفر تصویر بدون alt؛ صفر دکمهٔ بدون نام؛ lang=fa dir=rtl",
+   "actual": "{\"imgs\":11,\"noAlt\":0,\"btns\":37,\"emptyBtn\":0,\"lang\":\"fa\",\"dir\":\"rtl\"}",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:39:54.897Z"
+  },
+  {
+   "id": "UX-10",
+   "title": "شات‌های شواهد (screenshots)",
+   "expected": "حداقل ۱۲ شات در evidence/screenshots",
+   "actual": "files=16",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:43:02.516Z"
+  }
+ ],
+ "pageErrors": []
+}

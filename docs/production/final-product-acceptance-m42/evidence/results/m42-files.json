@@ -1,0 +1,92 @@
+{
+ "summary": {
+  "PASS": 8,
+  "BLOCKED": 1
+ },
+ "results": [
+  {
+   "id": "F-01",
+   "title": "آپلود جزوه معتبر بدون سرویس ClamAV",
+   "expected": "fail-closed: 503 با پیام قابل‌فهم فارسی؛ بدون ذخیرهٔ فایل؛ (خودِ اسکن = BLOCKED)",
+   "actual": "status=503 body={\"error\":\"اسکنر فایل فعال نیست؛ مدیر باید سرویس را متصل و آزمایش کند.\"}",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:14:05.795Z",
+   "scanItself": "BLOCKED — clamav غیرفعال"
+  },
+  {
+   "id": "F-02",
+   "title": "رد محتوای جعلی (محتوای HTML با نام/نوع ظاهری مجاز)",
+   "expected": "magic bytes → 415؛ content-type غیرمجاز هم رد شود؛ ذخیره نشود",
+   "actual": "htmlBytes=415({\"error\":\"فقط PDF، PNG و JPEG با محتوای معتبر پذیرفته می‌شوند.\"}) wrongContentType=413",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:14:05.802Z",
+   "note": "content-type=text/html به 413 با پیام «خالی یا بزرگ» می‌خورد — پیام برای عدم تطابق نوع کمی گمراه‌کننده (P3)"
+  },
+  {
+   "id": "F-03",
+   "title": "نام فایل مخرب (path traversal با / و \\)",
+   "expected": "400 و عدم پذیرش نام؛ هیچ فایلی ذخیره نشود",
+   "actual": "slash=400({\"error\":\"نام کوتاه و بدون مسیر برای فایل لازم است.\"}) backslash=400({\"error\":\"نام کوتاه و بدون مسیر برای فایل لازم است.\"})",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:14:05.806Z"
+  },
+  {
+   "id": "F-04",
+   "title": "نام نامعتبر: کاراکتر کنترلی و طول بیش از ۱۲۰",
+   "expected": "400 برای هر دو",
+   "actual": "ctrl=400 long=400",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:14:05.811Z"
+  },
+  {
+   "id": "F-05",
+   "title": "حجم بیش از سقف ۵۱۲KB",
+   "expected": "413 و عدم ذخیره",
+   "actual": "status=413 body={\"error\":\"حجم درخواست بیش از حد مجاز است.\",\"code\":\"TOO_LARGE\"}",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:14:05.817Z"
+  },
+  {
+   "id": "F-06",
+   "title": "کنترل دسترسی آپلود: دانشجو 403؛ جلسهٔ نامتعلق 404",
+   "expected": "هر دو رد شوند",
+   "actual": "student=403 wrongOcc=404",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:14:05.821Z"
+  },
+  {
+   "id": "F-07",
+   "title": "محدودهٔ دید دانشجوی بدون رزرو: فهرست جلسه/جزوه",
+   "expected": "404 برای جلسهٔ بدون رزرو؛ sessions فقط جلسات رزروشده (اینجا خالی)",
+   "actual": "materialsList=404(جلسه در دسترس نیست.) sessions=200 count=0",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:14:05.826Z"
+  },
+  {
+   "id": "F-08",
+   "title": "رسانهٔ ویرایشگر: آپلود PNG معتبر، سرویس‌دهی عمومی با nosniff، رد HTML، حذف، دید دانشجو",
+   "expected": "آپلود 2xx؛ GET با هدر nosniff؛ شناسهٔ نادرست 404؛ HTML → 4xx؛ حذف مسیر ندارد (404/405)؛ دانشجو 403",
+   "actual": "up=201 id=cb94bc0a-11e7-4979-81ba-649733f49c42 get=200 nosniff=nosniff wrong=404 htmlUp=400 del=404 stuList=403",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:14:05.837Z"
+  },
+  {
+   "id": "F-09",
+   "title": "دانلود جزوه با هدرهای attachment/nosniff/CSP و مجوز مالک",
+   "expected": "تست رفتار دانلود",
+   "actual": "بدون ClamAV هیچ جزوه‌ای قابل ایجاد نیست (F-01=503)؛ رکوردی برای دانلود وجود ندارد → مسیر مسدود",
+   "status": "BLOCKED",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:14:05.838Z",
+   "reason": "وابستگی ClamAV؛ کد GET /api/materials/:id/download بازبینی شد: auth + allowed() + attachment + nosniff + CSP sandbox"
+  }
+ ]
+}

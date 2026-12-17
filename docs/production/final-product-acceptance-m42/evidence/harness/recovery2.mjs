@@ -1,0 +1,21 @@
+// M42 — Recovery part 2: restored instance probes (R-04), called again after restart (R-05)
+import fs from 'node:fs';
+const B = process.env.PROBE_BASE || 'http://127.0.0.1:8004';
+const TAG = process.env.PROBE_TAG || 'first-boot';
+const { jar, login, api } = await import('/tmp/m42-tools/lib.mjs').then(m => ({ ...m, api: (mt, p, o = {}) => m.api(mt, p, { ...o, base: B }) }));
+const R = [];
+const health = await api('GET', '/api/health');
+const classes = await api('GET', '/api/classes');
+const admin = jar();
+const lg = await login('09120000000', admin);
+const payments = await api('GET', '/api/admin/payments', { j: admin });
+const earnings = await api('GET', '/api/admin/earnings', { j: admin });
+const bookingsN = await api('GET', '/api/bookings/mine', { j: admin });
+const blog = await api('GET', '/api/blog');
+const { execFileSync } = await import('node:child_process');
+const integ = execFileSync('node', ['-e', `const db=require('better-sqlite3')('/tmp/m42-restored/nimkat.db',{readonly:true});console.log(db.pragma('integrity_check',{simple:true}));console.log(db.prepare('SELECT COUNT(*) n FROM bookings').get().n);`], { cwd: '/home/user/nimkat/backend' }).toString().trim().split('\n');
+const ok = health.status === 200 && classes.status === 200 && lg.ok && payments.status === 200 && earnings.status === 200 && blog.status === 200 && integ[0] === 'ok';
+const rec = { id: `R-04R-${TAG}`, title: `نمونهٔ مسیرها روی دادهٔ بازیابی‌شده (${TAG})`, expected: 'health/classes/login/admin/blog 200؛ integrity ok؛ شمارش رزروها برابر', actual: `health=${health.status} classes=${classes.status}(${classes.json?.classes?.length || classes.json?.length || '?'} rows) login=${lg.ok} payments=${payments.status} earnings=${earnings.status} blog=${blog.status} integrity=${integ[0]} bookings=${integ[1]}`, status: ok ? 'PASS' : 'FAIL', commit: 'af36cf9', at: new Date().toISOString() };
+R.push(rec);
+console.log(`${rec.status}\t${rec.id}\t${rec.title}\n   ${rec.actual}`);
+fs.writeFileSync(`/tmp/m42-recovery2-${TAG}.json`, JSON.stringify({ results: R }, null, 1));

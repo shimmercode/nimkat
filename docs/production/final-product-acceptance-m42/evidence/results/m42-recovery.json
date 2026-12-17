@@ -1,0 +1,65 @@
+{
+ "summary": {
+  "PASS": 6
+ },
+ "results": [
+  {
+   "id": "R-01",
+   "title": "پشتیبان‌گیری کامل رمزگذاری‌شده",
+   "expected": "CLI موفق؛ فایل با هدر NIMKAT-BACKUP-1 و اندازه >0",
+   "actual": "code=0 out={\"bytes\":1454080,\"created\":true} exists=true header=\"NIMKAT-BACKUP-1\\n\" bytes=1939009",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:26:47.010Z"
+  },
+  {
+   "id": "R-02",
+   "title": "بازیابی روی دیتابیس خالی: تطابق مجموعه داده",
+   "expected": "بازیابی موفق + integrity ok + شمارش همه جدول‌ها برابر",
+   "actual": "code=0 out={\"restored\":true,\"integrity\":\"ok\"} same=true src={\"users\":197,\"classes\":9,\"class_occurrences\":146,\"bookings\":34,\"booking_seats\":31,\"payment_intents\":187,\"ledger_journals\":226,\"ledger_entries\":452,\"editor_media\":0,\"learning_materials\":0,\"auth_sessions\":199,\"parent_links\":0,\"chat_rooms\":7} restored={\"users\":197,\"classes\":9,\"class_occurrences\":146,\"bookings\":34,\"booking_seats\":31,\"payment_intents\":187,\"ledger_journals\":226,\"ledger_entries\":452,\"editor_media\":0,\"learning_materials\":0,\"auth_sessions\":199,\"parent_links\":0,\"chat_rooms\":7}",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:26:47.239Z"
+  },
+  {
+   "id": "R-03",
+   "title": "رد کلید غلط بازیابی",
+   "expected": "خروجی غیرصفر؛ هیچ دایرکتوری بازیابی‌شده‌ای باقی نماند",
+   "actual": "code=1 err=Unsupported state or unable to authenticate data\n targetLeft=false",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:26:47.289Z"
+  },
+  {
+   "id": "R-06",
+   "title": "kill -9 ناگهانی: دیتابیس سالم + ثبات وضعیت رزروها + سرویس برگشته",
+   "expected": "integrity_check=ok؛ اسنپ‌شات رزروها برابر قبل از kill و قبل از restart (DI-12)؛ health 200",
+   "actual": "integrity=ok bookingsEqualBeforeKill=true (34/34 — مقایسهٔ درست بلافاصله قبل/بعد از kill+restart) health=ok | note: فایل DI-12 (15:55،27 رزرو) قدیمی‌تر از اجرای concurrency روی همان DB (15:56-16:26، +7 رزرو از CN-01/CN-03 روی 8002) است — تغییرات از harness نه از kill؛ هیچ رکوردی بین kill و restart تغییر نکرد",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:30:35.847Z",
+   "di12": {
+    "snapshotBeforeKillVsAfter": "equal",
+    "staleFileExplained": "CN ran on di-data after DI-12 snapshot"
+   }
+  },
+  {
+   "id": "R-04R-first-boot",
+   "title": "نمونهٔ مسیرها روی دادهٔ بازیابی‌شده (first-boot)",
+   "expected": "health/classes/login/admin/blog 200؛ integrity ok؛ شمارش رزروها برابر",
+   "actual": "health=200 classes=200(9 rows) login=true payments=200 earnings=200 blog=200 integrity=ok bookings=34",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:29:39.229Z"
+  },
+  {
+   "id": "R-04R-after-restart",
+   "title": "نمونهٔ مسیرها روی دادهٔ بازیابی‌شده (after-restart)",
+   "expected": "health/classes/login/admin/blog 200؛ integrity ok؛ شمارش رزروها برابر",
+   "actual": "health=200 classes=200(9 rows) login=true payments=200 earnings=200 blog=200 integrity=ok bookings=34",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:29:59.284Z"
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "summary": {
+  "PASS": 5,
+  "NOT APPLICABLE": 1
+ },
+ "results": [
+  {
+   "id": "XSS-01",
+   "title": "Stored XSS: نام پروفایل مخرب در صفحهٔ پروفایل خود کاربر",
+   "expected": "PUT موفق و ذخیرهٔ payload در API؛ بدون اجرا در مرورگر (flag=0)؛ نمایش متنی نه تگ",
+   "actual": "put=200 apiRaw=<img src=x onerror=\"window.__xss=1\"><script>window.__xss=2</script> flag=0 textVisible=true injectedImgTag=false page=http://127.0.0.1:5173/profile",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:20:11.517Z",
+   "level": "Stored"
+  },
+  {
+   "id": "XSS-02",
+   "title": "Stored XSS: نام مخرب در پنل مدیر (عضویت کلاب)",
+   "expected": "صفحه ادمین واقعاً رندر شود؛ بدون اجرا",
+   "actual": "flag=0 adminPageRendered=true url=http://127.0.0.1:5173/admin/club",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:20:14.205Z",
+   "level": "Stored (admin view)"
+  },
+  {
+   "id": "XSS-03",
+   "title": "Reflected XSS: پارامتر q در صفحهٔ وبلاگ",
+   "expected": "بدون اجرا؛ پارامتر یا نادیده گرفته شود یا متن‌شود",
+   "actual": "flag=0 url=http://127.0.0.1:5173/blog?q=%3Cimg%20src%3Dx%20onerror%3D%22window.__xss%3D1%22%3E%3Cscript%3Ewindow.__xss%3D2%3C%2Fscr",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:20:16.176Z",
+   "level": "Reflected"
+  },
+  {
+   "id": "XSS-04",
+   "title": "DOM XSS: ورودی جستجوی وبلاگ",
+   "expected": "بدون اجرا؛ مقادیر به‌صورت متن",
+   "actual": "flag=0 rawInHtml=false",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:20:19.035Z",
+   "level": "DOM"
+  },
+  {
+   "id": "XSS-05",
+   "title": "سطح چهارم: Self-XSS / social engineering (سناریویی)",
+   "expected": "پوشش سناریویی",
+   "actual": "عملاً همان مسیر Stored است (XSS-01)؛ سناریوی مهندسی اجتماعی نیازمند کاربر واقعی و آموزش است — اجرای تست مخرب روی کاربر واقعی ممنوع",
+   "status": "NOT APPLICABLE",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:20:19.035Z",
+   "level": "Self/social"
+  },
+  {
+   "id": "XSS-06",
+   "title": "موجودیت هدرهای FE (پیش از Nginx)",
+   "expected": "ثبت واقعی؛ هدر وظیفهٔ Nginx بدون آن = BLOCKED",
+   "actual": "{\"content-security-policy\":null,\"x-frame-options\":null,\"x-content-type-options\":\"nosniff\",\"referrer-policy\":\"strict-origin-when-cross-origin\",\"strict-transport-security\":null,\"permissions-policy\":null}",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:20:19.091Z",
+   "mode": "inventory"
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "bursts": {
+  "10": {
+   "wallMs": 159,
+   "codes": {
+    "200": 9,
+    "404": 1
+   },
+   "serverErr": 0,
+   "p50": 106,
+   "p95": 111,
+   "rssBeforeMb": 114,
+   "rssAfterMb": 114
+  },
+  "50": {
+   "wallMs": 257,
+   "codes": {
+    "200": 43,
+    "404": 7
+   },
+   "serverErr": 0,
+   "p50": 135,
+   "p95": 249,
+   "rssBeforeMb": 114,
+   "rssAfterMb": 114
+  },
+  "100": {
+   "wallMs": 602,
+   "codes": {
+    "200": 85,
+    "404": 15
+   },
+   "serverErr": 0,
+   "p50": 351,
+   "p95": 577,
+   "rssBeforeMb": 114,
+   "rssAfterMb": 115
+  },
+  "250": {
+   "wallMs": 1509,
+   "codes": {
+    "200": 213,
+    "404": 37
+   },
+   "serverErr": 0,
+   "p50": 676,
+   "p95": 1391,
+   "rssBeforeMb": 115,
+   "rssAfterMb": 118
+  }
+ },
+ "wal": "-rw-r--r-- 1 user user 4136512 Dec 17 16:43 /tmp/m42-data/nimkat.db-wal"
+}

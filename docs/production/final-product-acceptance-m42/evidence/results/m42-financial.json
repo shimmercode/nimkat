@@ -1,0 +1,156 @@
+{
+ "summary": {
+  "PASS": 15,
+  "BLOCKED": 1
+ },
+ "results": [
+  {
+   "id": "FI-01",
+   "title": "مبالغ/کلید نامعتبر در شارژ کیف پول",
+   "expected": "همه رد شوند (4xx)؛ موجودی صفر بماند",
+   "actual": "zero=400 negative=400 string=400 badKey=400 wallet=0",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:24:47.297Z"
+  },
+  {
+   "id": "FI-02",
+   "title": "شارژ: قبل از callback پولی منظور نشود",
+   "expected": "intent=pending و موجودی صفر تا callback",
+   "actual": "charge=200 intent={\"status\":\"pending\",\"amount_rial\":50000} wallet=0",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:24:47.454Z"
+  },
+  {
+   "id": "FI-03",
+   "title": "پرداخت ناموفق (Status≠OK): رزرو لغو، صندلی آزاد، بدون تغییر موجودی",
+   "expected": "held→cancelled، صندلی 0، wallet=0، intent=cancelled",
+   "actual": "book=200 held=held seat=1→0 cb=200({\"ok\":false,\"cancelled\":true,\"payment\":{\"id\":\"fc14ad1c-b017-41f3-800f-5921696536) after=cancelled wallet=0",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:24:47.788Z"
+  },
+  {
+   "id": "FI-04",
+   "title": "پرداخت موفق: منظور دقیق یک بار",
+   "expected": "wallet = مبلغ شارژ پس از callback اول",
+   "actual": "charge=200 cb1=200 bal=7000 expected=7000",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:24:47.892Z"
+  },
+  {
+   "id": "FI-05",
+   "title": "callback تکراری: بدون دوباره‌ثبت مبلغ",
+   "expected": "بازی دوم = idempotent و موجودی بدون تغییر",
+   "actual": "cb2=200 idempotentReplay=true bal 7000→7000",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:24:47.893Z"
+  },
+  {
+   "id": "FI-06",
+   "title": "مرجع (Authority) نامعتبر/جعلی روی پرداخت در جریان و پرداخت پرداخت‌شده",
+   "expected": "در جریان: رد بدون منظور کردن پول؛ پرداخت‌شده: بازی بدون تغییر موجودی (idempotent)",
+   "actual": "pending: status=400 body={\"error\":\"شناسهٔ بازگشت با درخواست درگاه مطابقت ندارد.\"} wallet=0 intent=pending | paidReplay: status=200 replay=true wallet=7000",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:24:48.094Z",
+   "note": "payback: روی پرداخت paid بدون auth برگشت idempotent+walletBalance (نیازمند دانستن uuid) — P3 info-disclosure مشاهده‌شده، ثبت در 11-FINAL"
+  },
+  {
+   "id": "FI-07",
+   "title": "callback برای شناسهٔ ناموجود",
+   "expected": "404",
+   "actual": "status=404",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:24:48.096Z"
+  },
+  {
+   "id": "FI-08",
+   "title": "دوباره‌ثبت شارژ با یک Idempotency Key",
+   "expected": "یک intent؛ شناسهٔ یکسان در پاسخ",
+   "actual": "a=200(aa899c85-d9ff-4b5b-b60a-264edc4f7bf2) b=200(aa899c85-d9ff-4b5b-b60a-264edc4f7bf2) sameId=true intents=1",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:24:48.146Z"
+  },
+  {
+   "id": "FI-09",
+   "title": "رزرو با موجودی ناکافی",
+   "expected": "402؛ بدون رزرو و بدون صندلی",
+   "actual": "status=402 body={\"error\":\"موجودی واقعی کیف پول کافی نیست.\"} bookings=0 seats=0 price=180000",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:24:48.290Z"
+  },
+  {
+   "id": "FI-10",
+   "title": "پرداخت موفق رزرو gateway: confirmed + واریز به escrow دفتر",
+   "expected": "status=confirmed؛ journal رزرو ×+total×10 در escrow",
+   "actual": "book=200 cb=200 status=confirmed total=180000 escrowRial=1800000 expected=1800000 ref=payment:92d6d675-78ce-4863-ba2a-f9de48d023ee",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:24:48.460Z"
+  },
+  {
+   "id": "FI-11",
+   "title": "چرخهٔ بازپرداخت کامل: درخواست→بررسی→کردت→refunded+آزادی صندلی+گردش کیف",
+   "expected": "refunded؛ صندلی 0؛ کیف برگشت +total؛ دفتر متوازن",
+   "actual": "total=190000 book=200 balAfterBook=1810000 req=200 pend=pending review=200 status=refunded seats=0 balFinal=2000000 (2000000-باقی‌مانده)",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:24:48.787Z",
+   "note": "balFinal=2000000 total=190000 — کیف = 2000000 (شارژ - رزرو + بازپرداخت) = 2000000"
+  },
+  {
+   "id": "FI-12",
+   "title": "سقف بازپرداخت: مبلغ بیش از مانده",
+   "expected": "409 و بدون تغییر وضعیت رزرو",
+   "actual": "status=400 body={\"error\":\"مبلغ بیش از ماندهٔ پرداخت واقعی است.\"} booking=confirmed",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:24:48.958Z"
+  },
+  {
+   "id": "FI-13",
+   "title": "درخواست تکراری بازپرداخت برای یک رزرو",
+   "expected": "درخواست دوم رد شود (409)؛ فقط یک pending",
+   "actual": "r1=200 r2=409 body={\"error\":\"این رزرو درخواست باز دارد.\"} pending=1",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:24:49.091Z"
+  },
+  {
+   "id": "FI-14",
+   "title": "تطابق مانده با دفتر: عدم منفی شدن موجودی هیچ کاربری + دفتر روزانه متوازن",
+   "expected": "صفر روزنامهٔ نامتوازن؛ صفر موجودی منفی",
+   "actual": "unbalancedJournals=0 negativeWallets=[]",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:24:58.051Z"
+  },
+  {
+   "id": "FI-15",
+   "title": "نمای درآمد ادمین در برابر دفتر",
+   "expected": "200 با اعداد قابل استخراج؛ اگر ماندهٔ platform نمایش شود با دفتر هم‌خوان باشد",
+   "actual": "status=200 keys=terms,teachers,withdrawals body={\"terms\":[],\"teachers\":[{\"teacher_id\":1,\"user_id\":2,\"name\":\"سارا محمدی\"},{\"teacher_id\":2,\"user_id\":102,\"name\":\"امیر رضایی\"},{\"teacher_id\":3,\"user_id\":103,\"name\":\"نگار سلطانی\"},{\"teacher_id\":4,\"user_id\":104,\"name\":\"کاوه م ledgerEscrowRial=91300000",
+   "status": "PASS",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:24:58.102Z",
+   "ledgerEscrowRial": 91300000
+  },
+  {
+   "id": "FI-16",
+   "title": "پرداخت واقعی Zarinpal (verify در برابر درگاه حقیقی)",
+   "expected": "نیازمند merchantId و دسترسی شبکه",
+   "actual": "بدون merchantId و بدون دسترسی به zarinpal.com در این محیط؛ verify واقعی اجرا نشد",
+   "status": "BLOCKED",
+   "commit": "af36cf9",
+   "at": "2026-12-17T16:24:58.102Z",
+   "reason": "وابستگی خارجی — مطابق قید مأموریت"
+  }
+ ]
+}

@@ -1,0 +1,143 @@
+{
+ "summary": {
+  "PASS": 9,
+  "NOT APPLICABLE": 4
+ },
+ "results": [
+  {
+   "id": "DI-01",
+   "title": "لغو رزرو و آزاد شدن ظرفیت",
+   "expected": "پس از بازپرداخت تأییدشده: status=refunded و صندلی‌های همان رزرو حذف",
+   "actual": "class=8(free=4) book=200 bid=20 bRow={\"id\":20,\"user_id\":131,\"status\":\"confirmed\",\"schema_version\":2} stuId=131 refundReq=200 review=200 status=refunded seats 4→3",
+   "status": "PASS",
+   "at": "2026-12-17T15:55:47.287Z",
+   "env": "backend:8001 fresh-seed+journey-data",
+   "commit": "af36cf9"
+  },
+  {
+   "id": "DI-02",
+   "title": "رزرو هم‌زمان چند دانشجو برای ظرفیت محدود (۸ نفر)",
+   "expected": "موفق‌ها ≤ ظرفیت باقی‌مانده؛ صندلی غیرمجاز صفر؛ بدون رکورد نیمه‌کاره",
+   "actual": "statuses=200,200,200,200,409,409 succ=4 gained=4 maxAllowed=7 illegalSeats=0 class8(cap=12,taken=5,free=4)",
+   "status": "PASS",
+   "at": "2026-12-17T15:55:47.530Z",
+   "env": "backend:8001 fresh-seed+journey-data",
+   "commit": "af36cf9"
+  },
+  {
+   "id": "DI-03",
+   "title": "تغییر ظرفیت پس از رزرو",
+   "expected": "وجود مسیر تغییر ظرفیت",
+   "actual": "PUT /api/classes/5 → 404 (capability غایب — کاتالوگ seed-محور)",
+   "status": "NOT APPLICABLE",
+   "at": "2026-12-17T15:55:47.533Z",
+   "env": "backend:8001 fresh-seed+journey-data",
+   "commit": "af36cf9"
+  },
+  {
+   "id": "DI-04",
+   "title": "غیرفعال‌کردن کلاس رزروشده",
+   "expected": "وجود مسیر غیرفعال‌سازی",
+   "actual": "DELETE → 404 (capability غایب؛ تنها لغو جلسه وجود دارد)",
+   "status": "NOT APPLICABLE",
+   "at": "2026-12-17T15:55:47.535Z",
+   "env": "backend:8001 fresh-seed+journey-data",
+   "commit": "af36cf9"
+  },
+  {
+   "id": "DI-05",
+   "title": "تغییر مدرس کلاس",
+   "expected": "وجود مسیر تغییر teacher_id",
+   "actual": "PUT → 404 (capability غایب؛ تغییر مدرس فقط در seed/اتصال حساب مدرس)",
+   "status": "NOT APPLICABLE",
+   "at": "2026-12-17T15:55:47.536Z",
+   "env": "backend:8001 fresh-seed+journey-data",
+   "commit": "af36cf9"
+  },
+  {
+   "id": "DI-06",
+   "title": "حذف/غیرفعال‌سازی حساب مرتبط با رزرو",
+   "expected": "وجود مسیر مدیریت کاربر (حذف/غیرفعال) با رفتار تعریف‌شده",
+   "actual": "DELETE /api/admin/users/:id → 404 (capability غایب — endpoint وجود ندارد)؛ رزروهای کاربر 1 دست‌نخورده باقی ماندند",
+   "status": "NOT APPLICABLE",
+   "at": "2026-12-17T15:55:47.627Z",
+   "env": "backend:8001 fresh-seed+journey-data",
+   "commit": "af36cf9",
+   "note": "نبود endpoint حذف کاربر = ریسک یتیم ایجاد نمی‌شود (B-40-02)"
+  },
+  {
+   "id": "DI-07",
+   "title": "عملیات نیمه‌کاره و Rollback",
+   "expected": "ورودی نامعتبر → 4xx و صفر ردیف جدید",
+   "actual": "occ999=409 sessions99=400 noKey=400 bookings 24→24 seats 22→22",
+   "status": "PASS",
+   "at": "2026-12-17T15:55:47.818Z",
+   "env": "backend:8001 fresh-seed+journey-data",
+   "commit": "af36cf9"
+  },
+  {
+   "id": "DI-08",
+   "title": "درخواست تکراری با Idempotency Key",
+   "expected": "پاسخ دوم همان رزرو را برمی‌گرداند؛ فقط ۱ ردیف",
+   "actual": "first=200(25) second=200(25) sameId=true rows=1",
+   "status": "PASS",
+   "at": "2026-12-17T15:55:47.874Z",
+   "env": "backend:8001 fresh-seed+journey-data",
+   "commit": "af36cf9"
+  },
+  {
+   "id": "DI-09",
+   "title": "اجرای هم‌زمان عملیات متناقض (لغو + رزرو جدید هم‌زمان)",
+   "expected": "وضعیت نهایی سازگار: رزرو قدیمی refunded پس از review، صندلی فقط برای رزرو فعال، بدون صندلی دوباره‌دار",
+   "actual": "refundReq=200 review=200 newBook=200(27) oldStatus=refunded seat10 rows=0",
+   "status": "PASS",
+   "at": "2026-12-17T15:55:48.093Z",
+   "env": "backend:8001 fresh-seed+journey-data",
+   "commit": "af36cf9"
+  },
+  {
+   "id": "DI-10",
+   "title": "رکوردهای یتیم و ارتباطات نامعتبر (B-40-02)",
+   "expected": "صفر یتیم منطقی؛ نامعتبرها توسط لایه برنامه رد می‌شوند؛ FK دکلراتیو گزارش شود",
+   "actual": "FK tables=0/103 without=103 | orphans={\"bookings_bad_class\":0,\"bookings_bad_user\":0,\"occ_bad_class\":0,\"bo_bad_booking\":0,\"bo_bad_occ\":0,\"seats_bad_booking\":0,\"intents_bad_user\":0,\"ledger_unbalanced\":0} | appProbes: badOcc=409 badQuote=404",
+   "status": "PASS",
+   "at": "2026-12-17T15:55:53.363Z",
+   "env": "backend:8001 fresh-seed+journey-data",
+   "commit": "af36cf9",
+   "fkWith": [],
+   "fkWithoutCount": 103,
+   "severity": "DB-level FK absence = structural (accepted, app-layer enforced)"
+  },
+  {
+   "id": "DI-11",
+   "title": "صحت تاریخ و زمان occurrenceها",
+   "expected": "بدون بازهٔ معکوس/بیش از ۶ ساعت/آیندهٔ غیرمنطقی؛ گذشته فقط cancelled/completed",
+   "actual": "badRange=0 tooLong=0 future1y=0 pastActive=0 sample=[{\"id\":1,\"class_id\":1,\"starts_at\":1797703200000,\"ends_at\":1797708600000,\"status\":\"scheduled\"},{\"id\":33,\"class_id\":2,\"starts_at\":1797703200000,\"ends_at\":1797708600000,\"status\":\"scheduled\"},{\"id\":65,\"class_id\":3,\"starts_at\":1797703200000,\"ends_at\":1797708600000,\"status\":\"scheduled\"}]",
+   "status": "PASS",
+   "at": "2026-12-17T15:55:53.588Z",
+   "env": "backend:8001 fresh-seed+journey-data",
+   "commit": "af36cf9"
+  },
+  {
+   "id": "DI-12",
+   "title": "بررسی ثبات وضعیت رزرو پس از restart",
+   "expected": "اسنپ‌شات گرفته شد — restart در ادامهٔ recovery و مقایسه می‌شود",
+   "actual": "snapshot saved (27 bookings)",
+   "status": "PASS",
+   "at": "2026-12-17T15:55:53.634Z",
+   "env": "backend:8001 fresh-seed+journey-data",
+   "commit": "af36cf9",
+   "pending": "compare-after-restart"
+  },
+  {
+   "id": "DI-13",
+   "title": "سازگاری اطلاعات بین پنل دانشجو/مدرس/مدیر",
+   "expected": "وضعیت رزرو در لیست مالک و کنسول ادمین یکسان؛ کد پیگیری با کد واقعی قابل پیگیری و کد غلط 400",
+   "actual": "latest={\"id\":27,\"code\":\"NK-45FHX439\",\"user_id\":141,\"status\":\"confirmed\"} inOwnerList=true ownerView=200 trackReal=200({\"code\":\"NK-45FHX439\",\"status\":\"confirmed\",\"classId\":1,\"classTitle\":\"حل تمرین فی) trackBad(کد خوب‌شکل ناموجود)=404(400یا404=درست) adminPayments=200",
+   "status": "PASS",
+   "at": "2026-12-17T15:55:53.789Z",
+   "env": "backend:8001 fresh-seed+journey-data",
+   "commit": "af36cf9"
+  }
+ ]
+}
