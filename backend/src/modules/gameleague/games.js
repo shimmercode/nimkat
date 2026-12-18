@@ -6,7 +6,7 @@ const rndInt=n=>crypto.randomInt(n);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rndInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 
-const FA_ALPHABET='ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی';
+const FA_ALPHABET='آابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی'; // + آ (کلمه‌ای مانند «آسمان» در فهرست هست)
 const WORDS=[
  {w:'کتاب',h:'همراه همیشگی دانش‌آموز'},{w:'مدرسه',h:'جایی که زنگ دارد'},
  {w:'ستاره',h:'در آسمان شب می‌درخشد'},{w:'دریا',h:'پر از موج و ماهی'},
@@ -53,7 +53,7 @@ const DUEL_BANK=[
 function genMemory(d){
  const pairs=d.pairs,deck=shuffle([...Array(pairs).fill(0).map((_,i)=>i%SYMBOLS.length),...Array(pairs).fill(0).map((_,i)=>i%SYMBOLS.length)]);
  // NOTE: deck is server state only — never sent to the client (client renders hidden cards).
- return {pairs,deck};
+ return {pairs,deck,open:[],matched:[],moves:[]};
 }
 function genReaction(d){return {rounds:d.rounds,windowMs:d.windowMs||2500,targetMs:d.targetMs};}
 function genPuzzle(d){
@@ -69,12 +69,12 @@ function genPuzzle(d){
 function genWord(d){
  const pool=WORDS.filter(x=>x.w.length>=d.len[0]&&x.w.length<=d.len[1]);
  const pick=pool[rndInt(pool.length)];
- return {word:pick.w,hint:pick.h,maxWrong:d.maxWrong};
+ return {word:pick.w,hint:pick.h,maxWrong:d.maxWrong,guesses:[]};
 }
 function genLogic(d){
  const secret=[];const used=new Set();
  while(secret.length<d.len){const c=rndInt(d.colors);if(!used.has(c)){used.add(c);secret.push(c);}}
- return {colors:d.colors,len:d.len,maxTries:d.maxTries,secret};
+ return {colors:d.colors,len:d.len,maxTries:d.maxTries,secret,tries:[]};
 }
 function genMath(d){
  const problems=[];
@@ -288,11 +288,30 @@ const VALIDATE={memory:valMemory,reaction:valReaction,puzzle:valPuzzle,word:valW
 const ADVENTURE_VALIDATE={math:valMath,pattern:valPattern,word:valWord,logic:valLogic};
 
 function clientView(gameId,state){
- if(gameId==='memory')return {pairs:state.pairs,cardCount:state.deck.length};
+ if(gameId==='memory'){
+  const open=state.open||[],matched=state.matched||[],faces={};
+  for(const i of [...matched,...open])faces[i]=state.deck[i];
+  return {pairs:state.pairs,cardCount:state.deck.length,open,matched,faces,movesUsed:(state.moves||[]).length};
+ }
  if(gameId==='reaction')return {rounds:state.rounds,windowMs:state.windowMs,targetMs:state.targetMs};
  if(gameId==='puzzle')return {n:state.n,initial:state.initial};
- if(gameId==='word')return {hint:state.hint,len:[...state.word].length,maxWrong:state.maxWrong,alphabet:FA_ALPHABET};
- if(gameId==='logic')return {colors:state.colors,len:state.len,maxTries:state.maxTries};
+ if(gameId==='word'){
+  const guesses=state.guesses||[],word=[...state.word],revealed=[],used=new Set();
+  let wrong=0,solved=false;
+  for(const g of guesses){
+   used.add(g);
+   if(word.includes(g))word.forEach((ch,i)=>{if(ch===g&&!revealed.includes(i))revealed.push(i);});
+   else wrong++;
+   if(wrong>state.maxWrong)break;
+  }
+  solved=word.every((ch,i)=>revealed.includes(i));
+  const board=[...state.word].map((ch,i)=>revealed.includes(i)?ch:null);
+  return {hint:state.hint,len:[...state.word].length,maxWrong:state.maxWrong,alphabet:FA_ALPHABET,guesses,revealed,board,wrongCount:wrong,solved};
+ }
+ if(gameId==='logic'){
+  const tries=(state.tries||[]).map(t=>({code:t,hits:t.filter((v,i)=>v===state.secret[i]).length}));
+  return {colors:state.colors,len:state.len,maxTries:state.maxTries,tries};
+ }
  if(gameId==='math')return {problems:state.problems.map(p=>({a:p.a,b:p.b,op:p.op}))};
  if(gameId==='maze')return {size:state.size,open:state.open,start:state.start,end:state.end};
  if(gameId==='pattern')return {questions:state.questions.map(q=>q.type==='seq'?{type:'seq',seq:q.seq,options:q.options}:{type:'diff',row1:q.row1,row2:q.row2})};

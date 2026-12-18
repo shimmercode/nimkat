@@ -2,7 +2,7 @@
 // seasons/leagues, challenges, duels and fraud controls. Reuses the existing club
 // loyalty ledger (points/coins) and payments journal (real wallet) — no new currency.
 const crypto=require('node:crypto');
-const {GAMES,GENERATE,VALIDATE,ADVENTURE_VALIDATE,clientView,valAdventureStage,DUEL_BANK,shuffle,clamp}=require('./games');
+const {GAMES,GENERATE,VALIDATE,ADVENTURE_VALIDATE,clientView,valAdventureStage,DUEL_BANK,shuffle,clamp,FA_ALPHABET}=require('./games');
 const {period,dateKey,fail}=require('../club/engine');
 
 const dayMs=86400000;
@@ -162,6 +162,11 @@ function gameLeagueModule(app,dependencies){
   if(!diff)fail('درجهٔ دشواری نامعتبر است.',404);
   // prechecks run OUTSIDE the transaction so the rate-limit fraud flag persists on failure
   expireStale(uid);
+  // شروع بازیِ جدید، بازیِ تمام‌نشدهٔ قبلیِ همین بازیکن را (در بازی دیگر) رها می‌کند
+  // تا دانش‌آموز پس از خروج از یک بازی، پشت دیوار «یک بازی دیگر تمام کن» گیر نکند.
+  // (شروع دوبارهٔ همان بازی همچنان 409 است — نگه‌داشته شدن یک نشست فعال برای همان بازی
+  //  در تست ضدتقلب NGL تأیید شده و از دوباره‌کاری هم‌زمان جلوگیری می‌کند.)
+  db.prepare("UPDATE game_sessions SET status='abandoned',closed_at=? WHERE user_id=? AND status='active' AND game_id!=?").run(now(),uid,gameId);
   const active=db.prepare("SELECT COUNT(*) n FROM game_sessions WHERE user_id=? AND status='active'").get(uid).n;
   if(active>=cfg.fraud.maxActiveSessions)fail('یک بازی دیگر را تمام کن تا بعدی را شروع کنی.',409);
   const hourAgo=now()-3600000;
@@ -234,7 +239,13 @@ function gameLeagueModule(app,dependencies){
    if(s.status!=='active')fail('این جلسه قبلاً تمام شده است.',409);
    const diff=GAMES[s.game_id].difficulties[s.difficulty];
    const state=JSON.parse(s.state);
-   const r=VALIDATE[s.game_id](diff,state,answer);
+   // بازی‌های تعاملی (حافظه/کلمه/منطق) حرکات را حین بازی ضبط کرده‌اند؛
+   // نتیجهٔ نهایی از تاریخچهٔ سرور خوانده می‌شود تا «کاوش بدون ثبت» امتیاز ندهد.
+   let ans=answer;
+   if(s.game_id==='memory'&&state.moves?.length)ans={moves:state.moves};
+   else if(s.game_id==='word'&&state.guesses?.length)ans={guesses:state.guesses};
+   else if(s.game_id==='logic'&&state.tries?.length)ans={tries:state.tries};
+   const r=VALIDATE[s.game_id](diff,state,ans);
    if(r.invalid)fail(r.invalid,400);
    return closeSession(s,r.won?'won':'lost',r.accuracy,r.detail||'');
   })();
@@ -247,7 +258,11 @@ function gameLeagueModule(app,dependencies){
    if(s.status!=='active')fail('این جلسه قبلاً تمام شده است.',409);
    const state=JSON.parse(s.state);
    if(index!==s.stage_index)fail('ترتیب مراحل رعایت نشده است.',409);
-   const r=ADVENTURE_VALIDATE[state.stages[index].type](null,state.stages[index],answer);
+   const st=state.stages[index];
+   let ans=answer;
+   if(st.type==='word'&&st.guesses?.length)ans={guesses:st.guesses};
+   else if(st.type==='logic'&&st.tries?.length)ans={tries:st.tries};
+   const r=ADVENTURE_VALIDATE[st.type](null,st,ans);
    if(r.invalid)fail(r.invalid,400);
    if(r.won){
     const next=index+1;
@@ -259,6 +274,10 @@ function gameLeagueModule(app,dependencies){
     return {stage:next,lives:s.lives,stageResult:'correct',next:clientView(state.stages[next].type,state.stages[next])};
    }
    const lives=(s.lives??0)-1;
+   // تلاش ناموفق مرحله: پیشرفت حدس/کاوش همان مرحله پاک می‌شود تا تلاش بعدی
+   // (با همان محتوا) واقعاً قابل‌حل بماند؛ وگرنه حلقهٔ باخت غیرقابل‌عبور می‌شد.
+   if(st.type==='word')st.guesses=[];
+   if(st.type==='logic')st.tries=[];
    if(lives<=0){
     const res=closeSession(s,'lost',index/state.stages.length,`بعد از ${index} مرحله تمام شد`);
     return {...res,stage:index,lives:0,stageResult:'wrong'};
@@ -267,12 +286,22 @@ function gameLeagueModule(app,dependencies){
    return {stage:index,lives,stageResult:'wrong',next:clientView(state.stages[index].type,state.stages[index])};
   })();
  }
+ function exitSession(uid,sid){
+  const s=db.prepare('SELECT * FROM game_sessions WHERE id=?').get(sid);
+  if(!s||s.user_id!==uid)fail('نشست بازی پیدا نشد.',404);
+  if(s.status!=='active')return {exited:true,status:s.status};
+  db.prepare("UPDATE game_sessions SET status='abandoned',closed_at=? WHERE id=? AND status='active'").run(now(),sid);
+  emit(uid);
+  return {exited:true,status:'abandoned'};
+ }
  function sessionView(uid,sid){
   const s=loadSession(uid,sid);
   if(s.status!=='active')return {sessionId:s.id,status:s.status,outcome:s.status,score:s.final_score};
   const state=JSON.parse(s.state);
+  const diff=GAMES[s.game_id].difficulties[s.difficulty];
   return {sessionId:s.id,status:'active',gameId:s.game_id,difficulty:s.difficulty,mode:s.mode,stageIndex:s.stage_index,lives:s.lives,
-   view:clientView(s.game_id,state),deadline:s.expires_at,rules:GAMES[s.game_id].rules};
+   view:clientView(s.game_id,state),deadline:s.expires_at,startedAt:s.started_at,rules:GAMES[s.game_id].rules,
+   minDurationMs:diff.minDurationMs,timeLimitMs:diff.timeLimitMs};
  }
 
  // ── history / catalog ──────────────────────────────────────────────────────
@@ -291,6 +320,79 @@ function gameLeagueModule(app,dependencies){
    season:seasonInfo(uid),challenges:challengesFor(uid),
    duel:{active:db.prepare("SELECT id FROM game_duels WHERE (challenger_id=? OR opponent_id=?) AND state='active' AND expires_at>?").get(uid,uid,now())?.id||null,
      queued:!!db.prepare('SELECT 1 FROM game_duel_queue WHERE user_id=?').get(uid)}};
+ }
+
+ // ── interactive actions (NGL-04): memory flip · word guess · logic probe ──
+ // این اکشن‌ها بازی را «واقعاً بازی‌پذیر» می‌کنند بدون افشای رمز سرور:
+ // حافظه: خانه فقط با flip دوتایی آشکار می‌شود و هر تلاش در state.moves ثبت می‌شود.
+ // کلمه/منطق: بازخورد هر حدس/تلاش از سرور می‌آید و لیست نهایی از همین ثبت‌ها ساخته می‌شود.
+ function precheckAction(s){
+  // اکشن‌های تعاملی مشمول حداقل زمان نیستند (آن فقط برای submit نهایی است)
+  // و با mode جلسه کاری ندارند؛ فقط فعال بودن و انقضا.
+  if(s.status!=='active')fail('این جلسه دیگر فعال نیست.',409);
+  if(now()>s.expires_at){db.prepare("UPDATE game_sessions SET status='expired',closed_at=? WHERE id=?").run(now(),s.id);fail('زمان جلسه تمام شد.',409);}
+ }
+ function sessionAction(uid,sid,op,body){
+  studentOnly(uid);
+  precheckAction(loadSession(uid,sid));
+  return db.transaction(()=>{
+   const s=loadSession(uid,sid);
+   if(s.status!=='active')fail('این جلسه دیگر فعال نیست.',409);
+   const state=JSON.parse(s.state);
+   const isStage=s.mode==='stages';
+   const target=isStage?state.stages[s.stage_index]:state;
+   const kind=isStage?target.type:s.game_id;
+   const save=()=>db.prepare('UPDATE game_sessions SET state=? WHERE id=?').run(JSON.stringify(state),s.id);
+   const viewOf=()=>isStage
+    ? {stageIndex:s.stage_index,lives:s.lives,total:state.stages.length,stagePoints:state.stagePoints,view:clientView(target.type,target)}
+    : {view:clientView(s.game_id,state)};
+
+   if(op==='flip'||op==='close'){
+    if(s.game_id!=='memory'||isStage)fail('این عمل برای این بازی نیست.',400);
+    state.open=state.open||[];state.matched=state.matched||[];state.moves=state.moves||[];
+    if(op==='close'||body.close===true){state.open=[];save();return {...viewOf(),flip:{open:[],matched:state.matched,movesUsed:state.moves.length}};}
+    const idx=Number(body.index);
+    if(!Number.isInteger(idx)||idx<0||idx>=state.deck.length)fail('خانهٔ نامعتبر است.',400);
+    if(state.matched.includes(idx))fail('این خانه قبلاً پیدا شده است.',409);
+    if(state.open.includes(idx))fail('این خانه همین حالا باز است.',409);
+    if(state.open.length===0){state.open=[idx];save();
+     return {...viewOf(),flip:{open:[...state.open],faces:{[idx]:state.deck[idx]},matched:state.matched,movesUsed:state.moves.length,hit:null,pair:null,allMatched:false}};}
+    if(state.moves.length>=state.pairs*4)fail('سقف حرکات تمام شد؛ نتیجه را ثبت کن.',409);
+    const [a,b]=[...state.open,idx];
+    state.moves.push([a,b]);state.open=[];
+    const hit=state.deck[a]===state.deck[b];
+    if(hit)state.matched.push(a,b);
+    save();
+    return {...viewOf(),flip:{open:[],faces:{[a]:state.deck[a],[b]:state.deck[b]},matched:state.matched,movesUsed:state.moves.length,hit,pair:[a,b],allMatched:state.matched.length===state.deck.length}};
+   }
+
+   if(op==='guess'){
+    if(kind!=='word')fail('این عمل برای این بازی نیست.',400);
+    const letter=String(body.letter||'');
+    if([...letter].length!==1||!FA_ALPHABET.includes(letter))fail('فقط حروف فارسی مجاز است.',400);
+    target.guesses=target.guesses||[];
+    if(target.guesses.includes(letter))fail('این حرف قبلاً زده شده است.',409);
+    if(target.guesses.length>=[...target.word].length+target.maxWrong+3)fail('سقف حدس تمام شد؛ نتیجه را ثبت کن.',409);
+    target.guesses.push(letter);save();
+    const positions=target.word.split('').map((ch,i)=>ch===letter?i:-1).filter(i=>i>=0);
+    const wrongCount=target.guesses.filter(g=>!target.word.includes(g)).length;
+    const solved=[...new Set([...target.word])].every(ch=>target.guesses.includes(ch));
+    return {...viewOf(),guess:{letter,positions,wrong:positions.length===0,wrongCount,solved,lost:wrongCount>target.maxWrong}};
+   }
+
+   if(op==='probe'){
+    if(kind!=='logic')fail('این عمل برای این بازی نیست.',400);
+    const code=Array.isArray(body.code)?body.code.map(Number):null;
+    if(!code||code.length!==target.len||!code.every(x=>Number.isInteger(x)&&x>=0&&x<target.colors))fail('کد واردشده نامعتبر است.',400);
+    target.tries=target.tries||[];
+    if(target.tries.length>=target.maxTries)fail('سقف تلاش تمام شد؛ نتیجه را ثبت کن.',409);
+    target.tries.push(code);save();
+    const hits=code.filter((v,i)=>v===target.secret[i]).length;
+    return {...viewOf(),probe:{code,hits,won:hits===target.len,triesUsed:target.tries.length,maxTries:target.maxTries}};
+   }
+
+   fail('عمل ناشناخته است.',400);
+  })();
  }
 
  // ── challenge claim ────────────────────────────────────────────────────────
@@ -491,8 +593,10 @@ function gameLeagueModule(app,dependencies){
  app.post('/api/games/season/reward/claim',auth,safe((req,res)=>res.json({claim:claimSeasonReward(req.user.id,req.body?.idempotencyKey)})));
  app.post('/api/games/:gameId/start',auth,safe((req,res)=>res.json({session:start(req.user.id,req.params.gameId,String(req.body?.difficulty||'easy'))})));
  app.get('/api/games/session/:sid',auth,safe((req,res)=>res.json(sessionView(req.user.id,req.params.sid))));
+ app.post('/api/games/session/:sid/exit',auth,safe((req,res)=>res.json(exitSession(req.user.id,req.params.sid))));
  app.post('/api/games/session/:sid/submit',auth,safe((req,res)=>res.json({result:submitOnce(req.user.id,req.params.sid,req.body||{})})));
  app.post('/api/games/session/:sid/stage',auth,safe((req,res)=>res.json({result:submitStage(req.user.id,req.params.sid,Number(req.body?.index),req.body?.answer||{})})));
+ app.post('/api/games/session/:sid/action',auth,safe((req,res)=>res.json(sessionAction(req.user.id,req.params.sid,String(req.body?.op||''),req.body||{}))));
  app.post('/api/games/duels/queue',auth,safe((req,res)=>res.json(queueOrChallenge(req.user.id,Number(req.body?.opponentId)||null))));
  app.get('/api/games/duels/:id',auth,safe((req,res)=>res.json(duelProgress(req.user.id,req.params.id))));
  app.post('/api/games/duels/:id/answer',auth,safe((req,res)=>res.json(answerDuel(req.user.id,req.params.id,Number(req.body?.questionIndex),Number(req.body?.answer)))));

@@ -124,6 +124,30 @@ test('NGL anti-cheat: too-fast submit is rejected AND the fraud flag survives th
  assert.equal(r2.data.result.outcome,'won');
 });
 
+test('NGL-04 exit: leaving a session lets the student start the next game',async t=>{
+ const f=await fixture(t);
+ // explicit exit closes the active session (no result/award) → same game can restart
+ const a=await f.req('/games/memory/start',{difficulty:'easy'});
+ assert.equal(a.status,200);
+ const sid=a.data.session.sessionId;
+ assert.equal((await f.req(`/games/session/${sid}/exit`,{})).status,200);
+ assert.equal(f.db.prepare('SELECT status FROM game_sessions WHERE id=?').get(sid).status,'abandoned');
+ assert.equal((await f.req('/games/memory/start',{difficulty:'easy'})).status,200);
+ // same-game restart while active stays blocked (anti-farm)
+ assert.equal((await f.req('/games/memory/start',{difficulty:'easy'})).status,409);
+ // starting a DIFFERENT game abandons the unfinished previous one automatically
+ const active=db => db;
+ const cur=f.db.prepare("SELECT id FROM game_sessions WHERE status='active'").get();
+ const sid2=cur.id;
+ const c=await f.req('/games/math/start',{difficulty:'easy'});
+ assert.equal(c.status,200);
+ assert.equal(f.db.prepare('SELECT status FROM game_sessions WHERE id=?').get(sid2).status,'abandoned');
+ // abandoned sessions never pay out
+ assert.equal(f.db.prepare('SELECT COUNT(*) n FROM game_results WHERE session_id=?').get(sid2).n,0);
+ // exit on a closed session is idempotent
+ assert.equal((await f.req(`/games/session/${sid2}/exit`,{})).status,200);
+});
+
 test('NGL anti-cheat: expiry, invalid answers and rate limits',async t=>{
  const f=await fixture(t);
  // expiry
@@ -178,7 +202,7 @@ test('NGL validators replay real mechanics for math/puzzle/word/logic/maze/react
  // BFS over states to find solution (small n)
  const key=a=>a.join(',');
  const q=[[st.initial,[]]],seen=new Set([key(st.initial)]);let sol=null;
- while(q.length&&q.length<200000){const [cur,path]=q.shift();
+ while(q.length&&seen.size<300000){const [cur,path]=q.shift();
   if(cur.every((v,i)=>v===goal[i])){sol=path;break;}
   const z=cur.indexOf(0),r0=Math.floor(z/n),c0=z%n;
   for(const [dr,dc,d] of [[-1,0,0],[0,1,1],[1,0,2],[0,-1,3]]){
@@ -186,7 +210,8 @@ test('NGL validators replay real mechanics for math/puzzle/word/logic/maze/react
    const t2=[...cur];t2[z]=t2[nr*n+nc];t2[nr*n+nc]=0;
    if(!seen.has(key(t2))){seen.add(key(t2));q.push([t2,[...path,d]]);}
   }}
- assert.ok(sol&&sol.length>0,'solver found a path');
+ // اگر scramble به‌طور تصادفی به هدف برگشته باشد، مسیر خالی هم پیروزی است
+ assert.ok(sol,'solver found a path');
  f.advance(9000);
  r=await f.req(`/games/session/${sid}/submit`,{moves:sol});
  assert.equal(r.data.result.outcome,'won');
@@ -482,4 +507,105 @@ test('NGL student profile alias feeds the leaderboard; other students see only a
  const raw=JSON.stringify(s.data);
  assert.ok(!raw.includes('09120000001'),'no phone numbers in leaderboard');
  assert.ok(!raw.includes('شاگرد یک'),'no real names in leaderboard');
+});
+
+test('NGL interactive actions: memory flips reveal progressively, word/logic give live feedback, recorded history decides the result',async(t)=>{
+  const f=await fixture(t);
+  const FA='ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی';
+
+  /* ---- memory: flip endpoint cycle, no deck leak, server history decides ---- */
+  const m=await f.req('/games/memory/start',{difficulty:'easy'});
+  assert.equal(m.status,200);
+  const msid=m.data.session.sessionId;
+  const mst=f.stateOf(msid);
+  const bySym={}; mst.deck.forEach((sym,i)=>{(bySym[sym]=bySym[sym]||[]).push(i);});
+  assert.equal(Object.keys(bySym).length,mst.pairs);
+  // first flip reveals exactly one face; deck itself never appears in any view
+  let r=await f.req(`/games/session/${msid}/action`,{op:'flip',index:mst.deck.findIndex((_,i)=>i===0)});
+  assert.equal(r.status,200);
+  assert.equal(r.data.view.deck,undefined,'deck must never leak');
+  assert.equal(r.data.flip.open.length,1);
+  r=await f.req(`/games/session/${msid}/action`,{op:'close'});
+  assert.equal(r.status,200);
+  // mismatching pair: server records the attempt (hit:false) — no score inflation by hiding it
+  const syms=Object.keys(bySym);
+  const [a0,b0]=[bySym[syms[0]][0],bySym[syms[1]][0]];
+  await f.req(`/games/session/${msid}/action`,{op:'flip',index:a0});
+  r=await f.req(`/games/session/${msid}/action`,{op:'flip',index:b0});
+  assert.equal(r.data.flip.hit,false,'mismatch recorded');
+  assert.equal(r.data.flip.movesUsed,1);
+  await f.req(`/games/session/${msid}/action`,{op:'close'});
+  // solve everything through flips
+  for(const sym of syms){
+    for(const idx of bySym[sym]){
+      if(r.data.flip?.matched?.includes(idx))continue;
+      const fr=await f.req(`/games/session/${msid}/action`,{op:'flip',index:idx});
+      if(fr.status===200&&fr.data.flip) r=fr;
+    }
+  }
+  assert.equal(r.data.flip.allMatched,true,'all pairs matched via endpoint');
+  // matched cards are visible (faces) but pair-ids/answers stay server-side
+  const gv=await f.req(`/games/session/${msid}`);
+  assert.equal(gv.data.view.deck,undefined);
+  assert.equal(gv.data.view.matched.length,mst.deck.length);
+  assert.ok(Object.keys(gv.data.view.faces).length===mst.deck.length);
+  f.advance(9000);
+  // submit with EMPTY moves → result must come from recorded flip history
+  const ms=await f.req(`/games/session/${msid}/submit`,{moves:[]});
+  assert.equal(ms.status,200);
+  assert.equal(ms.data.result.outcome,'won','server replay of recorded moves wins');
+
+  /* ---- word: per-guess feedback, then submit uses recorded guesses ---- */
+  const w=await f.req('/games/word/start',{difficulty:'easy'});
+  const wsid=w.data.session.sessionId;
+  const wst=f.stateOf(wsid);
+  const word=[...wst.word];
+  const inWord=[...new Set(word)][0];
+  const wrongCh=[...FA].find(ch=>!wst.word.includes(ch));
+  r=await f.req(`/games/session/${wsid}/action`,{op:'guess',letter:inWord});
+  assert.equal(r.status,200);
+  assert.ok(r.data.guess.positions.length>0,'in-word letter reveals positions');
+  assert.equal(r.data.guess.wrong,false);
+  r=await f.req(`/games/session/${wsid}/action`,{op:'guess',letter:wrongCh});
+  assert.equal(r.data.guess.wrong,true);
+  assert.equal(r.data.guess.wrongCount,1);
+  assert.equal(r.data.guess.solved,false);
+  // duplicate guess rejected
+  const dup=await f.req(`/games/session/${wsid}/action`,{op:'guess',letter:wrongCh});
+  assert.equal(dup.status,409);
+  // guess remaining letters until solved
+  for(const ch of [...new Set(word)]){
+    if(ch===inWord)continue;
+    const gr=await f.req(`/games/session/${wsid}/action`,{op:'guess',letter:ch});
+    if(gr.status!==200)fail('guess failed: '+JSON.stringify(gr.data));
+    r=gr;
+  }
+  assert.equal(r.data.guess.solved,true,'word solved through feedback loop');
+  f.advance(7000);
+  const ws=await f.req(`/games/session/${wsid}/submit`,{});
+  assert.equal(ws.status,200);
+  assert.equal(ws.data.result.outcome,'won','submit without guesses uses recorded history');
+
+  /* ---- logic: probe feedback, secret never exposed, submit uses tries ---- */
+  const l=await f.req('/games/logic/start',{difficulty:'easy'});
+  const lsid=l.data.session.sessionId;
+  const lst=f.stateOf(lsid);
+  const wrongCode=lst.secret.map((v,i)=>i===0?(v+1)%lst.colors:v);
+  r=await f.req(`/games/session/${lsid}/action`,{op:'probe',code:wrongCode});
+  assert.equal(r.status,200);
+  assert.ok(r.data.probe.hits<lst.len||lst.len===1);
+  const lv=await f.req(`/games/session/${lsid}`);
+  assert.equal(lv.data.view.secret,undefined,'secret never in view');
+  assert.equal(lv.data.view.tries.length,1);
+  r=await f.req(`/games/session/${lsid}/action`,{op:'probe',code:lst.secret});
+  assert.equal(r.data.probe.won,true);
+  assert.equal(r.data.probe.hits,lst.len);
+  f.advance(9000);
+  const ls=await f.req(`/games/session/${lsid}/submit`,{});
+  assert.equal(ls.status,200);
+  assert.equal(ls.data.result.outcome,'won','submit without tries uses recorded probes');
+
+  /* ---- action guards: unknown op + wrong game ---- */
+  const bad=await f.req(`/games/session/${wsid}/action`,{op:'flip',index:0});
+  assert.equal(bad.status,409,'closed session rejects actions');
 });

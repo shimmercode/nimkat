@@ -30,6 +30,7 @@ export default function GameDetail() {
     if (starting) return;
     setStarting(true);
     try {
+      if (game.mode === 'duel') { navigate('/league/duel'); return; }
       const d = await api(`/games/${game.id}/start`, { method: 'POST', body: { difficulty } });
       navigate(`/league/play/${d.session.sessionId}`);
     } catch (e) {
