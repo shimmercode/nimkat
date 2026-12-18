@@ -63,6 +63,7 @@ earnings=require('./modules/commerce/earnings').earningsModule(app,{db,auth,requ
 require('./modules/commerce/shop').shopModule(app,{db,auth,requireRole,settings,finance});
 const friendly=require('./modules/commerce/friendly').friendlyModule(app,{db,auth,requireRole,settings,finance,scheduling,capture:earnings.capture,onConfirmed:chat.ensureClassRoom});
 const commerceJobs=setInterval(()=>{try{friendly.expire();earnings.settle();}catch(e){console.error('commerce job failed',e.message);}},60000);commerceJobs.unref();
+require('./modules/gameleague').gameLeagueModule(app,{db,auth,requireRole,settings,finance,events,club});
 
 require('./modules/education/availability').availabilityModule(app,{db});
 require('./modules/education/reviews').reviewsModule(app,{db,auth,requireRole,settings});
