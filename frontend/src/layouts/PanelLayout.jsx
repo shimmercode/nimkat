@@ -101,6 +101,7 @@ const ADMIN_NAV = [
       { to: '/admin/earnings', label: 'تسویه و برداشت اساتید', icon: IconWallet },
       { to: '/admin/shop', label: 'فروشگاه و مرجوعی', icon: IconGift },
       { to: '/admin/club', label: 'نیمکت کلاب', icon: IconCoins },
+      { to: '/admin/games', label: 'لیگ بازی', icon: IconPlay },
       { to: '/editor/home', label: 'ویرایشگر صفحات', icon: IconFile },
     ],
   },
