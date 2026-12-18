@@ -121,7 +121,7 @@ function gameLeagueModule(app,dependencies){
   return {key,name:seasonName(now()),endsInMs:msToMonthEnd(now()),enabled:cfg.enabled,
    tiers:cfg.season.tiers.map(t=>({...t})),tier:tierOf(cfg,myScore),myScore,rank:me?me.rank:null,total:all.length,
    rewards:cfg.season.rewards,
-   top:all.slice(0,50).map(r=>({rank:r.rank,alias:r.alias,points:r.points,isMe:r.uid===uid})),
+   top:all.slice(0,50).map(r=>({rank:r.rank,alias:r.alias,points:r.points,isMe:r.uid===uid,tier:tierOf(cfg,r.points)})),
    closed:db.prepare('SELECT key,name,closed_at FROM game_seasons WHERE closed_at IS NOT NULL ORDER BY key DESC LIMIT 6').all()};
  }
 

@@ -7,7 +7,7 @@ import { faNum, faPrice } from '../utils/fa.js';
 import {
   IconBench, IconSearch, IconBell, IconHome, IconBook, IconChat, IconChart,
   IconWallet, IconFile, IconCap, IconCrown, IconHeadset, IconUser, IconLogout,
-  IconCalendar, IconChevronDown, IconStar, IconBulb, IconUsers, IconGift, IconCoins,
+  IconCalendar, IconChevronDown, IconStar, IconBulb, IconUsers, IconGift, IconCoins, IconPlay,
 } from '../components/icons.jsx';
 
 const STUDENT_NAV = [
@@ -20,6 +20,8 @@ const STUDENT_NAV = [
       { to: '/panel/calendar', label: 'کلاس‌های من', icon: IconBook, badge: '۲' },
       { to: '/panel/chat', label: 'نیم‌چت', icon: IconChat, badge: '۵' },
       { to: '/panel/reports', label: 'گزارش تحصیلی', icon: IconChart },
+      /* NGL: ورود به جهان بازی (لیگ نیمکت) — مسیر مستقل /league */
+      { to: '/league', label: 'لیگ بازی', icon: IconPlay },
     ],
   },
   {
