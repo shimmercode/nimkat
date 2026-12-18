@@ -59,6 +59,7 @@ export function MemoryGame({ s }) {
   const flip = async (i) => {
     if (s.busy || holding || matched.includes(i) || open.includes(i)) return;
     const d = await s.act('flip', { index: i });
+    if (!d) return; // network error already toasted
     const f = d.flip;
     if (f && f.hit === false && f.pair) {
       setHolding(f.pair); setFlash('miss');
@@ -328,7 +329,7 @@ export function LogicGame({ s }) {
     }
   }, [won, lost, s.minRemaining]); // eslint-disable-line
 
-  const probe = async () => { if (code.length === len && !s.busy) { await s.act('probe', { code }); setCode([]); } };
+  const probe = async () => { if (code.length === len && !s.busy) { const d = await s.act('probe', { code }); if (d == null) return; setCode([]); } };
   const PALETTE = ['#7c5cff', '#22d3ee', '#a3e635', '#fb923c', '#f472b6', '#fbbf24', '#fb7185', '#34d399'];
 
   return (

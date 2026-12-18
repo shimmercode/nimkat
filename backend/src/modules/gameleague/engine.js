@@ -548,13 +548,28 @@ function gameLeagueModule(app,dependencies){
   for(const uid of [d.challenger_id,d.opponent_id]){
    const won=winner===uid,tie=winner===null;
    const g=cfg.games.duel;
-   const points=won?Math.round(g.basePoints):Math.round(g.basePoints*0.3);
-   const coins=won?g.coins:0;
-   if(db.prepare('SELECT 1 FROM game_awards WHERE session_id=?').get(`duel:${d.id}:${uid}`))continue;
-   const key=ensureSeason(now());
-   db.prepare('INSERT INTO game_awards(session_id,user_id,season_key,points,coins,wallet_rial,created_at) VALUES(?,?,?,?,?,?,?)')
-    .run(`duel:${d.id}:${uid}`,uid,key,points,coins,0,now());
-   club.post(uid,`duel:${d.id}:${uid}`,won?'برد در دوئل دانشی':tie?'دوئل مساوی':'شرکت در دوئل دانشی',coins,points);
+   const sid=`duel:${d.id}:${uid}`;
+   // history row (NGL-07): a duel must appear in the student's history like every
+   // other game — game_results was never written for duels before.
+   if(!db.prepare('SELECT 1 FROM game_results WHERE session_id=?').get(sid)){
+    const right=db.prepare('SELECT COUNT(*) n FROM game_duel_answers WHERE duel_id=? AND user_id=? AND correct=1').get(d.id,uid).n;
+    const score=uid===d.challenger_id?sA:sB;
+    db.prepare('INSERT INTO game_results(session_id,user_id,game_id,difficulty,outcome,score,accuracy,duration_ms,detail,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
+     .run(sid,uid,'duel','easy',won?'won':tie?'draw':'lost',score,right/questions.length,
+       Math.max(0,now()-d.started_at),`نتیجهٔ دوئل ${sA} بر ${sB}`,now());
+   }
+   if(db.prepare('SELECT 1 FROM game_awards WHERE session_id=?').get(sid))continue;
+   // same daily-cap policy as awardFor: anti-farm applies to duel points too
+   const dayS=dayStart(now());
+   const daySum=db.prepare('SELECT COALESCE(SUM(points),0) s FROM game_awards WHERE user_id=? AND created_at>=?').get(uid,dayS).s;
+   const remain=Math.max(0,cfg.dailyPointsCap-daySum);
+   const points=Math.min(won?Math.round(g.basePoints):Math.round(g.basePoints*0.3),remain);
+   if(points>0){
+    const key=ensureSeason(now());
+    db.prepare('INSERT INTO game_awards(session_id,user_id,season_key,points,coins,wallet_rial,created_at) VALUES(?,?,?,?,?,?,?)')
+     .run(sid,uid,key,points,won?g.coins:0,0,now());
+    club.post(uid,sid,won?'برد در دوئل دانشی':tie?'دوئل مساوی':'شرکت در دوئل دانشی',won?g.coins:0,points);
+   }
    club.ingest(uid,won?'game.won':'game.completed',`duel:${d.id}`);
    emit(uid);
   }

@@ -2,6 +2,7 @@
 /* Play session hook (NGL-04): load view, countdown, actions, submit, result. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../../api.js';
+import { toast } from '../../../utils/toast.js';
 
 export function useSession(sessionId) {
   const [session, setSession] = useState(null);   // active session payload
@@ -40,6 +41,11 @@ export function useSession(sessionId) {
       const d = await api(`/games/session/${sessionId}/action`, { method: 'POST', body: { op, ...body } });
       setSession((s) => (s ? { ...s, ...pickView(d) } : s));
       return d;
+    } catch (e) {
+      // NGL-07: a dropped connection must surface to the player, not die as an
+      // unhandled rejection with no feedback. Callers get null and bail out.
+      toast(e.message || 'ارتباط با سرور برقرار نشد؛ اتصال اینترنت را بررسی و دوباره تلاش کنید.', 'err');
+      return null;
     } finally { setBusy(false); }
   }, [sessionId]);
 
@@ -67,6 +73,9 @@ export function useSession(sessionId) {
         setSession(null);
       }
       return payload;
+    } catch (e) {
+      toast(e.message || 'ثبت پاسخ ممکن نشد؛ اتصال را بررسی و دوباره تلاش کنید.', 'err');
+      return null;
     } finally { setBusy(false); }
   }, [sessionId]);
 

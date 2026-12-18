@@ -429,6 +429,33 @@ test('NGL duels: queue match, ordered timed answers, server-decided winner and s
   const did2=q3.data.duelId;f.advance(1600);
   assert.equal((await f.req(`/games/duels/${did2}/answer`,{questionIndex:2,answer:0},1)).status,409);
  }
+ // NGL-07: duel shows up in the student's history like every other game
+ const hW=f.db.prepare('SELECT outcome,score,accuracy FROM game_results WHERE session_id=?').get(`duel:${did}:1`);
+ const hL=f.db.prepare('SELECT outcome FROM game_results WHERE session_id=?').get(`duel:${did}:5`);
+ assert.equal(hW.outcome,'won');
+ assert.equal(hL.outcome,'lost');
+ assert.equal(hW.score,p.data.mine.score);
+ const histW=await f.req('/games/history',null,1);
+ assert.equal(histW.data.history[0].game_id,'duel');
+ assert.equal(histW.data.history[0].gameName,'دوئل دانشی');
+ // NGL-07: daily cap applies to duel awards too (fresh duel with cap=0 → no payout,
+ // but the history rows must still exist)
+ f.gupdate(c=>{c.dailyPointsCap=0;});
+ const qa=await f.req('/games/duels/queue',{},1);
+ const qb=await f.req('/games/duels/queue',{},5);
+ if(qa.data.duelId&&qb.data.duelId&&qa.data.duelId===qb.data.duelId){
+  const did3=qa.data.duelId;
+  const qs3=JSON.parse(f.db.prepare('SELECT questions FROM game_duels WHERE id=?').get(did3).questions);
+  for(let i=0;i<qs3.length;i++){
+   f.advance(1600);
+   await f.req(`/games/duels/${did3}/answer`,{questionIndex:i,answer:qs3[i].a},1);
+   f.advance(100);
+   await f.req(`/games/duels/${did3}/answer`,{questionIndex:i,answer:qs3[i].a},5);
+  }
+  assert.equal(f.db.prepare('SELECT state FROM game_duels WHERE id=?').get(did3).state,'finished');
+  assert.equal(f.db.prepare('SELECT COUNT(*) n FROM game_awards WHERE session_id LIKE ?').get(`duel:${did3}:%`).n,0,'capped duel pays nothing');
+  assert.equal(f.db.prepare('SELECT COUNT(*) n FROM game_results WHERE session_id LIKE ?').get(`duel:${did3}:%`).n,2,'history rows exist even when capped');
+ }
 });
 
 test('NGL admin: config lock, toggles, stats, suspects and audit',async t=>{
