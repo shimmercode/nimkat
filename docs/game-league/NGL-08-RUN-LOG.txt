@@ -1,0 +1,107 @@
+[PASS] login/student-A :: panel-reached :: mobile=0912***001
+[PASS] baseline/fresh-db :: zero-prior-state :: {"points":0,"coins":0,"history":0} dbResults=0
+[PASS] phase/login :: section :: completed
+[PASS] games/memory :: server-result :: {"outcome":"won","score":53,"accuracy":0.67,"detail":"4 جفت از 4","reward":{"points":53,"coins":5,"capped":false},"timeMs":6058}
+[PASS] games/memory :: db-game_results :: {"session_id":"28d1e70e-54e6-429b-a61b-8364d26200f5","game_id":"memory","difficulty":"easy","outcome":"won","score":53,"accuracy":0.6666666666666666,"duration_ms":6050}
+[PASS] games/memory :: session-status :: {"status":"won","game_id":"memory"}
+[PASS] games/memory :: db-game_awards+ledger :: awards={"session_id":"28d1e70e-54e6-429b-a61b-8364d26200f5","points":53,"coins":5,"season_key":"1405-09"} ledger={"source":"game:28d1e70e-54e6-429b-a61b-8364d26200f5","coins":5,"points":53,"balance_after":5}
+[PASS] games/memory :: metrics :: before={"points":0,"coins":0,"history":0} after={"points":53,"coins":5,"history":1}
+[PASS] phase/game-memory :: section :: completed
+[PASS] games/reaction :: server-result :: {"outcome":"won","score":56,"accuracy":1,"detail":"5 واکنش سریع از 5","reward":{"points":56,"coins":5,"capped":false},"timeMs":13618}
+[PASS] games/reaction :: db-game_results :: {"session_id":"f39d5a8b-b786-4f3d-ab46-0f034acdad67","game_id":"reaction","difficulty":"easy","outcome":"won","score":56,"accuracy":1,"duration_ms":13612}
+[PASS] games/reaction :: session-status :: {"status":"won","game_id":"reaction"}
+[PASS] games/reaction :: db-game_awards+ledger :: awards={"session_id":"f39d5a8b-b786-4f3d-ab46-0f034acdad67","points":56,"coins":5,"season_key":"1405-09"} ledger={"source":"game:f39d5a8b-b786-4f3d-ab46-0f034acdad67","coins":5,"points":56,"balance_after":10}
+[PASS] games/reaction :: metrics :: before={"points":53,"coins":5,"history":1} after={"points":109,"coins":10,"history":2}
+[PASS] phase/game-reaction :: section :: completed
+[PASS] games/puzzle :: server-result :: {"outcome":"won","score":59,"accuracy":1,"detail":"چیدمان هدف ساخته شد","reward":{"points":59,"coins":5,"capped":false},"timeMs":8135}
+[PASS] games/puzzle :: db-game_results :: {"session_id":"1e2d9188-02c4-44a0-9496-83244bdf21af","game_id":"puzzle","difficulty":"easy","outcome":"won","score":59,"accuracy":1,"duration_ms":8129}
+[PASS] games/puzzle :: session-status :: {"status":"won","game_id":"puzzle"}
+[PASS] games/puzzle :: db-game_awards+ledger :: awards={"session_id":"1e2d9188-02c4-44a0-9496-83244bdf21af","points":59,"coins":5,"season_key":"1405-09"} ledger={"source":"game:1e2d9188-02c4-44a0-9496-83244bdf21af","coins":5,"points":59,"balance_after":15}
+[PASS] games/puzzle :: metrics :: before={"points":109,"coins":10,"history":2} after={"points":168,"coins":15,"history":3}
+[PASS] phase/game-puzzle :: section :: completed
+[PASS] games/word :: server-result :: {"outcome":"won","score":59,"accuracy":1,"detail":"کلمه کشف شد","reward":{"points":59,"coins":5,"capped":false},"timeMs":5050}
+[PASS] games/word :: db-game_results :: {"session_id":"1e2745a0-c768-4391-a901-8b96525ae178","game_id":"word","difficulty":"easy","outcome":"won","score":59,"accuracy":1,"duration_ms":5045}
+[PASS] games/word :: session-status :: {"status":"won","game_id":"word"}
+[PASS] games/word :: db-game_awards+ledger :: awards={"session_id":"1e2745a0-c768-4391-a901-8b96525ae178","points":59,"coins":5,"season_key":"1405-09"} ledger={"source":"game:1e2745a0-c768-4391-a901-8b96525ae178","coins":5,"points":59,"balance_after":20}
+[PASS] games/word :: metrics :: before={"points":168,"coins":15,"history":3} after={"points":227,"coins":20,"history":4}
+[PASS] phase/game-word :: section :: completed
+[PASS] games/logic :: solver-trace :: [{"guess":"0000","hits":0,"triesUsed":1,"left":625},{"guess":"1111","hits":1,"triesUsed":2,"left":256},{"guess":"1222","hits":1,"triesUsed":3,"left":99},{"guess":"2123","hits":0,"triesUsed":4,"left":42},{"guess":"1334","hits":0,"triesUsed":5,"left":15},{"guess":"3241","hits":0,"triesUsed":6,"left":4},{"guess":"4412","hits":3,"triesUsed":7,"left":2},{"guess":"4512","hits":4,"triesUsed":8,"left":1}]
+[PASS] games/logic :: server-result :: {"outcome":"won","score":45,"accuracy":0.2,"detail":"در تلاش 8 کشف شد","reward":{"points":45,"coins":5,"capped":false},"timeMs":8058}
+[PASS] games/logic :: db-game_results :: {"session_id":"45c89dbc-7aef-44f7-89df-fe55d9054613","game_id":"logic","difficulty":"easy","outcome":"won","score":45,"accuracy":0.2,"duration_ms":8053}
+[PASS] games/logic :: session-status :: {"status":"won","game_id":"logic"}
+[PASS] games/logic :: db-game_awards+ledger :: awards={"session_id":"45c89dbc-7aef-44f7-89df-fe55d9054613","points":45,"coins":5,"season_key":"1405-09"} ledger={"source":"game:45c89dbc-7aef-44f7-89df-fe55d9054613","coins":5,"points":45,"balance_after":25}
+[PASS] games/logic :: metrics :: before={"points":227,"coins":20,"history":4} after={"points":272,"coins":25,"history":5}
+[PASS] phase/game-logic :: section :: completed
+[PASS] games/math :: server-result :: {"outcome":"won","score":58,"accuracy":1,"detail":"8 پاسخ درست از 8","reward":{"points":58,"coins":5,"capped":false},"timeMs":8147}
+[PASS] games/math :: db-game_results :: {"session_id":"b73beea8-1931-4bb6-9df1-263d89e3f323","game_id":"math","difficulty":"easy","outcome":"won","score":58,"accuracy":1,"duration_ms":8140}
+[PASS] games/math :: session-status :: {"status":"won","game_id":"math"}
+[PASS] games/math :: db-game_awards+ledger :: awards={"session_id":"b73beea8-1931-4bb6-9df1-263d89e3f323","points":58,"coins":5,"season_key":"1405-09"} ledger={"source":"game:b73beea8-1931-4bb6-9df1-263d89e3f323","coins":5,"points":58,"balance_after":30}
+[PASS] games/math :: metrics :: before={"points":272,"coins":25,"history":5} after={"points":330,"coins":30,"history":6}
+[PASS] phase/game-math :: section :: completed
+[PASS] games/maze :: server-result :: {"outcome":"won","score":58,"accuracy":0.97,"detail":"مسیر 29 خانه‌ای (بهینه: 28)","reward":{"points":58,"coins":5,"capped":false},"timeMs":6202}
+[PASS] games/maze :: db-game_results :: {"session_id":"f32560b7-55e0-4689-890b-24b6275bda66","game_id":"maze","difficulty":"easy","outcome":"won","score":58,"accuracy":0.9655172413793104,"duration_ms":6197}
+[PASS] games/maze :: session-status :: {"status":"won","game_id":"maze"}
+[PASS] games/maze :: db-game_awards+ledger :: awards={"session_id":"f32560b7-55e0-4689-890b-24b6275bda66","points":58,"coins":5,"season_key":"1405-09"} ledger={"source":"game:f32560b7-55e0-4689-890b-24b6275bda66","coins":5,"points":58,"balance_after":35}
+[PASS] games/maze :: metrics :: before={"points":330,"coins":30,"history":6} after={"points":388,"coins":35,"history":7}
+[PASS] phase/game-maze :: section :: completed
+[PASS] games/pattern :: server-result :: {"outcome":"won","score":59,"accuracy":1,"detail":"5 الگوی درست از 5","reward":{"points":59,"coins":5,"capped":false},"timeMs":8590}
+[PASS] games/pattern :: db-game_results :: {"session_id":"5823e65d-6b17-45c4-b83f-b60a969fba00","game_id":"pattern","difficulty":"easy","outcome":"won","score":59,"accuracy":1,"duration_ms":8585}
+[PASS] games/pattern :: session-status :: {"status":"won","game_id":"pattern"}
+[PASS] games/pattern :: db-game_awards+ledger :: awards={"session_id":"5823e65d-6b17-45c4-b83f-b60a969fba00","points":59,"coins":5,"season_key":"1405-09"} ledger={"source":"game:5823e65d-6b17-45c4-b83f-b60a969fba00","coins":5,"points":59,"balance_after":40}
+[PASS] games/pattern :: metrics :: before={"points":388,"coins":35,"history":7} after={"points":447,"coins":40,"history":8}
+[PASS] phase/game-pattern :: section :: completed
+[PASS] games/adventure :: server-result :: {"outcome":"won","score":58,"accuracy":1,"detail":"همهٔ 4 مرحله تکمیل شد","reward":{"points":58,"coins":5,"capped":false},"timeMs":42260,"stage":4,"lives":3}
+[PASS] games/adventure :: db-game_results :: {"session_id":"da6a12f3-3b0f-4e25-8406-407291fcf6ec","game_id":"adventure","difficulty":"easy","outcome":"won","score":58,"accuracy":1,"duration_ms":42250}
+[PASS] games/adventure :: session-status :: {"status":"won","game_id":"adventure"}
+[PASS] games/adventure :: db-game_awards+ledger :: awards={"session_id":"da6a12f3-3b0f-4e25-8406-407291fcf6ec","points":58,"coins":5,"season_key":"1405-09"} ledger={"source":"game:da6a12f3-3b0f-4e25-8406-407291fcf6ec","coins":5,"points":58,"balance_after":45}
+[PASS] games/adventure :: metrics :: before={"points":447,"coins":40,"history":8} after={"points":505,"coins":45,"history":9}
+[PASS] phase/game-adventure :: section :: completed
+[PASS] duel/answers-A :: all-accepted-correct :: [{"c":true,"n":1},{"c":true,"n":2},{"c":true,"n":3},{"c":true,"n":4},{"c":true,"n":5}]
+[PASS] duel/answers-B :: all-accepted-wrong :: [{"c":false,"n":1},{"c":false,"n":2},{"c":false,"n":3},{"c":false,"n":4},{"c":false,"n":5}]
+[PASS] duel/db-duel :: finished-with-winner :: {"id":"d1623b53-b355-4554-bd2e-448a5f5c9ce8","winner_id":1,"state":"finished","scores":"{\"1\":654,\"108\":154}"}
+[PASS] duel/db-results-both :: two-history-rows :: [{"session_id":"duel:d1623b53-b355-4554-bd2e-448a5f5c9ce8:108","user_id":108,"outcome":"lost","score":154},{"session_id":"duel:d1623b53-b355-4554-bd2e-448a5f5c9ce8:1","user_id":1,"outcome":"won","score":654}]
+[PASS] duel/db-awards-both :: both-parties-rewarded :: awards=[{"session_id":"duel:d1623b53-b355-4554-bd2e-448a5f5c9ce8:108","user_id":108,"points":18,"coins":0},{"session_id":"duel:d1623b53-b355-4554-bd2e-448a5f5c9ce8:1","user_id":1,"points":60,"coins":5}] ledger=[{"source":"duel:d1623b53-b355-4554-bd2e-448a5f5c9ce8:108","points":18,"coins":0},{"source":"duel:d1623b53-b355-4554-bd2e-448a5f5c9ce8:1","points":60,"coins":5}]
+[PASS] duel/metrics :: points-updated-both :: A 505->565 coins 45->50 | B 0->18 coins 0->0
+[PASS] phase/game-duel :: section :: completed
+[PASS] anticheat/too-fast :: 422-and-fraud-flag :: status=422 body={"error":"زمان پاسخ غیرمعمول است و ثبت نشد.","requestId":"49e1f0dc40d6"} flags 0->1
+[PASS] anticheat/resubmit-won-session :: 409-no-duplicate-award :: status=409 body={"error":"این جلسه قبلاً تمام شده است.","requestId":"0c4a0a1ba4f2"} awards 11->11 sid=28d1e70e-54e6-429b-a61b-8364d26200f5
+[PASS] anticheat/client-score-tamper :: server-computed-score-≤-2x-base :: status=200 result={"outcome":"won","score":58,"accuracy":1,"detail":"8 پاسخ درست از 8","reward":{"points":58,"coins":5,"capped":false},"timeMs":8526}
+[PASS] anticheat/same-game-double-start :: 409-single-active-session :: status=409 body={"error":"یک بازی دیگر را تمام کن تا بعدی را شروع کنی.","requestId":"7b9ac8b51002"} firstActive=active
+[PASS] anticheat/different-game-start :: previous-session-auto-abandoned :: newStart=200 firstAfter=abandoned
+[PASS] anticheat/sudden-exit :: abandoned-no-result-no-reward :: session={"status":"abandoned"} resultRow=false points 623->623
+[PASS] anticheat/challenge-claim-replay :: idempotent-then-409-single-row :: claim1=200 claim2(same key)=409 claim3(other key)=409 challenge=d-plays3 claimRows=1
+[PASS] phase/anticheat :: section :: completed
+[PASS] admin/student-access :: api-403 :: GET /api/admin/games as student => 403
+[PASS] admin/student-ui :: no-admin-data-rendered :: kpiCards=0 url=http://127.0.0.1:5190/
+[PASS] admin/bootstrap-file :: cookie-keys-present :: keys=nk_access,nk_refresh,nk_csrf
+[PASS] admin/dashboard :: live-stats-kpis :: kpiCards=8
+[PASS] admin/config-save :: version+1-persisted-in-backend :: version 1->2 dbVersion=2 dbMathBase=900 uiSpan="نسخه ۲" baseWas=60
+[PASS] admin/config-history :: audit-rows-recorded :: tables=audit_events,loyalty_events latest=[{"id":3,"actor_id":10,"action":"game.config","subject":"1","metadata":"{\"version\":2}","created_at":1797708912102},{"id":2,"actor_id":1,"action":"game.challenge-claim","subject":"19b90ee0-75d5-43df-989a-271c4365837f","metadata":"{\"challengeId\":\"d-plays3\",\"periodKey\":\"2026-12-19\"}","created
+[PASS] admin/awards-tab :: real-awards-listed :: rows=12
+[PASS] admin/flags-tab :: too-fast-flag-visible :: uiRows=1 db=[{"id":1,"user_id":1,"session_id":"823cf033-27c2-485c-a3a2-24626b5df709","kind":"too-fast","detail":"math: 11ms < 8000ms","created_at":1797708897535}]
+[PASS] phase/admin :: section :: completed
+[PASS] cap/round1 :: award-granted :: score=874 reward={"points":377,"coins":5,"capped":false} daySumBefore=623 points 653->1030 awardRows=1 ledgerRows=1
+[PASS] cap/round2 :: capped-observed :: score=874 reward={"points":0,"coins":0,"capped":true} daySumBefore=1000 points 1030->1030 awardRows=0 ledgerRows=0
+[PASS] cap/daily-total :: ≤-config-cap :: daySum=1000 cap=1000
+[PASS] cap/capped-round :: zero-award-no-ledger-no-row :: {"round":2,"sid":"17e19dc0-7581-489e-b4e5-cfcf60951c69","reward":{"points":0,"coins":0,"capped":true},"dayBefore":1000,"rowsA":0,"ledA":0,"pointsAfter":1030}
+[PASS] phase/daily-cap :: section :: completed
+[PASS] admin/restore-default :: math-basePoints=60-persisted :: dbMathBase=60 version=3
+[PASS] phase/admin-restore :: section :: completed
+[PASS] reconcile/awards-unique :: one-award-per-session :: awards=13 distinctSessions=13
+[PASS] reconcile/awards-match-results :: no-orphan-awards :: orphans=0
+[PASS] reconcile/wins-vs-awards :: won-without-award==capped-rounds :: wins=13 wonAwarded=12 winsWithoutAward=1 cappedRounds=1
+[PASS] reconcile/duel-loser-award :: loser-receives-30pct-share :: lostAwarded=1 duelLostResults=1
+[PASS] reconcile/ledger-equals-awards :: points+coins-match :: awards points/coins=1018/60 ledger=1018/60
+[PASS] reconcile/append-only-triggers :: update-delete-blocked :: game_results_no_update,game_results_no_delete,game_awards_no_update,game_awards_no_delete,game_claims_no_update,game_claims_no_delete
+[PASS] reconcile/unique-indexes :: session-id-unique :: awards=[{"seq":0,"name":"sqlite_autoindex_game_awards_1","unique":1,"origin":"u","partial":0}] results=[{"seq":0,"name":"sqlite_autoindex_game_results_1","unique":1,"origin":"u","partial":0}]
+[PASS] reconcile/history-ui-vs-db :: counts-match :: api=13 db=13
+[PASS] reconcile/final-snapshot :: totals :: {"awards":13,"awardsPts":1018,"awardsCoins":60,"ledgerGame":1018,"flags":1,"results":14}
+[PASS] phase/reconcile :: section :: completed
+[PASS] console/browser-console-errors :: zero-during-normal-play :: []
+[PASS] console/page-errors :: zero :: []
+[PASS] network/http-5xx :: zero :: []
+[PASS] network/unexpected-4xx :: only-during-anticheat-and-admin-block :: []
+[PASS] phase/console-network :: section :: completed
+
+===== NGL-08 SUMMARY =====
+checks: 104  PASS: 104  FAIL: 0
