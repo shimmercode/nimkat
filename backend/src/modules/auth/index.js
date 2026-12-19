@@ -1,6 +1,7 @@
 const crypto = require('node:crypto');
 const S = require('./security');
 const migrate = require('./schema');
+const B = require('./bootstrap');
 
 module.exports = function registerAuth(app, { db, config = S.config(), sendOtp, now = Date.now }) {
   const cfg = config;
@@ -28,7 +29,11 @@ module.exports = function registerAuth(app, { db, config = S.config(), sendOtp, 
   const accessSession = (req) => {
     const token = S.cookies(req)[S.ACCESS];
     if (!token) return null;
-    return db.prepare('SELECT * FROM auth_sessions WHERE access_hash=? AND revoked_at IS NULL AND access_expires>? AND refresh_expires>?').get(S.hash(token), now(), now()) || null;
+    const session = db.prepare('SELECT * FROM auth_sessions WHERE access_hash=? AND revoked_at IS NULL AND access_expires>? AND refresh_expires>?').get(S.hash(token), now(), now());
+    // One-time admin bootstrap: the first authenticated use of the issued session
+    // consumes it (cookie values stripped from disk) and logs the event, no secrets.
+    if (session) B.consumeIfNeeded(session);
+    return session || null;
   };
   const csrfValid = (req, session) => {
     const csrf = req.headers['x-csrf-token'];
