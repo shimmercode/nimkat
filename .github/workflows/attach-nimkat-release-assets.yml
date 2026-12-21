@@ -1,0 +1,35 @@
+name: Attach Nimkat v1.10.0 release assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  attach-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout verified release package
+        uses: actions/checkout@v4
+        with:
+          ref: arena/a0252607-nimkat
+          sparse-checkout: |
+            dist/nimkat-release-145a3cc.zip
+            dist/nimkat-release-145a3cc.SHA256SUMS.txt
+          sparse-checkout-cone-mode: false
+
+      - name: Verify package checksum
+        shell: bash
+        run: |
+          echo "c6099046051b2d8aafed40b7dea55c25988c8edb73989c2a6b598d6ffc3df6ac  dist/nimkat-release-145a3cc.zip" | sha256sum --check
+          test -s dist/nimkat-release-145a3cc.SHA256SUMS.txt
+
+      - name: Attach assets to existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload v1.10.0 \
+            dist/nimkat-release-145a3cc.zip \
+            dist/nimkat-release-145a3cc.SHA256SUMS.txt \
+            --repo "${GITHUB_REPOSITORY}" --clobber
