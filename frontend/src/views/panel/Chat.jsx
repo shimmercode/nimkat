@@ -470,7 +470,7 @@ export default function Chat() {
           <>
             <header className="chat-head" style={{ flexWrap: 'wrap', gap: 10 }}>
               <div style={{ flex: 1, minWidth: 180 }}>
-                <b>{room.title}</b>
+                <h2 style={{ margin: 0, fontSize: 'inherit', fontWeight: 700, lineHeight: 'inherit' }}>{room.title}</h2>
                 <div className="t-caption t-muted">
                   {faNum(members.filter((m) => m.online).length)} آنلاین از {faNum(members.length)} عضو
                   {room.closed ? ' · مهلت فعالیت این گفتگو پایان یافته' : ''}
