@@ -99,10 +99,10 @@ jobs:
           # notice annotation with its lines joined (newlines escaped). Credential-like lines are withheld.
           OUT="${{ github.workspace }}/e2e-evidence"
           SECRETISH="devCode|password|secret|cookie|authorization|bearer|token[:=]|otp[:=]|code[:=]"
-          clean() { while IFS= read -r l; do l=$(printf '%s' "$l" | cut -c1-300 | tr -d '\r'); if printf '%s' "$l" | grep -aqiE "$SECRETISH"; then echo "[line withheld: credential keyword]"; else echo "$l"; fi; done; }
+          clean() { while IFS= read -r l; do l=$(printf '%s' "$l" | cut -c1-500 | tr -d '\r'); if printf '%s' "$l" | grep -aqiE "$SECRETISH"; then echo "[line withheld: credential keyword]"; else echo "$l"; fi; done; }
           emit() {
             local title="$1" body
-            body=$(head -c 3500 | clean)
+            body=$(head -c 3500 | iconv -c -f UTF-8 -t UTF-8 | clean)
             body=${body//'%'/%25}; body=${body//$'\n'/%0A}
             echo "::notice title=${title}::${body}"
           }
@@ -111,17 +111,21 @@ jobs:
           shopt -s nullglob
           for j in "$OUT"/*.json; do
             jn=$(basename "$j")
-            { jq -c '.stats' "$j" 2>&1; \
-              jq -c '[.. | objects | select(has("specs")) | .specs[]] | map(select(.ok==false)) | .[] | {t:.title, f:.file, l:.line, r:[.tests[].results[] | select(.status!="passed" and .status!="skipped") | {s:.status, e:((.error.message//"")|.[0:600]), loc:.error.location}]}' "$j" 2>&1; } | emit "json-$jn"
+            { jq -r '.stats | tostring' "$j" 2>&1
+              jq -r '[.. | objects | select(has("specs")) | .specs[]] | map(select(.ok==false)) | .[]
+                | "SPEC \(.file):\(.line) \(.title)",
+                  (.tests[].results[] | select(.status!="passed" and .status!="skipped")
+                   | "  \(.status) at \(.error.location.file // "?"):\(.error.location.line // "?") :: "
+                     + (((.error.message // "") | gsub("\u001b\\[[0-9;]*m"; "") | split("\n") | .[0:4] | join(" / ")) | .[0:500]))' "$j" 2>&1
+            } | emit "json-$jn"
+          done
+          find "$OUT" -name error-context.md 2>/dev/null | sort | while read -r ec; do
+            d=$(basename "$(dirname "$ec")")
+            emit "ctx-${d:0:60}" < "$ec"
           done
           for f in "$OUT"/*.log "$OUT"/*.api.log "$RUNNER_TEMP"/frontend.log; do
             name=$(basename "$f")
             { echo "lines=$(wc -l < "$f")"; head -n 8 "$f"; echo "...."; tail -n 25 "$f"; } | emit "$name"
-          done
-          # Playwright error-context snapshots (page state at failure), first part of each, credential lines withheld.
-          find "$OUT" -name error-context.md 2>/dev/null | sort | while read -r ec; do
-            d=$(basename "$(dirname "$ec")")
-            { head -c 2600 "$ec"; } | emit "ctx-${d:0:60}"
           done
           echo "diagnostic step done"
 
