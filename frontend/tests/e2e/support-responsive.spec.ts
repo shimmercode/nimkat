@@ -1,8 +1,9 @@
+import { createFixtureProfile, approveFixtureTeacher, fixtureMobile, newFixtureTag } from '../helpers/nondemo-teacher';
 import { overflowCulprits } from '../helpers/layout';
 import {adminSession} from '../helpers/admin-session';
 import { test, expect, request as requestFactory, type APIRequestContext } from '@playwright/test';
 const baseURL=process.env.TEST_BASE_URL||'http://localhost:5173';
-let admin:APIRequestContext,student:APIRequestContext,adminCookies:any[],studentCookies:any[],threadId:string,articleId:number;
+let admin:APIRequestContext,student:APIRequestContext,adminCookies:any[],studentCookies:any[],threadId:string,articleId:number; let classId:number;
 const suffix=Date.now().toString().slice(-7);
 const keyword=`راهنمای آزمون ${suffix}`;
 const longText=`${keyword} `+'متن طولانی برای بررسی شکست خطوط و خوانایی در موبایل. '.repeat(30)+'x'.repeat(150);
@@ -22,6 +23,9 @@ let adminHeaders:Record<string,string>,studentHeaders:Record<string,string>;
 test.beforeAll(async()=>{
   test.setTimeout(120000);
   const a=await login('09120000000');admin=a.ctx;adminCookies=a.cookies;adminHeaders=a.headers;
+  // Stage 6.7: a fixture class approved through the real admin review (no demo class ID).
+  const fx=createFixtureProfile(newFixtureTag('sr'));classId=fx.classId;
+  await approveFixtureTeacher(baseURL,{api:admin,headers:adminHeaders},fx.teacherId,fixtureMobile(),'support-responsive');
   const s=await login(`0935${suffix}`);student=s.ctx;studentCookies=s.cookies;studentHeaders=s.headers;
   const article=await admin.post('/api/admin/support/articles',{headers:adminHeaders,data:{title:keyword,keywords:keyword,text:'پاسخ راهنمای منتشرشده برای آزمون پشتیبانی.'}});expect(article.ok()).toBeTruthy();articleId=(await article.json()).id;
   threadId=(await(await student.post('/api/support/threads',{headers:studentHeaders,data:{}})).json()).thread.id;
@@ -87,7 +91,7 @@ test('teaching desk and reservation schedule remain usable from 320px to desktop
   await page.setViewportSize({width,height:900});await page.goto('/admin/teaching');
   await expect(page.getByRole('heading',{name:'مدیریت مدرس و برنامه جلسات'})).toBeVisible();
   await expect(page.getByRole('button',{name:'بررسی تداخل و انتشار'})).toBeVisible();await noOverflow(page,'.teaching-page');
-  await page.goto('/classes/5');await expect(page.getByText('انتخاب زمان جلسات',{exact:true})).toBeVisible();
+  await page.goto(`/classes/${classId}`);await expect(page.getByText('انتخاب زمان جلسات',{exact:true})).toBeVisible();
   await noOverflow(page,'.booking-box');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), await overflowCulprits(page)).toBeTruthy();
  }
 });

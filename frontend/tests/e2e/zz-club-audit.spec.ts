@@ -1,3 +1,4 @@
+import { createFixtureProfile, approveFixtureTeacher, fixtureMobile, newFixtureTag } from '../helpers/nondemo-teacher';
 import {adminSession} from '../helpers/admin-session';
 import {test,expect,request as factory} from '@playwright/test';
 const baseURL=process.env.TEST_BASE_URL||'http://localhost:5173';
@@ -19,6 +20,9 @@ test('real learner profile, configurable store, coin debit without point loss an
  }catch(e){console.log('STAFF FAILURE',staff.url(),await staff.locator('body').innerText());await staff.screenshot({path:'.cache/club-staff-failure.png',fullPage:true});throw e;}finally{if(changed){const current=await(await admin.api.get('/api/admin/club')).json();expect((await admin.api.put('/api/admin/club/config',{headers:admin.headers,data:{version:current.config.version,config:original}})).ok()).toBeTruthy();}await learner.close();await manager.close();await student.api.dispose();await admin.api.dispose();}
 });
 test('technical check never invents health or bandwidth and releases requested media tracks',async({page})=>{
- await page.addInitScript(()=>{(window as any).__stopped=0;Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>({getTracks:()=>[{stop:()=>{(window as any).__stopped++;}}]})},configurable:true});});await page.goto('/classes/5');const check=page.getByRole('region',{name:'بررسی فنی دستگاه'});await expect(check).toContainText('آزمایش نشده');await expect(check).not.toContainText('۸٫۴');await check.getByRole('button',{name:'اجرای تست فنی'}).click();await expect(check).toContainText('ارتباط با نیمکت برقرار');await expect(check.getByText('دسترسی تأیید شد؛ دستگاه آزاد شد',{exact:true})).toHaveCount(2);expect(await page.evaluate(()=>(window as any).__stopped)).toBe(2);
+ // Stage 6.7: a fixture class approved through the real admin review (no demo class ID).
+ const fxAdmin=await login('09120000000');const fx=createFixtureProfile(newFixtureTag('ca'));
+ await approveFixtureTeacher(baseURL,{api:fxAdmin.api,headers:fxAdmin.headers},fx.teacherId,fixtureMobile(),'club-audit');
+ await page.addInitScript(()=>{(window as any).__stopped=0;Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>({getTracks:()=>[{stop:()=>{(window as any).__stopped++;}}]})},configurable:true});});await page.goto(`/classes/${fx.classId}`);const check=page.getByRole('region',{name:'بررسی فنی دستگاه'});await expect(check).toContainText('آزمایش نشده');await expect(check).not.toContainText('۸٫۴');await check.getByRole('button',{name:'اجرای تست فنی'}).click();await expect(check).toContainText('ارتباط با نیمکت برقرار');await expect(check.getByText('دسترسی تأیید شد؛ دستگاه آزاد شد',{exact:true})).toHaveCount(2);expect(await page.evaluate(()=>(window as any).__stopped)).toBe(2);
  await page.evaluate(()=>{(navigator.mediaDevices as any).getUserMedia=async()=>{throw {name:'NotAllowedError'};};});await check.getByRole('button',{name:'اجرای تست فنی'}).click();await expect(check.getByText('مجوز داده نشد؛ تنظیمات مرورگر را بررسی کنید',{exact:true})).toHaveCount(2);
 });
