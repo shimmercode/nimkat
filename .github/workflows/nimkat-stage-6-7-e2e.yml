@@ -1,0 +1,107 @@
+name: Nimkat Stage 6.7 E2E (Chromium, isolated fixtures)
+
+# Manual trigger only. Runs the real Playwright suite on a GitHub-hosted Linux runner.
+# No secrets, no Production, no Render, no deployment. Disposable databases only (see scripts/run-e2e-isolated.sh).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nimkat-stage-6-7-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout exact commit under test
+        uses: actions/checkout@v4
+
+      - name: Record source identity
+        run: |
+          echo "commit=$(git rev-parse HEAD)"
+          git status --short | head -50
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install backend dependencies (lockfile)
+        working-directory: backend
+        run: npm ci
+
+      - name: Install frontend dependencies (lockfile)
+        working-directory: frontend
+        run: npm ci
+
+      - name: Backend tests
+        working-directory: backend
+        run: npm test
+
+      - name: Fixture tests
+        working-directory: backend
+        run: node --test tests/stage6-7-nondemo-fixture.test.js
+
+      - name: Frontend unit tests (Vitest)
+        working-directory: frontend
+        run: npx vitest run
+
+      - name: TypeScript (app)
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+      - name: TypeScript (Playwright specs)
+        working-directory: frontend
+        run: npx tsc -p tsconfig.e2e.json
+
+      - name: Production build
+        working-directory: frontend
+        run: npm run build
+
+      - name: Playwright discovery
+        working-directory: frontend
+        run: npx playwright test --list
+
+      - name: Install Chromium and system dependencies (official Playwright method)
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Record browser version
+        working-directory: frontend
+        run: |
+          npx playwright --version
+          node -e "const {chromium}=require('@playwright/test'); chromium.launch({headless:true}).then(async b=>{console.log('browser', b.version()); await b.close();})"
+
+      - name: Start frontend (production build) on 5173
+        working-directory: frontend
+        run: |
+          nohup npm run start > "$RUNNER_TEMP/frontend.log" 2>&1 &
+          for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:5173/ && break; sleep 1; done
+          curl -s -o /dev/null -w "frontend HTTP %{http_code}\n" http://127.0.0.1:5173/
+
+      - name: Isolated E2E (launch smoke, then each spec on its own fresh database)
+        working-directory: frontend
+        env:
+          E2E_OUT: ${{ github.workspace }}/e2e-evidence
+          # GitHub sets CI=true. playwright.config.ts would then start its own servers on 8000/5173,
+          # which collide with the runner. Clear it: the runner owns the API and the frontend is started above.
+          CI: ""
+        run: bash scripts/run-e2e-isolated.sh
+
+      - name: Stop frontend
+        if: always()
+        run: pkill -f "next start" || true
+
+      - name: Upload evidence (logs, JSON results, screenshot)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nimkat-e2e-evidence
+          path: |
+            e2e-evidence/
+            frontend/test-results/
+          if-no-files-found: warn
+          retention-days: 14
