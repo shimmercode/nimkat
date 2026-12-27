@@ -128,3 +128,7 @@ select,option,optgroup {font-family:'YekanBakh',Tahoma,sans-serif;}
 .price-line .v{flex-shrink:0}
 #nimkat-toast-host{width:max-content;max-width:calc(100vw - 32px)}
 .nimkat-toast{max-width:100%;overflow-wrap:anywhere;white-space:normal;text-align:center}
+
+/* Stage 6.7 /classes: the filter strip and segmented controls must not force the page wider than the viewport. */
+@media (max-width:1100px){.search-strip{grid-template-columns:minmax(0,1fr)!important;}.search-strip>*{min-width:0;}}
+@media (max-width:720px){.segmented{max-width:100%;flex-wrap:wrap;}}
