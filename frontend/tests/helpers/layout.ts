@@ -13,6 +13,8 @@ export async function overflowCulprits(page: Page): Promise<string> {
         hits.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${cls ? '.' + cls : ''} right=${Math.round(r.right)}`);
       }
     }
-    return `viewport=${vw} overflowing=${hits.length}: ${hits.slice(0, 6).join(' | ')}`;
+    const de = document.documentElement, bd = document.body;
+    const wide = Array.from(document.querySelectorAll('body *')).filter((el) => (el as HTMLElement).scrollWidth > vw + 1).slice(0, 4).map((el) => `${el.tagName.toLowerCase()}${(el as HTMLElement).className && typeof (el as HTMLElement).className === 'string' ? '.' + (el as HTMLElement).className.trim().split(/\s+/).slice(0, 2).join('.') : ''} sw=${(el as HTMLElement).scrollWidth}`);
+    return `viewport=${vw} html.sw=${de.scrollWidth} body.sw=${bd.scrollWidth} overflowing=${hits.length}: ${hits.slice(0, 6).join(' | ')} | wideScrollers: ${wide.join(' | ')}`;
   });
 }
