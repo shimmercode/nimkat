@@ -91,38 +91,32 @@ jobs:
           CI: ""
         run: bash scripts/run-e2e-isolated.sh
 
-      - name: Diagnostics (failure lines as annotations; credential-like lines withheld)
+      - name: Diagnostics (one annotation per source; credential-like lines withheld)
         if: always()
         shell: bash
         run: |
-          # Diagnostic only: copies run summary, file listing and log excerpts into check-run annotations
-          # (readable through the API). A line matching a credential keyword is replaced, not shown.
+          # Diagnostic only. GitHub shows at most ~10 error annotations per step, so each source is one
+          # notice annotation with its lines joined (newlines escaped). Credential-like lines are withheld.
           OUT="${{ github.workspace }}/e2e-evidence"
           SECRETISH="otp|token|secret|password|cookie|authorization|bearer|code[:=]"
+          clean() { while IFS= read -r l; do l=$(printf '%s' "$l" | cut -c1-300 | tr -d '\r'); if printf '%s' "$l" | grep -aqiE "$SECRETISH"; then echo "[line withheld: credential keyword]"; else echo "$l"; fi; done; }
           emit() {
-            while IFS= read -r line; do
-              line=$(printf '%s' "$line" | cut -c1-700 | tr -d '\r')
-              if printf '%s' "$line" | grep -aqiE "$SECRETISH"; then line="[line withheld: credential keyword]"; fi
-              echo "::error title=$1::$line"
-            done
+            local title="$1" body
+            body=$(head -c 3500 | clean)
+            body=${body//'%'/%25}; body=${body//$'\n'/%0A}
+            echo "::notice title=${title}::${body}"
           }
-          echo "listing" | emit listing
           { ls -la "$OUT" 2>&1 || echo "no evidence dir"; } | emit listing
-          if [ -f "$OUT/summary.txt" ]; then { cat "$OUT/summary.txt"; } | emit summary; else echo "no summary.txt" | emit summary; fi
+          if [ -f "$OUT/summary.txt" ]; then emit summary < "$OUT/summary.txt"; else echo "no summary.txt" | emit summary; fi
           shopt -s nullglob
           for j in "$OUT"/*.json; do
             jn=$(basename "$j")
-            if command -v jq >/dev/null 2>&1; then
-              { jq -c '.stats' "$j" 2>&1; jq -r '.errors[]?.message // empty' "$j" 2>&1; \
-                jq -r '.. | objects | select(has("error")) | .error.message? // empty' "$j" 2>&1; } | cut -c1-900 | emit "json-$jn"
-            else
-              echo "jq missing" | emit "json-$jn"
-            fi
+            { jq -c '.stats' "$j" 2>&1; jq -r '.errors[]?.message // empty' "$j" 2>&1; \
+              jq -r '.. | objects | select(has("error")) | .error.message? // empty' "$j" 2>&1; } | emit "json-$jn"
           done
-          echo "jq present: $(command -v jq || echo no)" | emit env
           for f in "$OUT"/*.log "$OUT"/*.api.log "$RUNNER_TEMP"/frontend.log; do
             name=$(basename "$f")
-            { echo "lines=$(wc -l < "$f")"; head -n 15 "$f"; echo "...."; tail -n 25 "$f"; } | emit "$name"
+            { echo "lines=$(wc -l < "$f")"; head -n 8 "$f"; echo "...."; tail -n 25 "$f"; } | emit "$name"
           done
           echo "diagnostic step done"
 
