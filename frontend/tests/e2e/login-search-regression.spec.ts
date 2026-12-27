@@ -75,8 +75,12 @@ test('OTP session survives reload inside a cross-site preview iframe',async({pag
   ev.frames=page.frames().map(f=>f.url().replace(/^https?:\/\/[^/]+/,'').slice(0,50));
   const local=page.frames().find(f=>f.url().includes('localhost:5173'));
   ev.localFrame=local?{labels:await local.locator('label').count().catch(()=>-1),inputs:await local.locator('input').count().catch(()=>-1),bodyLen:(await local.content().catch(()=>'')).length}:'none';
-  ev.error=String(e?.name||'error')+' at '+String(ev.stage);
-  throw new Error('IFRAME_EVIDENCE_B64 '+Buffer.from(JSON.stringify(ev)).toString('base64'));
+  const ps=(v:any)=>typeof v==='string'?v:v?.status??'?';
+  const fam=(a:any)=>Array.isArray(a)?a.map((x:string)=>x.split(':')[0]).join(','):String(a);
+  const docs=ev.responses.slice(0,4).map((r:any)=>r[1]+(r[2]?'L':'')).join('/');
+  const sc=ev.responses.reduce((n:number,r:any)=>n+(r[4]?1:0),0);
+  const parts=[`st=${ev.stage}`,`dl=${fam(ev.dns.localhost)}`,`d1=${fam(ev.dns['127.0.0.1'])}`,`pL=${ps(ev.probes['http://localhost:5173/login'])}`,`p1=${ps(ev.probes['http://127.0.0.1:5173/login'])}`,`p6=${ps(ev.probes['http://[::1]:5173/login'])}`,`rs=${docs||'none'}`,`sc=${sc}`,`rf=${ev.failed.length}`,`cn=${ev.console.length}`,`fr=${(ev.frames||[]).join('|')}`,`lb=${ev.localFrame?.labels??ev.localFrame}`];
+  throw new Error('IFRAME_EV '+parts.join(' ').slice(0,240));
  }
 });
 
