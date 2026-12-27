@@ -41,7 +41,7 @@ test('cross-site preview iframe: OTP verify reports a missing login cookie grace
  // Cross-site by construction: the embedder is 127.0.0.1 (served by a loopback server, not a fulfilled route),
  // the iframe is localhost:5173. No SameSite, Secure, CSP or framing setting is changed.
  const mobile=`0937${Date.now().toString().slice(-7)}`;
- const ev:Record<string,any>={blocked:[] as string[],setCookie:[] as string[],verifyStatus:'none'};
+ const ev:Record<string,any>={blocked:[] as string[],setCookie:[] as string[],verifyStatus:[] as string[],frame:'none',err:''};
  // Only cookie NAMES and attribute NAMES are recorded (base64-encoded for the report). Values are never read.
  const b64=(t:string)=>Buffer.from(t).toString('base64');
  const meta=(line:string)=>{const [head,...attrs]=line.split(';').map(x=>x.trim());const name=(head||'').split('=')[0];return b64(name+'|'+attrs.map(a=>a.split('=')[0]+(/^samesite=/i.test(a)?'='+a.split('=')[1]:'')).join(','));};
@@ -55,13 +55,14 @@ test('cross-site preview iframe: OTP verify reports a missing login cookie grace
   // Attach to the cross-site iframe target before the verify request, so Chromium's cookie decisions are recorded.
   const childFrame=page.frames().find(f=>f.url().includes('localhost:5173/login'));
   expect(childFrame,'iframe document is the login page').toBeTruthy();
-  const cdp=await page.context().newCDPSession(childFrame!);
-  await cdp.send('Network.enable');
-  cdp.on('Network.responseReceivedExtraInfo',(e:any)=>{
+  ev.frame=childFrame!.url().replace(/^https?:\/\/[^/]+/,'').slice(0,20);
+  const onExtra=(e:any)=>{
    for(const b of e.blockedCookies||[]){const n=String(b.cookie?.name??(b.cookieLine||'').split('=')[0]);ev.blocked.push(b64(n)+':'+(b.blockedReasons||[]).join('+'));}
    for(const line of String(e.headers?.['set-cookie']??'').split('\n')){if(line.trim())ev.setCookie.push(meta(line.trim()));}
-  });
-  page.on('response',r=>{if(r.url().includes('/api/auth/otp/verify'))ev.verifyStatus=r.status();});
+  };
+  const onResp=(e:any)=>{if(String(e.response?.url||'').includes('/auth/otp/verify'))ev.verifyStatus.push(String(e.response.status));};
+  // Frame target and page target, so same-process and out-of-process iframe requests are both observed.
+  for(const target of [childFrame!,page]){const c=await page.context().newCDPSession(target);await c.send('Network.enable');c.on('Network.responseReceivedExtraInfo',onExtra);c.on('Network.responseReceived',onResp);}
   const otpResponse=page.waitForResponse(r=>r.url().includes('/auth/otp/request'));
   await frame.getByRole('button',{name:'ارسال کد تأیید'}).click();
   const otp=await(await otpResponse).json();expect(otp.devCode).toBeTruthy();
@@ -74,11 +75,12 @@ test('cross-site preview iframe: OTP verify reports a missing login cookie grace
   await expect(frame.locator('.panel-page')).toHaveCount(0);
   const app=await page.context().cookies('http://localhost:5173');
   expect(app.some(c=>/sess|auth|tok/i.test(c.name))).toBe(false);
- } finally {
+ }catch(e:any){ev.err=String(e?.message||e).split('\n')[0].slice(0,110);}
+ finally {
   embedServer.close();
   // TEMPORARY diagnostic (remove after the evidence is read): surfaces Chromium cookie decisions in the failure text.
   const alertText=await page.frames().find(f=>f.url().includes('localhost:5173'))?.locator('[role="alert"]').first().textContent({timeout:500}).catch(()=>null);
-  throw new Error(`IFRAME_CK vs=${ev.verifyStatus} sc=${ev.setCookie.join(',')||'none'} bk=${ev.blocked.join(',')||'none'} al=${String(alertText||'').replace(/\s+/g,' ').slice(0,28)}`);
+  throw new Error(`IFRAME_CK err=${ev.err} fr=${ev.frame} vs=${ev.verifyStatus.join(',')||'none'} sc=${ev.setCookie.join(',')||'none'} bk=${ev.blocked.join(',')||'none'} al=${String(alertText||'').replace(/\s+/g,' ').slice(0,20)}`);
  }
 });
 
