@@ -13,6 +13,10 @@ async function fixture(t, options = {}) {
     CREATE TABLE coupons(code TEXT,percent INTEGER);
     CREATE TABLE bookings(id INTEGER PRIMARY KEY,user_id INTEGER,class_id INTEGER,sessions INTEGER,people INTEGER,seats TEXT,friends TEXT,gross INTEGER,discount INTEGER,total INTEGER,per_person INTEGER,coupon TEXT,status TEXT);`);
   db.exec("ALTER TABLE users ADD COLUMN mobile TEXT; CREATE TABLE teachers(id INTEGER PRIMARY KEY,name TEXT); INSERT INTO teachers VALUES(1,'مدرس'),(2,'مدرس دوم'); ALTER TABLE classes ADD COLUMN mode TEXT; ALTER TABLE classes ADD COLUMN teacher_id INTEGER; UPDATE classes SET teacher_id=1; INSERT INTO users(id,name,role) VALUES(4,'مدرس','teacher');");
+  if (options.approvedTeacher1) {
+    // Stage 6.4 (HIDE): a teacher is bookable only with an approved application. Test-only approval for teacher 1.
+    db.exec("CREATE TABLE IF NOT EXISTS teacher_accounts(user_id INTEGER PRIMARY KEY,teacher_id INTEGER UNIQUE,status TEXT NOT NULL,bio TEXT NOT NULL DEFAULT '',subject TEXT NOT NULL DEFAULT '',version INTEGER NOT NULL DEFAULT 1,created_at INTEGER NOT NULL DEFAULT 0); INSERT INTO teacher_accounts(user_id,teacher_id,status,created_at) VALUES(4,1,'approved',0);");
+  }
   const settings = settingsStore(db, Buffer.alloc(32, 1));
   let time = Date.now();
   const app = express(); app.use(express.json());
@@ -51,7 +55,7 @@ test('settings encrypt secrets, redact output, reject stale updates and tamperin
   const sealed=f.settings.seal({value:'hidden'},'one'); assert.throws(()=>f.settings.open(sealed,'two'));
 });
 test('verified payment confirms once, idempotency protects retries and capacity', async t => {
-  const f=await fixture(t), a=await f.book(); assert.equal(a.status,200); assert.equal(a.data.status,'held');
+  const f=await fixture(t,{approvedTeacher1:true}), a=await f.book(); assert.equal(a.status,200); assert.equal(a.data.status,'held');
   const retry=await f.book(); assert.equal(retry.data.bookingId,a.data.bookingId);
   assert.equal(f.db.prepare('SELECT COUNT(*) n FROM payment_intents').get().n,1);
   assert.equal((await f.verify(a.data.payment.id)).status,303); await f.verify(a.data.payment.id);
@@ -63,7 +67,7 @@ test('verified payment confirms once, idempotency protects retries and capacity'
   assert.throws(()=>f.db.prepare('DELETE FROM ledger_entries').run(),/append-only/);
 });
 test('late verified payment credits wallet without allocating seats', async t => {
-  const f=await fixture(t),a=await f.book(); f.advance(16*60000); await f.verify(a.data.payment.id);
+  const f=await fixture(t,{approvedTeacher1:true}),a=await f.book(); f.advance(16*60000); await f.verify(a.data.payment.id);
   assert.equal(f.finance.walletBalance(1),100000);
   assert.equal(f.db.prepare('SELECT status FROM payment_intents').get().status,'paid_unallocated');
   assert.equal(f.db.prepare('SELECT COUNT(*) n FROM booking_seats').get().n,0);
@@ -91,7 +95,7 @@ test('chat enforces membership, idempotent messages, moderation and 72h expiry',
 });
 
 test('sandbox payment never credits real wallet or confirms a real reservation', async t => {
-  const f=await fixture(t); f.providers.paymentConfig=()=>({sandbox:true,merchantId:'sandbox_secret',publicUrl:'https://site.test'});
+  const f=await fixture(t,{approvedTeacher1:true}); f.providers.paymentConfig=()=>({sandbox:true,merchantId:'sandbox_secret',publicUrl:'https://site.test'});
   const a=await f.book(); await f.verify(a.data.payment.id);
   assert.equal(f.finance.walletBalance(1),0);
   assert.equal(f.db.prepare('SELECT status FROM bookings').get().status,'sandbox_complete');
@@ -228,7 +232,7 @@ test('phone-first guest support is capability-scoped, retry-safe and never an ac
  assert.equal(f.db.prepare('SELECT COUNT(*) n FROM users').get().n,4);
 });
 async function discountFixture(t,extra={}){
- const f=await fixture(t,{club:true});f.club.ingest(1,'profile.completed','profile:test');const cfg=f.club.configuration();cfg.budgetToman=10000;Object.assign(cfg.rewards.find(r=>r.id==='s-discount-5'),{cost:5,percent:50,valueToman:1000,stock:5,enabled:true,...extra});f.club.save(cfg.version,cfg,3);const claim=await f.request('/club/rewards/s-discount-5/claim',{idempotencyKey:'discount_claim_key_00001'});assert.equal(claim.status,200);return {...f,claim:claim.data.claim,voucher:f.finance.voucherForClaim(1,claim.data.claim.id)};
+ const f=await fixture(t,{club:true,approvedTeacher1:true});f.club.ingest(1,'profile.completed','profile:test');const cfg=f.club.configuration();cfg.budgetToman=10000;Object.assign(cfg.rewards.find(r=>r.id==='s-discount-5'),{cost:5,percent:50,valueToman:1000,stock:5,enabled:true,...extra});f.club.save(cfg.version,cfg,3);const claim=await f.request('/club/rewards/s-discount-5/claim',{idempotencyKey:'discount_claim_key_00001'});assert.equal(claim.status,200);return {...f,claim:claim.data.claim,voucher:f.finance.voucherForClaim(1,claim.data.claim.id)};
 }
 test('club discount issuance is owned, capped, immutable and idempotent; it never reduces points',async t=>{
  const f=await discountFixture(t);assert.match(f.voucher.code,/^NKCLUB_[A-F0-9]{32}$/);assert.equal(f.claim.status,'fulfilled');assert.equal(f.club.account(1).coins,5);assert.equal(f.club.account(1).points,50);await f.request('/club/rewards/s-discount-5/claim',{idempotencyKey:'discount_claim_key_00001'});assert.equal(f.db.prepare('SELECT COUNT(*) n FROM club_discount_vouchers').get().n,1);assert.throws(()=>f.db.prepare('UPDATE club_discount_vouchers SET cap_toman=999999').run(),/append-only/);const quote=await f.request('/bookings/quote',{classId:1,coupon:f.voucher.code});assert.equal(quote.data.coupon_off,1000);assert.equal(quote.data.total,9000);assert.equal((await f.request('/bookings/quote',{classId:1,coupon:f.voucher.code},2)).status,400);assert.ok(!JSON.stringify((await f.request('/club',undefined,2)).data).includes(f.voucher.code));
@@ -409,9 +413,9 @@ test('M1 retention uses a complete following month, and sandbox/legacy purchases
  const end=new Date(next);end.setUTCMonth(end.getUTCMonth()+1,2);f.advance(end-next);d=(await f.request('/admin/analytics',undefined,3)).data;assert.equal(d.cohorts[0].matureM1Buyers,1);assert.equal(d.cohorts[0].retainedM1,1);assert.equal(d.cohorts[0].retentionM1Percent,100);
 });
 test('public teacher schedule is real, approved-only, Jalali-ready and ignores expired holds',async t=>{
- const f=await familyFixture(t);let a=(await f.request('/teachers/1/availability')).data;assert.equal(a.timezone,'Asia/Tehran');assert.equal(a.occurrences.length,1);assert.equal(a.occurrences[0].seatsLeft,2);assert.equal(a.occurrences[0].id,f.oid);assert.equal((await f.request('/teachers/2/availability')).data.occurrences.length,0);assert.equal((await f.request('/teachers/1/availability?week=-1')).status,400);assert.equal((await f.request('/teachers/1/availability?offset=abc')).status,400);
+ const f=await familyFixture(t);let a=(await f.request('/teachers/1/availability')).data;assert.equal(a.timezone,'Asia/Tehran');assert.equal(a.occurrences.length,1);assert.equal(a.occurrences[0].seatsLeft,2);assert.equal(a.occurrences[0].id,f.oid);assert.equal((await f.request('/teachers/2/availability')).status,404);assert.equal((await f.request('/teachers/1/availability?week=-1')).status,400);assert.equal((await f.request('/teachers/1/availability?offset=abc')).status,400);
  const b=await f.request('/bookings',{classId:1,occurrenceIds:[f.oid],idempotencyKey:'availability_hold1'});assert.equal(b.status,200);assert.equal((await f.request('/teachers/1/availability')).data.occurrences[0].seatsLeft,1);f.advance(16*60000);assert.equal((await f.request('/teachers/1/availability')).data.occurrences[0].seatsLeft,2);
- f.db.prepare("UPDATE teacher_accounts SET status='pending' WHERE user_id=4").run();assert.equal((await f.request('/teachers/1/availability')).data.occurrences.length,0);f.db.prepare("UPDATE teacher_accounts SET status='approved' WHERE user_id=4").run();assert.equal((await f.request(`/admin/teaching/occurrences/${f.oid}/cancel`,{},3)).status,200);assert.equal((await f.request('/teachers/1/availability')).data.occurrences.length,0);
+ f.db.prepare("UPDATE teacher_accounts SET status='pending' WHERE user_id=4").run();assert.equal((await f.request('/teachers/1/availability')).status,404);f.db.prepare("UPDATE teacher_accounts SET status='approved' WHERE user_id=4").run();assert.equal((await f.request(`/admin/teaching/occurrences/${f.oid}/cancel`,{},3)).status,200);assert.equal((await f.request('/teachers/1/availability')).data.occurrences.length,0);
 });
 test('family links paginate without leaking identities and invitation creation respects a durable per-account limit',async t=>{
  const f=await familyFixture(t);for(let i=0;i<60;i++)f.db.prepare("INSERT INTO parent_links(id,parent_id,student_id,scopes,status,created_at) VALUES(?,5,1,'[\"reports\"]','revoked',?)").run('history-'+i,i);

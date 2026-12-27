@@ -1,3 +1,5 @@
+// Feature fixtures (sample classes, rooms) exist only in development/test (Stage 6.1 seed policy).
+process.env.NODE_ENV = 'test';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -102,12 +104,20 @@ test('Phase 1 & 2: blog feed/slug routes, classes catalog, teacher profile Quest
   const classesRes = await fetch(`${f.baseUrl}/api/classes`);
   assert.equal(classesRes.status, 200);
   const classesData = await classesRes.json();
-  assert.ok(classesData.classes.length >= 5);
+  // Stage 6.2: classes of seeded demo teachers are not public; all seeded teachers are demo records, so none is counted.
+  assert.equal(classesData.classes.length, 0, 'demo-teacher classes are hidden from the public catalogue');
+  assert.equal(classesData.totalTeachers, 0, 'all seeded teachers are demo records and are not counted publicly');
   const missingClass = await fetch(`${f.baseUrl}/api/classes/999999`);
   assert.equal(missingClass.status, 404);
 
-  // Teacher detail & 404 on unknown teacher
-  const teacherRes = await fetch(`${f.baseUrl}/api/teachers/1`);
+  // Stage 6.2: seeded demo teacher 1 (and its fabricated rating) is no longer public. A real, non-demo teacher
+  // (id 900, zero rating, no invented history) is inserted here to keep the teacher-detail flow under test.
+  f.db.prepare("INSERT INTO teachers (id,name,title,subject,level,rating,reviews_count,classes_held,students,years,price,session_minutes,badges,about,methods,areas,platform,video,credentials,history,subratings,slots,month_badge) SELECT 900,'مدرس تست',title,subject,level,0,0,0,0,years,price,session_minutes,badges,about,methods,areas,platform,video,'[]','[]','[]','[]',0 FROM teachers WHERE id=1").run();
+  // Stage 6.4 (HIDE): a teacher is public only with an approved application. Test-only approval for teacher 900.
+  f.db.prepare("INSERT INTO users (id,mobile,name,role,subtitle,letter) VALUES (900,'09129000900','مدرس تست','teacher','','م')").run();
+  f.db.prepare("INSERT INTO teacher_accounts (user_id,teacher_id,status,bio,subject,version,created_at) VALUES (900,900,'approved','ب','ریاضی',1,0)").run();
+  assert.equal((await fetch(`${f.baseUrl}/api/teachers/1`)).status, 404, 'demo teacher is hidden from public detail');
+  const teacherRes = await fetch(`${f.baseUrl}/api/teachers/900`);
   assert.equal(teacherRes.status, 200);
   const missingTeacher = await fetch(`${f.baseUrl}/api/teachers/999999`);
   assert.equal(missingTeacher.status, 404);
@@ -116,12 +126,12 @@ test('Phase 1 & 2: blog feed/slug routes, classes catalog, teacher profile Quest
   const client = await f.loginAs('09123334444', 'student');
   const q1 = await client.request('/questions', {
     method: 'POST',
-    body: { teacherId: 1, text: 'آیا جلسات رفع اشکال قبل از امتحان نهایی برگزار می‌شود؟' },
+    body: { teacherId: 900, text: 'آیا جلسات رفع اشکال قبل از امتحان نهایی برگزار می‌شود؟' },
   });
   assert.equal(q1.status, 200);
   assert.equal(q1.data.ok, true);
 
-  const teacherAfterQ = await (await fetch(`${f.baseUrl}/api/teachers/1`)).json();
+  const teacherAfterQ = await (await fetch(`${f.baseUrl}/api/teachers/900`)).json();
   assert.ok(teacherAfterQ.questions.some((q) => q.text.includes('رفع اشکال')));
 
   // Callback request (consultation / teacher suggestion)
