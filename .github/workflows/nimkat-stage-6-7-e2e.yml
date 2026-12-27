@@ -110,6 +110,16 @@ jobs:
           { ls -la "$OUT" 2>&1 || echo "no evidence dir"; } | emit listing
           if [ -f "$OUT/summary.txt" ]; then { cat "$OUT/summary.txt"; } | emit summary; else echo "no summary.txt" | emit summary; fi
           shopt -s nullglob
+          for j in "$OUT"/*.json; do
+            jn=$(basename "$j")
+            if command -v jq >/dev/null 2>&1; then
+              { jq -c '.stats' "$j" 2>&1; jq -r '.errors[]?.message // empty' "$j" 2>&1; \
+                jq -r '.. | objects | select(has("error")) | .error.message? // empty' "$j" 2>&1; } | cut -c1-900 | emit "json-$jn"
+            else
+              echo "jq missing" | emit "json-$jn"
+            fi
+          done
+          echo "jq present: $(command -v jq || echo no)" | emit env
           for f in "$OUT"/*.log "$OUT"/*.api.log "$RUNNER_TEMP"/frontend.log; do
             name=$(basename "$f")
             { echo "lines=$(wc -l < "$f")"; head -n 15 "$f"; echo "...."; tail -n 25 "$f"; } | emit "$name"
