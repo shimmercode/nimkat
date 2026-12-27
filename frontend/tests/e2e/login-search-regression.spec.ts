@@ -75,7 +75,8 @@ test('OTP session survives reload inside a cross-site preview iframe',async({pag
   ev.frames=page.frames().map(f=>f.url().replace(/^https?:\/\/[^/]+/,'').slice(0,50));
   const local=page.frames().find(f=>f.url().includes('localhost:5173'));
   ev.localFrame=local?{labels:await local.locator('label').count().catch(()=>-1),inputs:await local.locator('input').count().catch(()=>-1),bodyLen:(await local.content().catch(()=>'')).length}:'none';
-  throw new Error('IFRAME_EVIDENCE '+JSON.stringify(ev).slice(0,1700)+' :: '+String(e?.message||e).slice(0,160));
+  ev.error=String(e?.name||'error')+' at '+String(ev.stage);
+  throw new Error('IFRAME_EVIDENCE_B64 '+Buffer.from(JSON.stringify(ev)).toString('base64'));
  }
 });
 
