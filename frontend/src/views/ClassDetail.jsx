@@ -69,7 +69,9 @@ export default function ClassDetail({ content = {}, preview = false, entityId } 
 
   useEffect(() => {
     setNotFoundError(false);
-    api(`/classes/${id || 5}`).then((d) => {
+    // No entity in context (for example the editor canvas): never fall back to a demo class ID.
+    if (!id) return;
+    api(`/classes/${id}`).then((d) => {
       if (d.class) {
         setClassInfo(d.class);
         if (d.class.title) setClassTitle(d.class.title);
@@ -90,9 +92,10 @@ export default function ClassDetail({ content = {}, preview = false, entityId } 
 
   useEffect(() => {
     let alive = true;
-    api(`/bookings/quote?classId=${id || 5}`, {
+    if (!id) { setQuote(null); return; } // no class in context: no quote for a demo class
+    api(`/bookings/quote?classId=${id}`, {
       method: 'POST',
-      body: { classId: Number(id) || 5, sessions, people, coupon: appliedCoupon || undefined },
+      body: { classId: Number(id), sessions, people, coupon: appliedCoupon || undefined },
     }).then((q) => { if (alive) setQuote(q); }).catch(() => { if (alive) setQuote(null); });
     return () => { alive = false; };
   }, [id, sessions, people, appliedCoupon]);
@@ -100,7 +103,8 @@ export default function ClassDetail({ content = {}, preview = false, entityId } 
   const applyCoupon = () => {
     const code = (coupon || '').trim();
     if (!code) { setAppliedCoupon(null); toast('کد تخفیف را وارد کنید', 'err'); return; }
-    api('/bookings/quote', { method: 'POST', body: { classId: Number(id) || 5, sessions, people, coupon: code } })
+    if (!id) { toast('کلاس مشخص نیست', 'err'); return; }
+    api('/bookings/quote', { method: 'POST', body: { classId: Number(id), sessions, people, coupon: code } })
       .then((q) => {
         if (q.coupon_percent > 0) {
           setAppliedCoupon(code.toUpperCase());
@@ -122,6 +126,7 @@ export default function ClassDetail({ content = {}, preview = false, entityId } 
       navigate('/login');
       return;
     }
+    if (!id) { toast('کلاس مشخص نیست', 'err'); return; }
     if(occurrenceIds.length!==sessions){toast('ابتدا زمان همهٔ جلسات را انتخاب کنید.', 'err');return;}
     setPayBusy(true);
     const fingerprint = JSON.stringify([id, sessions, people, appliedCoupon, occurrenceIds, payMethod]);
@@ -130,7 +135,7 @@ export default function ClassDetail({ content = {}, preview = false, entityId } 
     try {
       const r = await api('/bookings', {
         method: 'POST',
-        body: { classId: Number(id) || 5, sessions, people, coupon: appliedCoupon || undefined, idempotencyKey: key, occurrenceIds, method: payMethod },
+        body: { classId: Number(id), sessions, people, coupon: appliedCoupon || undefined, idempotencyKey: key, occurrenceIds, method: payMethod },
       });
       if (r.status === 'confirmed') { setPaid(r); toast('رزرو تأیید شد'); }
       else if (r.payment?.redirectUrl && r.payment.status === 'pending') window.location.assign(r.payment.redirectUrl);

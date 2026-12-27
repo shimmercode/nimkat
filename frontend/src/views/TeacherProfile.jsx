@@ -32,8 +32,10 @@ export default function TeacherProfile({ content = {}, preview = false, entityId
 
   useEffect(() => {
     setNotFoundError(false);
-    api(`/teachers/${id || 1}/reviews`).then(setReviewData).catch(()=>setReviewData(null));
-    api(`/teachers/${id || 1}`).then((d) => {
+    // No entity in context (for example the editor canvas): never fall back to a demo teacher ID.
+    if (!id) return;
+    api(`/teachers/${id}/reviews`).then(setReviewData).catch(()=>setReviewData(null));
+    api(`/teachers/${id}`).then((d) => {
       if (d.teacher) setTeacher(d.teacher);
       if (Array.isArray(d.questions)) setQuestions(d.questions);
     }).catch((err) => {
@@ -43,13 +45,14 @@ export default function TeacherProfile({ content = {}, preview = false, entityId
 
   const sendQuestion = async () => {
     if (!askText.trim()) { toast('متن سوال را بنویسید', 'err'); return; }
+    if (!id) { toast('استاد مشخص نیست', 'err'); return; }
     try {
-      await api('/questions', { method: 'POST', body: { teacherId: Number(id) || 1, teacher_id: Number(id) || 1, text: askText.trim() } });
+      await api('/questions', { method: 'POST', body: { teacherId: Number(id), teacher_id: Number(id), text: askText.trim() } });
       setAsked(true);
       setAskOpen(false);
       setAskText('');
       toast('سوال شما برای استاد ارسال شد ✓');
-      api(`/teachers/${id || 1}`).then((d) => { if (Array.isArray(d.questions)) setQuestions(d.questions); }).catch(() => {});
+      api(`/teachers/${id}`).then((d) => { if (Array.isArray(d.questions)) setQuestions(d.questions); }).catch(() => {});
     } catch (e) {
       toast(e.message || 'خطا در ارسال سوال', 'err');
     }
