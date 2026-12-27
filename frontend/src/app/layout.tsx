@@ -5,6 +5,7 @@ import Providers from './providers';
 import '../styles/tailwind.css';
 import '../styles/fonts.css';
 import '../styles/global.css';
+import '../components/ui/kit.css';
 import '../styles/interactions.css';
 import '../styles/responsive.css';
 import '../styles/support.css';

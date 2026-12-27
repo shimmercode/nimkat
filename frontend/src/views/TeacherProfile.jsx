@@ -28,7 +28,7 @@ export default function TeacherProfile({ content = {}, preview = false, entityId
   const [askOpen, setAskOpen] = useState(false);
   const [askText, setAskText] = useState('');
   const [asked, setAsked] = useState(false);
-  const tName = teacher?.name || 'سارا محمدی';
+  const tName = teacher?.name || 'مدرس';
 
   useEffect(() => {
     setNotFoundError(false);

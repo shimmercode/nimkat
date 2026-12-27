@@ -9,7 +9,7 @@ echo "==> نصب وابستگی‌های فرانت‌اند..."
 (cd frontend && npm install --no-audit --no-fund)
 
 echo "==> شروع بک‌اند روی http://localhost:8000 و فرانت‌اند روی http://localhost:5173"
-(cd backend && npm start) &
+(cd backend && NODE_ENV=development npm start) &
 BACK=$!
 (cd frontend && npm run dev) &
 FRONT=$!

@@ -121,17 +121,18 @@ export default function Login() {
         </div>
 
         <div style={{ display: 'flex', gap: 48, paddingTop: 30 }}>
+          {/* Stage 5: hardcoded statistics had no authoritative source and were removed; neutral statements only. */}
           <div>
-            <div style={{ fontSize: 26, fontWeight: 900, color: '#fff' }} className="num">۱۲٬۴۰۰</div>
-            <div style={{ fontSize: 12.5, opacity: 0.75 }}>شاگرد فعال</div>
+            <div style={{ fontSize: 15, fontWeight: 800, color: '#fff' }}>ورود با کد یک‌بار مصرف</div>
+            <div style={{ fontSize: 12.5, opacity: 0.75 }}>بدون رمز عبور ثابت</div>
           </div>
           <div>
-            <div style={{ fontSize: 26, fontWeight: 900, color: '#fff' }} className="num">۳۵۰</div>
-            <div style={{ fontSize: 12.5, opacity: 0.75 }}>استاد تأییدشده</div>
+            <div style={{ fontSize: 15, fontWeight: 800, color: '#fff' }}>پنل جدا برای شاگرد، استاد و والد</div>
+            <div style={{ fontSize: 12.5, opacity: 0.75 }}>دسترسی هر نقش مطابق سطح تأیید آن</div>
           </div>
           <div>
-            <div style={{ fontSize: 26, fontWeight: 900, color: '#fff' }} className="num">۴٫۸</div>
-            <div style={{ fontSize: 12.5, opacity: 0.75 }}>میانگین امتیاز</div>
+            <div style={{ fontSize: 15, fontWeight: 800, color: '#fff' }}>پرونده تدریس با بررسی مدیر</div>
+            <div style={{ fontSize: 12.5, opacity: 0.75 }}>تا تأیید، نقش استاد فعال نمی‌شود</div>
           </div>
         </div>
       </div>

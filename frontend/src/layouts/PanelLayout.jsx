@@ -7,7 +7,7 @@ import { faNum } from '../utils/fa.js';
 import {
   IconBench, IconSearch, IconBell, IconHome, IconBook, IconChat, IconChart,
   IconWallet, IconFile, IconCap, IconCrown, IconHeadset, IconUser, IconLogout,
-  IconCalendar, IconChevronDown, IconStar, IconBulb, IconUsers, IconGift, IconCoins,
+  IconCalendar, IconChevronDown, IconStar, IconBulb, IconUsers, IconGift, IconCoins, IconPlay,
 } from '../components/icons.jsx';
 
 const STUDENT_NAV = [
@@ -15,9 +15,11 @@ const STUDENT_NAV = [
     group: '',
     items: [
       { to: '/panel', end: true, label: 'خانه', icon: IconHome },
-      { to: '/panel/calendar', label: 'کلاس‌های من', icon: IconBook, badge: '۲' },
-      { to: '/panel/chat', label: 'نیم‌چت', icon: IconChat, badge: '۵' },
+      { to: '/panel/calendar', label: 'کلاس‌های من', icon: IconBook },
+      { to: '/panel/chat', label: 'نیم‌چت', icon: IconChat },
       { to: '/panel/reports', label: 'گزارش تحصیلی', icon: IconChart },
+      /* NGL: game league entry, students only (the backend enforces the same rule). */
+      { to: '/league', label: 'لیگ بازی', icon: IconPlay, studentOnly: true },
     ],
   },
   {
@@ -43,9 +45,9 @@ const TEACHER_NAV = [
     group: '',
     items: [
       { to: '/teacher', end: true, label: 'خانه', icon: IconHome },
-      { to: '/teacher/classes', label: 'کلاس‌های من', icon: IconBook, badge: '۳' },
+      { to: '/teacher', end: true, label: 'کلاس‌های من', icon: IconBook },
       { to: '/teacher/calendar', label: 'تقویم کاری', icon: IconCalendar },
-      { to: '/teacher/chat', label: 'نیم‌چت', icon: IconChat, badge: '۱۲' },
+      { to: '/teacher/chat', label: 'نیم‌چت', icon: IconChat },
     ],
   },
   {
@@ -53,7 +55,6 @@ const TEACHER_NAV = [
     items: [
       { to: '/teacher/finance', label: 'امور مالی', icon: IconWallet },
       { to: '/teacher/files', label: 'فایل‌ها و منابع', icon: IconFile },
-      { to: '/teacher/reviews', label: 'امتیاز و نظرات', icon: IconStar },
       { to: '/teacher#tip', label: 'نیم‌پند', icon: IconBulb },
     ],
   },
@@ -62,7 +63,7 @@ const TEACHER_NAV = [
     items: [
       { to: '/teacher/club', label: 'نیمکت کلاب', icon: IconCrown },
       { to: '/teacher/support', label: 'پشتیبانی', icon: IconHeadset },
-      { to: '/teacher/teaching', label: 'پروفایل و رزومه', icon: IconUser },
+      { to: '/teacher/application', label: 'پرونده مدرس', icon: IconUser },
     ],
   },
 ];
@@ -73,9 +74,6 @@ const PARENT_NAV = [
     items: [
       { to: '/parent', end: true, label: 'خانه و دسترسی‌ها', icon: IconHome },
       { to: '/parent/files', label: 'فایل‌های مجاز', icon: IconFile },
-      { to: '/parent/finance', label: 'امور مالی', icon: IconWallet },
-      { to: '/parent/friendly', label: 'رزرو دوستانه', icon: IconUsers },
-      { to: '/parent/shop', label: 'فروشگاه', icon: IconGift },
       { to: '/parent/support', label: 'پشتیبانی', icon: IconHeadset },
     ],
   },
@@ -86,6 +84,7 @@ const ADMIN_NAV = [
     group: 'مدیریت کل',
     items: [
       { to: '/admin/analytics', label: 'شاخص‌های واقعی', icon: IconChart },
+      { to: '/admin/games', label: 'لیگ بازی', icon: IconPlay, adminOnly: true },
       { to: '/admin/integrations', label: 'اتصال‌ها و درگاه‌ها', icon: IconCrown },
       { to: '/admin/blog', label: 'مجله و سئو', icon: IconBook },
       { to: '/admin/support', label: 'پشتیبانی و دانش', icon: IconHeadset },
@@ -140,6 +139,9 @@ export default function PanelLayout({ role: propRole = '', variant = '', childre
   const isParent = effectiveRole === 'parent' || pathname.startsWith('/parent');
   const isTeacher = !isAdmin && !isParent && (effectiveRole ? effectiveRole === 'teacher' : pathname.startsWith('/teacher'));
   const nav = isAdmin ? ADMIN_NAV : isParent ? PARENT_NAV : isTeacher ? TEACHER_NAV : STUDENT_NAV;
+  // NGL: studentOnly / adminOnly items are shown only to the matching signed-in role. The menu is chosen by path,
+  // so these checks (not the path) decide whether a user sees a role-specific item.
+  const visibleNav = nav.map((g) => ({ ...g, items: g.items.filter((i) => (!i.studentOnly || user?.role === 'student') && (!i.adminOnly || user?.role === 'admin')) }));
   const roleLabel = isAdmin ? 'مدیریت کل' : isParent ? 'پنل والد' : isTeacher ? 'پنل استاد' : 'پنل شاگرد';
 
   useEffect(() => {
@@ -278,7 +280,7 @@ export default function PanelLayout({ role: propRole = '', variant = '', childre
               <IconChevronDown size={16} style={{ color: 'var(--n500)' }} />
             </div>
 
-            {nav.map((g, gi) => (
+            {visibleNav.map((g, gi) => (
               <div key={gi} style={{ marginTop: g.group ? 10 : 0 }}>
                 {g.group && <div className="side-group">{g.group}</div>}
                 {g.items.map((it) => (

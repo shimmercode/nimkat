@@ -26,12 +26,16 @@ function schedulingModule(app,{db,auth,requireRole,settings,now=Date.now,onTeach
    }
    if(status==='rejected'&&note.trim().length<10)fail('برای اصلاح پرونده توضیح حداقل ۱۰ نویسه لازم است.');
    db.prepare('UPDATE teacher_accounts SET status=?,teacher_id=?,review_note=?,version=version+1 WHERE user_id=?').run(status,status==='approved'?teacherId:null,note,row.user_id);
+   // Teacher role is granted only by approval; only a plain student is promoted (never admin/parent).
+   if(status==='approved'&&db.prepare("UPDATE users SET role='teacher' WHERE id=? AND role='student'").run(row.user_id).changes)settings.audit(req.user.id,'user.role-changed',String(row.user_id),{from:'student',to:'teacher',reason:'teacher-approval'});
    if(status==='approved'&&onTeacherApproved)onTeacherApproved(row.user_id,{videoVerified:req.body?.videoVerified===true,actorId:req.user.id});
    settings.audit(req.user.id,'teacher.review',String(row.user_id),{status,teacherId:status==='approved'?teacherId:null});
   })();res.json({ok:true});
  }));
  app.get('/api/classes/:id/schedule',safe((req,res)=>{
-  if(!db.prepare('SELECT id FROM classes WHERE id=?').get(req.params.id))fail('کلاس پیدا نشد.',404);
+  // Stage 6.3: a class whose teacher is hidden from the public (demo, pending, rejected, unlinked policy) has no public schedule.
+  const cls=db.prepare('SELECT id,teacher_id FROM classes WHERE id=?').get(req.params.id);
+  if(!cls||require('../../legacy-data-migration').hiddenTeacherIds(db).has(cls.teacher_id))fail('کلاس پیدا نشد.',404);
   res.json({timezone:'UTC',occurrences:db.prepare("SELECT o.id,o.starts_at,o.ends_at FROM class_occurrences o JOIN teacher_accounts a ON a.teacher_id=o.teacher_id AND a.status='approved' WHERE o.class_id=? AND o.status='scheduled' AND o.starts_at>? ORDER BY o.starts_at LIMIT 100").all(req.params.id,now())});
  }));
  app.post('/api/admin/teaching/occurrences',auth,requireRole('admin'),safe((req,res)=>{

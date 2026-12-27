@@ -10,121 +10,141 @@ import {
 } from '../../components/icons.jsx';
 import { faNum, faPrice } from '../../utils/fa.js';
 
-const TODAY = [
-  {
-    time: '۰۹:۰۰', end: '۱۰:۳۰', title: 'ریاضی نهم · جمع‌بندی', sub: 'گروهی · ۱۰ نفر',
-    state: 'done', chipText: 'برگزار شد',
-  },
-  {
-    time: '۱۱:۰۰', end: '۱۲:۳۰', title: 'فیزیک دوازدهم · آرین صالحی', sub: 'خصوصی · آنلاین',
-    state: 'done', chipText: 'برگزار شد',
-  },
-  {
-    time: '۱۶:۰۰', end: '۱۷:۳۰', title: 'فیزیک یازدهم · علی رضایی', sub: 'خصوصی · آنلاین',
-    state: 'next', action: true,
-  },
-  {
-    time: '۱۸:۰۰', end: '۱۹:۳۰', title: 'فیزیک یازدهم · دوستانه ۳ نفر', sub: 'آنلاین',
-    state: 'soon', note: 'گزارش جلسه‌ی قبل ثبت شده',
-  },
-  {
-    time: '۲۰:۰۰', end: '۲۱:۰۰', title: 'رفع اشکال · هستی احمدی', sub: 'حضوری · منطقه ۳',
-    state: 'soon', note: 'گزارش جلسه‌ی قبل ثبت شده',
-  },
-];
-
-const REVIEWS = [
-  {
-    id: 1, name: 'زهرا کریمی', letter: 'ز', color: 'green', role: 'فیزیک دهم', stars: 4, answered: false,
-    text: 'نمره‌ی نوبت اولم از ۱۴ به ۱۸ رسید. فقط کاش جزوه‌ها زودتر فرستاده شوند.',
-  },
-  {
-    id: 2, name: 'مهدی صالحی', letter: 'م', color: 'tint-orange', role: 'والد', stars: 5, answered: true,
-    text: 'گزارش بعد از هر جلسه خیلی دقیق است.',
-  },
-];
-
-const SETTLEMENTS = [
-  { date: '۱ مهر ۱۴۰۵', desc: 'تسویه‌ی دوره‌ای · ۲۴ جلسه', amount: 6840000, status: 'واریز شد' },
-  { date: '۱۵ مهر ۱۴۰۵', desc: 'تسویه‌ی دوره‌ای · در حال محاسبه', amount: 7780000, status: 'در انتظار' },
-  { date: '۱۵ شهریور ۱۴۰۵', desc: 'تسویه‌ی دوره‌ای · ۲۱ جلسه', amount: 5985000, status: 'واریز شد' },
-];
+const fmtDay = (t) => {
+  try {
+    return new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', weekday: 'long', day: 'numeric', month: 'long' }).format(t);
+  } catch { return ''; }
+};
+const fmtTime = (t) => faNum(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hour12: false }).format(t));
+const isSameDay = (t) => new Date(t).toDateString() === new Date().toDateString();
 
 export default function TeacherHome() {
   const navigate = useNavigate();
   const [tipOpen, setTipOpen] = useState(true);
-  const [reqStatus, setReqStatus] = useState('پیش‌نویس');
-  const [replied, setReplied] = useState({});
-  const [replyText, setReplyText] = useState({});
+  const [reqStatus, setReqStatus] = useState('');
   const [reqForm, setReqForm] = useState({
-    'درس': 'فیزیک دوازدهم',
-    'نام دوره': 'جمع‌بندی نیمسال اول',
-    'تعداد جلسات': '۶',
-    'حداقل / حداکثر فراگیر': '۴ تا ۱۰ نفر',
-    'شروع': '۱ آذر ۱۴۰۵',
-    'مدت هر جلسه': '۹۰ دقیقه',
-    'بازه‌ی قیمت پیشنهادی': '۱۵۰ تا ۲۲۰ هزار',
+    'درس': '',
+    'نام دوره': '',
+    'تعداد جلسات': '',
+    'حداقل / حداکثر فراگیر': '',
+    'شروع': '',
+    'مدت هر جلسه': '',
+    'بازه‌ی قیمت پیشنهادی': '',
   });
+  // Real data only. Each value is null until its endpoint answers.
+  const [overview, setOverview] = useState(null);     // GET /api/panel/overview
+  const [application, setApplication] = useState(null); // GET /api/teacher/application
+  const [wallet, setWallet] = useState(null);         // GET /api/earnings
+  const [reviewData, setReviewData] = useState(null); // GET /api/teachers/:teacherId/reviews (published only)
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
-    api('/panel/overview').catch(() => {});
+    let alive = true;
+    (async () => {
+      try {
+        const [ov, app, earn] = await Promise.all([
+          api('/panel/overview'),
+          api('/teacher/application'),
+          api('/earnings'),
+        ]);
+        if (!alive) return;
+        setOverview(ov);
+        setApplication(app.application || null);
+        setWallet(earn);
+        const tid = app.application?.teacher_id;
+        if (tid) {
+          const rv = await api(`/teachers/${tid}/reviews`);
+          if (alive) setReviewData(rv);
+        }
+      } catch (e) {
+        if (alive) setLoadError(e.message || 'دریافت اطلاعات داشبورد ممکن نشد.');
+      }
+    })();
+    return () => {
+      alive = false;
+    };
   }, []);
 
+  // Derived from real responses.
+  const userName = overview?.user?.name?.split(' ')[0] || '';
+  const upcoming = overview?.upcoming || [];
+  const todayRows = upcoming
+    .filter((u) => isSameDay(u.starts_at))
+    .map((u) => {
+      const now = Date.now();
+      const mins = Math.round((u.starts_at - now) / 60000);
+      const done = u.ends_at < now;
+      return {
+        id: u.id,
+        time: fmtTime(u.starts_at),
+        end: fmtTime(u.ends_at),
+        title: u.title,
+        sub: [u.mode, u.platform].filter(Boolean).join(' · '),
+        state: done ? 'done' : mins <= 60 ? 'next' : 'soon',
+        chipText: done ? 'برگزار شد' : undefined,
+        action: !done && mins <= 60,
+      };
+    });
+  const settlements = (wallet?.earnings || []).slice(0, 10).map((e) => ({
+    date: fmtDay(e.created_at),
+    desc: `سهم مدرس · جلسه‌ی ${faNum(e.occurrence_id)}`,
+    amount: Math.round(e.teacher_rial / 10),
+    status: 'ثبت‌شده',
+  }));
+  const reviewSummary = reviewData?.summary || null;
+  const reviewList = reviewData?.reviews || [];
+
+  // Course request: server contract POST /api/teacher/course-requests
+  // body { name, subject, start, duration, sessions, min_max, price_range, submit } -> { ok, status }
   const submitRequest = async (status) => {
+    const name = reqForm['نام دوره'].trim();
+    const subject = reqForm['درس'].trim();
+    if (!name || !subject) {
+      toast('نام دوره و درس را وارد کنید.', 'err');
+      return;
+    }
     try {
-      await api('/course-requests', {
+      const r = await api('/teacher/course-requests', {
         method: 'POST',
         body: {
-          subject: reqForm['درس'],
-          title: reqForm['نام دوره'],
-          sessions: reqForm['تعداد جلسات'],
-          start_date: reqForm['شروع'],
-          capacity: reqForm['حداقل / حداکثر فراگیر'],
+          name,
+          subject,
+          start: reqForm['شروع'],
           duration: reqForm['مدت هر جلسه'],
+          sessions: reqForm['تعداد جلسات'],
+          min_max: reqForm['حداقل / حداکثر فراگیر'],
           price_range: reqForm['بازه‌ی قیمت پیشنهادی'],
-          status,
+          submit: status === 'submitted',
         },
       });
-      setReqStatus(status === 'submitted' ? 'در حال بررسی' : 'پیش‌نویس ذخیره شد');
-      toast(status === 'submitted' ? 'درخواست دوره برای بررسی ارسال شد ✓' : 'پیش‌نویس ذخیره شد ✓');
+      setReqStatus(r.status === 'pending' ? 'در حال بررسی' : 'پیش‌نویس ذخیره شد');
+      toast(r.status === 'pending' ? 'درخواست دوره برای بررسی ارسال شد ✓' : 'پیش‌نویس ذخیره شد ✓');
     } catch (e) {
       toast(e.message || 'خطا در ثبت درخواست', 'err');
     }
   };
 
-  const sendReply = async (reviewId) => {
-    const text = (replyText[reviewId] || '').trim();
-    if (!text) {
-      toast('متن پاسخ را بنویسید', 'err');
-      return;
-    }
-    try {
-      await api(`/reviews/${reviewId}/reply`, { method: 'POST', body: { text } });
-      setReplied((r) => ({ ...r, [reviewId]: true }));
-      toast('پاسخ شما ثبت شد ✓');
-    } catch (e) {
-      toast(e.message || 'خطا در ثبت پاسخ', 'err');
-    }
-  };
-
+  // Join: POST /api/classroom/:occurrenceId/join -> { url }
   const handleJoinClass = async () => {
+    const next = todayRows.find((r) => r.action) || upcoming[0];
+    if (!next) return;
     try {
-      const r = await api('/classes/1/join', { method: 'POST', body: {} });
-      if (r.joinUrl) window.open(r.joinUrl, '_blank', 'noopener,noreferrer');
-      else toast(r.message || 'در حال اتصال به کلاس آنلاین…');
+      const r = await api(`/classroom/${next.id}/join`, { method: 'POST', body: {} });
+      if (r.url) window.open(r.url, '_blank', 'noopener,noreferrer');
+      else toast('نشانی ورود دریافت نشد.', 'err');
     } catch (e) {
-      toast(e.message || 'ورود به کلاس از ۱۵ دقیقه قبل از شروع فعال می‌شود');
+      toast(e.message || 'ورود به کلاس در حال حاضر ممکن نیست.', 'err');
     }
   };
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+      {loadError && <p role="alert" className="t-small" style={{ color: 'var(--error)' }}>{loadError}</p>}
       {/* greeting */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <h1 className="t-h3">خانم محمدی، روز خوبی داشته باشید</h1>
+          <h1 className="t-h3">{userName ? `${userName}، روز خوبی داشته باشید` : 'روز خوبی داشته باشید'}</h1>
           <p className="t-small t-muted num" style={{ marginTop: 6 }}>
-            ۶ جلسه امروز دارید · جلسه‌ی بعدی ساعت ۱۶:۰۰
+            {todayRows.length > 0 ? `${faNum(todayRows.length)} جلسه امروز دارید` : 'امروز جلسه‌ای ندارید'}
           </p>
         </div>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -152,7 +172,7 @@ export default function TeacherHome() {
               className="t-caption"
               style={{ color: 'var(--accent)', fontWeight: 800, display: 'block', marginBottom: 6 }}
             >
-              نیم‌پند امروز · نکته‌ی ۴۲
+              نیم‌پند
             </span>
             <b style={{ display: 'block', fontSize: 16, lineHeight: 2 }}>
               پنج دقیقه‌ی اول را به سؤال شاگرد بدهید، نه به درس جدید.
@@ -184,58 +204,51 @@ export default function TeacherHome() {
       {/* KPIs */}
       <div className="p-grid-4">
         <div className="kpi">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span className="ic">
-              <IconWallet size={22} />
-            </span>
-            <span className="coin-pill green">↗ ۱۸٪</span>
-          </div>
-          <span className="l">درآمد مهر تا امروز</span>
-          <span className="v num">۱۴٬۶۲۰٬۰۰۰</span>
-          <span className="sub">تومان · سهم شما ۸۵٪</span>
+          <span className="ic">
+            <IconWallet size={22} />
+          </span>
+          <span className="l">موجودی قابل برداشت</span>
+          <span className="v num">{wallet ? faPrice(wallet.teacherBalance) : '—'}</span>
+          <span className="sub">تومان</span>
         </div>
         <div className="kpi">
           <span className="ic orange">
             <IconCalendar size={22} />
           </span>
-          <span className="l">جلسات این ماه</span>
-          <span className="v num">۵۲</span>
-          <span className="sub">۶ جلسه‌ی امروز</span>
+          <span className="l">جلسات امروز</span>
+          <span className="v num">{overview ? faNum(todayRows.length) : '—'}</span>
+          <span className="sub">{overview ? `${faNum(upcoming.length)} جلسه‌ی پیش‌رو` : 'در حال دریافت'}</span>
         </div>
         <div className="kpi">
           <span className="ic gray">
             <IconStar size={22} />
           </span>
           <span className="l">میانگین امتیاز</span>
-          <span className="v num">۴٫۹</span>
-          <span className="sub">از ۳۱۲ نظر</span>
+          <span className="v num">{reviewSummary?.average ? faNum(reviewSummary.average.toFixed(1)).replace('.', '٫') : '—'}</span>
+          <span className="sub">{reviewSummary ? `از ${faNum(reviewSummary.count)} نظر منتشرشده` : 'بدون نظر منتشرشده'}</span>
         </div>
         <div className="kpi">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span className="ic gray">
-              <IconUsers size={22} />
-            </span>
-            <span className="coin-pill green">↗ ۴</span>
-          </div>
-          <span className="l">شاگرد فعال</span>
-          <span className="v num">۲۸</span>
-          <span className="sub">۴ شاگرد جدید این هفته</span>
+          <span className="ic gray">
+            <IconUsers size={22} />
+          </span>
+          <span className="l">تسویه‌های ثبت‌شده</span>
+          <span className="v num">{wallet ? faNum(wallet.earnings?.length || 0) : '—'}</span>
+          <span className="sub">ردیف درآمد جلسات</span>
         </div>
       </div>
-
       {/* today's classes (right in RTL) + levels (left in RTL) */}
       <div className="p-grid-2" style={{ gridTemplateColumns: '1fr 380px' }}>
         {/* today */}
         <div className="p-card" id="today" style={{ gridColumn: 1, gridRow: 1 }}>
           <div className="head">
-            <h3>کلاس‌های امروز · سه‌شنبه ۸ مهر</h3>
+            <h3>کلاس‌های امروز</h3>
             <Link to="/teacher/calendar" className="link-more" style={{ fontSize: 13 }}>
               تقویم کاری <IconArrowLeft size={15} />
             </Link>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            {TODAY.map((c, i) => (
+            {todayRows.map((c, i) => (
               <div
                 key={i}
                 style={{
@@ -243,7 +256,7 @@ export default function TeacherHome() {
                   alignItems: 'center',
                   gap: 16,
                   padding: '13px 0',
-                  borderBottom: i < TODAY.length - 1 ? '1px solid var(--border)' : 'none',
+                  borderBottom: i < todayRows.length - 1 ? '1px solid var(--border)' : 'none',
                 }}
               >
                 <div style={{ width: 64, textAlign: 'center' }}>
@@ -280,70 +293,21 @@ export default function TeacherHome() {
           </div>
         </div>
 
-        {/* levels */}
+        {/* account status — real teacher_accounts.status; no invented level ladder */}
         <div className="p-card" style={{ gridColumn: 2, gridRow: 1 }}>
           <div className="head">
-            <h3>سطح و افتخارات</h3>
-            <span className="chip soft-green">متخصص</span>
+            <h3>وضعیت پرونده</h3>
+            {application?.status && <span className="chip soft-green">{application.status === 'approved' ? 'تأیید شده' : application.status}</span>}
           </div>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6 }}>
-            {[
-              ['مربی', IconCap],
-              ['کارشناس', IconCap],
-              ['متخصص', IconMedal],
-              ['استاد ارشد', IconStar],
-              ['هیئت علمی', IconCrown],
-            ].map(([l, Ic], i) => (
-              <div key={l} style={{ textAlign: 'center', flex: 1 }}>
-                <div
-                  style={{
-                    width: 46,
-                    height: 46,
-                    borderRadius: 'var(--r-md)',
-                    margin: '0 auto 8px',
-                    display: 'grid',
-                    placeItems: 'center',
-                    background: i === 2 ? 'var(--primary)' : i < 2 ? 'var(--secondary-50)' : 'var(--n70)',
-                    color: i === 2 ? '#fff' : i < 2 ? 'var(--primary)' : 'var(--n500)',
-                  }}
-                >
-                  <Ic size={20} />
-                </div>
-                <span className="t-caption" style={{ color: i === 2 ? 'var(--primary)' : 'var(--muted)' }}>
-                  {l}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          <div style={{ marginTop: 20 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, fontWeight: 700 }}>
-              <span className="t-muted">تا استاد ارشد</span>
-              <span className="num">۱۴۸ از ۲۰۰ جلسه</span>
+          {application ? (
+            <div className="t-small" style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
+              <span>وضعیت پروندهٔ مدرسی شما: <b>{application.status === 'approved' ? 'تأیید شده' : application.status}</b></span>
+              <span className="t-caption t-muted">سطح‌بندی مدرسان هنوز در سامانه پیاده‌سازی نشده است؛ نمایش آن حذف شده است.</span>
+              <Link to="/teacher/application" className="link-more" style={{ fontSize: 13 }}>مشاهده‌ی پرونده <IconArrowLeft size={15} /></Link>
             </div>
-            <div className="progress green" style={{ marginTop: 8 }}>
-              <i style={{ width: '74%' }} />
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 20 }}>
-            {[
-              ['میانگین امتیاز بالای ۴٫۷', true],
-              ['حضور به‌موقع بالای ۹۵٪', true],
-              ['۲۰۰ جلسه‌ی موفق', false],
-              ['یک دوره‌ی گروهی تأییدشده', false],
-            ].map(([t, done]) => (
-              <div key={t} style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 13.5 }}>
-                {done ? (
-                  <IconCheck size={17} style={{ color: 'var(--secondary)' }} />
-                ) : (
-                  <IconInfo size={16} style={{ color: 'var(--n500)' }} />
-                )}
-                <span style={{ color: done ? 'var(--ink)' : 'var(--muted)' }}>{t}</span>
-              </div>
-            ))}
-          </div>
+          ) : (
+            <p className="t-small t-muted" style={{ marginTop: 8 }}>پرونده‌ی مدرسی برای این حساب ثبت نشده است.</p>
+          )}
         </div>
       </div>
 
@@ -414,7 +378,6 @@ export default function TeacherHome() {
         <div className="p-card" id="settlements" style={{ gridColumn: 1, gridRow: 1 }}>
           <div className="head">
             <h3>تسویه‌حساب‌ها</h3>
-            <span className="t-caption t-muted num">شبا: IR۰۶ ۰۱۷۰ ···· ۴۲۱۸ · بانک ملی</span>
           </div>
           <div className="table-scroll">
             <table className="table">
@@ -427,8 +390,8 @@ export default function TeacherHome() {
                 </tr>
               </thead>
               <tbody>
-                {SETTLEMENTS.map((s) => (
-                  <tr key={s.date}>
+                {settlements.map((s) => (
+                  <tr key={`${s.date}-${s.desc}`}>
                     <td className="num t-muted">{s.date}</td>
                     <td>{s.desc}</td>
                     <td className="num">
@@ -448,66 +411,36 @@ export default function TeacherHome() {
 
         <div className="p-card" id="reviews" style={{ gridColumn: 2, gridRow: 1 }}>
           <div className="head">
-            <h3>نظرات جدید</h3>
-            <span className="chip soft-orange">۱ بی‌پاسخ</span>
+            <h3>نظرات منتشرشده</h3>
+            {reviewSummary && <span className="chip soft-green">{faNum(reviewSummary.count)} نظر</span>}
           </div>
-          {REVIEWS.map((r, i) => (
-            <div
-              key={r.id}
-              style={{
-                paddingTop: i ? 18 : 0,
-                marginTop: i ? 18 : 0,
-                borderTop: i ? '1px solid var(--border)' : 'none',
-              }}
-            >
-              <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                <div className={`avatar sq-52 ${r.color}`}>{r.letter}</div>
-                <div style={{ flex: 1 }}>
-                  <b style={{ fontSize: 14 }}>{r.name}</b>
-                  <div className="t-caption t-muted">{r.role}</div>
-                </div>
-                <div style={{ display: 'flex', gap: 2 }}>
+          {!application?.teacher_id ? (
+            <p className="t-small t-muted">پروفایل مدرسی شما هنوز به حساب متصل نشده است.</p>
+          ) : reviewList.length === 0 ? (
+            <p className="t-small t-muted">هنوز نظر منتشرشده‌ای ثبت نشده است.</p>
+          ) : (
+            reviewList.slice(0, 5).map((r, i) => (
+              <div
+                key={r.id}
+                style={{ paddingTop: i ? 18 : 0, marginTop: i ? 18 : 0, borderTop: i ? '1px solid var(--border)' : 'none' }}
+              >
+                <div style={{ display: 'flex', gap: 2 }} role="img" aria-label={`امتیاز ${faNum(r.stars)} از ۵`}>
                   {Array.from({ length: 5 }).map((_, k) => (
-                    <IconStar
-                      key={k}
-                      size={13}
-                      style={{ color: k < r.stars ? 'var(--accent)' : 'var(--n200)' }}
-                    />
+                    <IconStar key={k} size={14} style={{ color: k < r.stars ? 'var(--accent)' : 'var(--n200)' }} />
                   ))}
                 </div>
+                <p className="t-small" style={{ marginTop: 8 }}>
+                  {Array.isArray(r.positive) && r.positive.length ? r.positive.join('، ') : 'بدون متن'}
+                </p>
+                <div className="t-caption t-muted" style={{ marginTop: 6 }}>
+                  {r.alias} · {fmtDay(r.ends_at)}
+                </div>
               </div>
-              <p className="t-small" style={{ lineHeight: 2, marginTop: 10, color: 'var(--muted)' }}>
-                {r.text}
-              </p>
-              {r.answered || replied[r.id] ? (
-                <div
-                  className="t-caption"
-                  style={{
-                    color: 'var(--secondary)',
-                    display: 'inline-flex',
-                    gap: 5,
-                    alignItems: 'center',
-                    marginTop: 10,
-                  }}
-                >
-                  <IconCheck size={14} /> پاسخ داده‌اید
-                </div>
-              ) : (
-                <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
-                  <input
-                    className="input"
-                    placeholder="پاسخ کوتاه به این نظر…"
-                    style={{ flex: 1 }}
-                    value={replyText[r.id] || ''}
-                    onChange={(e) => setReplyText((t) => ({ ...t, [r.id]: e.target.value }))}
-                  />
-                  <button className="btn btn-soft-green" type="button" onClick={() => sendReply(r.id)}>
-                    ارسال
-                  </button>
-                </div>
-              )}
-            </div>
-          ))}
+            ))
+          )}
+          <p className="t-caption t-muted" style={{ marginTop: 14 }}>
+            پاسخ به نظرها: فهرست نظرهای پاسخ‌پذیر در سامانه هنوز پیاده‌سازی نشده است.
+          </p>
         </div>
       </div>
     </div>

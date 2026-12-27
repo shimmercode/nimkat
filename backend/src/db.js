@@ -128,6 +128,10 @@ db.exec(`CREATE TABLE IF NOT EXISTS pages (
   updated_by INTEGER
 )`);
 
+// Stage 5 additive migration: course-request review columns. Existing rows keep their data; nothing is backfilled.
+for (const [col, type] of [['reviewed_by', 'INTEGER'], ['reviewed_at', 'TEXT'], ['review_note', 'TEXT']]) {
+  if (!db.prepare('PRAGMA table_info(course_requests)').all().some((c) => c.name === col)) db.exec(`ALTER TABLE course_requests ADD COLUMN ${col} ${type}`);
+}
 // Additive migration: published content is a separate immutable-until-publish snapshot.
 // Existing published pages are backfilled exactly once, not on every startup.
 if (!db.prepare('PRAGMA table_info(pages)').all().some((c) => c.name === 'published_schema_json')) {
@@ -155,12 +159,28 @@ db.exec(`CREATE TABLE IF NOT EXISTS templates (
   created_at TEXT DEFAULT (datetime('now','localtime'))
 )`);
 
-/* admin user for the page editor (idempotent) */
-db.prepare('INSERT OR IGNORE INTO users (id, mobile, name, role, subtitle, letter) VALUES (?,?,?,?,?,?)')
-  .run(10, '09120000000', 'مدیر نیمکت', 'admin', 'مدیر محتوای سایت', 'م');
+/* Stage 6.1 seed policy.
+   Sample people, classes, reviews, wallet balances, settlements, coupons and the placeholder admin are
+   FIXTURES. They are created only when NODE_ENV is explicitly 'development' or 'test' (allow-list).
+   An unset or any other NODE_ENV (including 'production') creates none of them. Product configuration
+   (support articles, editorial guides, the public community room, loyalty defaults) is seeded everywhere. */
+const FIXTURE_ENVS = ['development', 'test'];
+const FIXTURES_ENABLED = FIXTURE_ENVS.includes(process.env.NODE_ENV);
+
+if (FIXTURES_ENABLED) {
+  db.prepare('INSERT OR IGNORE INTO users (id, mobile, name, role, subtitle, letter) VALUES (?,?,?,?,?,?)')
+    .run(10, '09120000000', 'مدیر نیمکت', 'admin', 'مدیر محتوای سایت', 'م');
+}
 
 const count = db.prepare('SELECT COUNT(*) c FROM teachers').get().c;
-if (count === 0) seed();
+if (count === 0 && FIXTURES_ENABLED) seed();
+
+// Production only: report (count only, never the numbers) legacy placeholder rows left by earlier fixture seeds.
+// Nothing is deleted or changed; scripts/audit-accounts.js gives the full read-only breakdown.
+if (process.env.NODE_ENV === 'production') {
+  const placeholders = db.prepare("SELECT COUNT(*) n FROM users WHERE mobile IN ('09120000000','09120000001','09120000002','09120000003')").get().n;
+  if (placeholders > 0) console.warn(`[nimkat] ${placeholders} placeholder account row(s) from an earlier fixture seed are present. They cannot sign in. Run: node scripts/audit-accounts.js (read-only).`);
+}
 
 function seed() {
   const J = JSON.stringify;
@@ -408,5 +428,8 @@ function seed() {
   db.prepare('INSERT INTO coupons (code,percent) VALUES (?,?)').run('MEHR05', 5);
   try { db.pragma('wal_checkpoint(TRUNCATE)'); } catch {}
 }
+
+// Stage 6.2: additive, idempotent legacy-data migration (MEHR05 control, demo teacher flags). Runs on every boot.
+require('./legacy-data-migration').applyLegacyDataMigration(db);
 
 module.exports = db;

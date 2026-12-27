@@ -1,0 +1,239 @@
+/* ============ Design-system tokens (from SYSTEM DESIGN reference) ============
+   Internal-only layer. Colors come from global.css :root (identical values).
+   Global t-* classes are NOT changed here because public pages depend on them. */
+:root {
+  --nk-fs-display: 48px; --nk-lh-display: 1.3;
+  --nk-fs-h1: 36px;      --nk-lh-h1: 1.4;
+  --nk-fs-h2: 28px;      --nk-lh-h2: 1.5;
+  --nk-fs-h3: 20px;      --nk-lh-h3: 1.6;
+  --nk-fs-h4: 17px;      --nk-lh-h4: 1.7;
+  --nk-fs-lead: 17px;    --nk-lh-lead: 2;
+  --nk-fs-body: 15px;    --nk-lh-body: 1.9;
+  --nk-fs-small: 13px;   --nk-lh-small: 1.8;
+  --nk-fs-caption: 12px; --nk-lh-caption: 1.7;
+  --nk-space-1: 4px; --nk-space-2: 8px; --nk-space-3: 12px; --nk-space-4: 16px;
+  --nk-space-5: 20px; --nk-space-6: 24px; --nk-space-8: 32px; --nk-space-10: 40px;
+  --nk-space-12: 48px; --nk-space-16: 64px; --nk-space-20: 80px;
+  --nk-radius-sm: 8px; --nk-radius-md: 12px; --nk-radius-lg: 16px;
+  --nk-radius-xl: 20px; --nk-radius-2xl: 28px; --nk-radius-full: 999px;
+  --nk-focus-ring: 0 0 0 3px rgba(10, 104, 71, .28);
+  --nk-z-dropdown: 20; --nk-z-sticky: 30; --nk-z-overlay: 40; --nk-z-modal: 50; --nk-z-toast: 60;
+  --nk-ease: cubic-bezier(.2,.7,.2,1); --nk-dur: 180ms;
+}
+
+/* Keyboard focus visibility for every interactive element inside the internal shell */
+.nk-page :focus-visible, .panel-page :focus-visible, .nk-modal :focus-visible, .nk-drawer :focus-visible {
+  outline: 2px solid var(--primary); outline-offset: 2px; border-radius: var(--nk-radius-sm);
+}
+.btn:focus-visible, .btn-icon-round:focus-visible, .side-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Danger button (error color, not outline) */
+.btn-danger { background: var(--error); color: #fff; }
+.btn-danger:hover { background: #961f3a; box-shadow: 0 6px 18px -8px rgba(180,42,72,.5); }
+
+/* ==========================================================================
+   Nimkat Internal UI Kit — shared design system for authenticated screens.
+   Built on the approved Nimkat tokens (global.css :root). New components use the
+   `nk-` prefix so they never collide with legacy component classes. RTL-first via
+   logical properties. This file is the single source of truth for internal
+   surfaces: cards, stat cards, page headers, breadcrumbs, badges, states,
+   tables, tabs, modals, drawers and form fields.
+   ========================================================================== */
+
+/* ---------- layout primitives ---------- */
+.nk-stack { display: flex; flex-direction: column; gap: 16px; }
+.nk-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.nk-between { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.nk-grid { display: grid; gap: 16px; }
+.nk-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nk-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nk-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .nk-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .nk-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .nk-grid-2, .nk-grid-3, .nk-grid-4 { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- card ---------- */
+.nk-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+.nk-card.is-hover { transition: box-shadow .18s ease, transform .18s ease, border-color .18s ease; }
+.nk-card.is-hover:hover { box-shadow: var(--shadow-md); border-color: var(--n200); transform: translateY(-2px); }
+.nk-card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 18px; border-bottom: 1px solid var(--border);
+}
+.nk-card-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.nk-card-title .nk-ico { color: var(--primary); display: inline-flex; }
+.nk-card-sub { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+.nk-card-body { padding: 18px; }
+.nk-card-body.tight { padding: 14px; }
+
+/* ---------- stat card ---------- */
+.nk-stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 8px;
+  box-shadow: var(--shadow-sm);
+  position: relative; overflow: hidden;
+}
+.nk-stat .nk-stat-ico {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: grid; place-items: center; background: var(--secondary-50); color: var(--primary);
+}
+.nk-stat .nk-stat-ico.tone-accent { background: var(--accent-50); color: var(--accent-800); }
+.nk-stat .nk-stat-ico.tone-warn { background: #fff6e0; color: #9c6a14; }
+.nk-stat .nk-stat-ico.tone-danger { background: var(--error-50); color: var(--error); }
+.nk-stat .nk-stat-label { font-size: 13px; color: var(--muted); font-weight: 700; }
+.nk-stat .nk-stat-value { font-size: 24px; font-weight: 900; line-height: 1.2; letter-spacing: -0.3px; }
+.nk-stat .nk-stat-meta { font-size: 12px; color: var(--muted); font-weight: 700; }
+.nk-stat .nk-stat-meta.up { color: var(--secondary); }
+.nk-stat .nk-stat-meta.down { color: var(--error); }
+
+/* ---------- page header + breadcrumbs ---------- */
+.nk-page-head { margin-bottom: 18px; }
+.nk-page-head .nk-page-eyebrow { font-size: 12.5px; font-weight: 800; color: var(--primary); letter-spacing: .2px; }
+.nk-page-head h1 { font-size: var(--nk-fs-h1); font-weight: 900; line-height: var(--nk-lh-h1); margin-top: 2px; }
+.nk-page-head .nk-page-desc { font-size: 14px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
+.nk-page-head .nk-page-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+.nk-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+.nk-crumbs a { color: var(--muted); }
+.nk-crumbs a:hover { color: var(--primary); }
+.nk-crumbs .nk-sep { opacity: .55; }
+.nk-crumbs .nk-cur { color: var(--ink); }
+
+/* ---------- badge ---------- */
+.nk-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 800; line-height: 1; padding: 5px 9px; border-radius: var(--r-full);
+  background: var(--n70); color: var(--muted);
+}
+.nk-badge .nk-dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+.nk-badge.success { background: var(--secondary-50); color: var(--primary); }
+.nk-badge.warning { background: #fff6e0; color: #9c6a14; }
+.nk-badge.danger { background: var(--error-50); color: var(--error); }
+.nk-badge.info { background: #e8f1fb; color: #1f5fa8; }
+.nk-badge.accent { background: var(--accent-50); color: var(--accent-800); }
+.nk-badge.outline { background: var(--white); border: 1px solid var(--border); color: var(--muted); }
+
+/* ---------- empty / loading / error states ---------- */
+.nk-state { text-align: center; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.nk-state .nk-state-ico { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: var(--secondary-50); color: var(--primary); }
+.nk-state .nk-state-ico.danger { background: var(--error-50); color: var(--error); }
+.nk-state .nk-state-ico.warn { background: #fff6e0; color: #9c6a14; }
+.nk-state h3 { font-size: 17px; font-weight: 800; }
+.nk-state p { font-size: 13.5px; color: var(--muted); max-width: 420px; line-height: 1.65; margin: 0 auto; }
+.nk-state .nk-state-actions { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+
+.nk-spinner {
+  width: 26px; height: 26px; border-radius: 999px;
+  border: 3px solid var(--n200); border-top-color: var(--primary);
+  animation: nk-spin .8s linear infinite;
+}
+@keyframes nk-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .nk-spinner { animation-duration: 2s; } }
+
+/* ---------- table ---------- */
+.nk-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.nk-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 540px; }
+.nk-table th { text-align: start; font-size: 12.5px; font-weight: 800; color: var(--muted); padding: 10px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; background: var(--n50); }
+.nk-table td { padding: 12px 14px; border-bottom: 1px solid var(--n200); vertical-align: middle; }
+.nk-table tbody tr:hover { background: var(--n50); }
+.nk-table tbody tr:last-child td { border-bottom: none; }
+.nk-table .nk-td-actions { display: flex; gap: 6px; justify-content: flex-end; }
+
+/* ---------- tabs ---------- */
+.nk-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.nk-tabs button {
+  padding: 10px 14px; font-size: 14px; font-weight: 800; color: var(--muted);
+  border-bottom: 2px solid transparent; white-space: nowrap;
+}
+.nk-tabs button[aria-selected="true"] { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* ---------- modal / drawer ---------- */
+.nk-overlay {
+  position: fixed; inset: 0; background: rgba(23, 33, 30, .5);
+  display: grid; place-items: center; padding: 20px; z-index: 80;
+}
+.nk-modal {
+  background: var(--card); border-radius: var(--r-xl); box-shadow: var(--shadow-lg);
+  width: min(560px, 100%); max-height: 88vh; overflow: auto; padding: 22px;
+}
+.nk-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.nk-modal-head h2 { font-size: var(--nk-fs-h3); font-weight: 900; }
+.nk-modal-close { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); background: var(--n70); }
+.nk-modal-close:hover { background: var(--n200); color: var(--ink); }
+
+.nk-drawer-overlay { position: fixed; inset: 0; background: rgba(23, 33, 30, .5); z-index: 80; }
+.nk-drawer {
+  position: fixed; top: 0; bottom: 0; inset-inline-end: 0; width: min(440px, 100%);
+  background: var(--card); box-shadow: var(--shadow-lg); z-index: 81;
+  display: flex; flex-direction: column; padding: 20px; overflow: auto;
+}
+.nk-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.nk-drawer-head h2 { font-size: var(--nk-fs-h3); font-weight: 900; }
+
+/* ---------- form fields ---------- */
+.nk-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.nk-field > label { font-size: 13px; font-weight: 800; color: var(--muted); }
+.nk-field .nk-req { color: var(--error); margin-inline-start: 2px; }
+.nk-field .nk-hint { font-size: 12px; color: var(--muted); }
+.nk-field .nk-err { font-size: 12px; color: var(--error); font-weight: 700; display: flex; align-items: center; gap: 5px; }
+.nk-input, .nk-select, .nk-textarea {
+  width: 100%; font: inherit; font-size: 14.5px; color: var(--ink);
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--r-md);
+  padding: 11px 13px; transition: border-color .15s ease, box-shadow .15s ease;
+}
+.nk-textarea { min-height: 96px; resize: vertical; line-height: 1.6; }
+.nk-input:focus, .nk-select:focus, .nk-textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(10,104,71,.14); }
+.nk-input[aria-invalid="true"], .nk-select[aria-invalid="true"], .nk-textarea[aria-invalid="true"] { border-color: var(--error); }
+
+/* ---------- chat ---------- */
+.nk-chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 4px;
+}
+.nk-msg { display: flex; flex-direction: column; max-width: 82%; }
+.nk-msg.me { align-self: flex-end; align-items: flex-end; }
+.nk-msg.them { align-self: flex-start; align-items: flex-start; }
+.nk-msg-bubble {
+  padding: 10px 14px;
+  border-radius: var(--r-lg);
+  font-size: 14px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.nk-msg.me .nk-msg-bubble { background: var(--primary); color: #fff; border-end-start-radius: 4px; }
+.nk-msg.them .nk-msg-bubble { background: var(--n70); color: var(--ink); border-end-end-radius: 4px; }
+.nk-msg-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* ---------- avatar ---------- */
+.nk-avatar {
+  width: 40px; height: 40px; border-radius: 12px; flex: none;
+  display: grid; place-items: center; font-weight: 900; font-size: 15px;
+  background: var(--secondary-50); color: var(--primary);
+}
+.nk-avatar.lg { width: 52px; height: 52px; border-radius: 14px; font-size: 18px; }
+
+/* ---------- section divider / helpers ---------- */
+.nk-divider { height: 1px; background: var(--border); margin: 16px 0; border: none; }
+.nk-muted { color: var(--muted); }
+.nk-mono { font-variant-numeric: tabular-nums; }
+.nk-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (max-width: 640px) { .nk-page-head h1 { font-size: var(--nk-fs-h2); } .nk-card-head, .nk-card-body { padding: 14px; } }
+
+/* ---------- helpers: truncate & definition meta ---------- */
+.nk-truncate { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.nk-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 0 0 16px; }
+.nk-meta > div { background: var(--n50); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; }
+.nk-meta dt { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.nk-meta dd { margin: 0; font-weight: 800; font-size: 14px; overflow-wrap: anywhere; }

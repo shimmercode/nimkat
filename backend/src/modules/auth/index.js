@@ -1,6 +1,10 @@
+// Stage 6.4: the only user roles the product supports. Anything else fails closed in auth().
+const SUPPORTED_ROLES = Object.freeze(['student', 'teacher', 'parent', 'admin']);
 const crypto = require('node:crypto');
 const S = require('./security');
 const migrate = require('./schema');
+
+const { isDefaultAccountMobile } = require('./default-accounts');
 
 module.exports = function registerAuth(app, { db, config = S.config(), sendOtp, now = Date.now }) {
   const cfg = config;
@@ -34,7 +38,16 @@ module.exports = function registerAuth(app, { db, config = S.config(), sendOtp, 
     const csrf = req.headers['x-csrf-token'];
     return typeof csrf === 'string' && S.equal(S.hash(csrf), session.csrf_hash);
   };
-  const requireRole = (...roles) => (req, res, next) => roles.includes(req.user.role) ? next() : fail(res, 403, 'دسترسی برای این نقش مجاز نیست.', 'FORBIDDEN');
+  // Stage 6.2: a teacher-only capability requires an approved teacher application, not just the role value.
+  // Routes that list 'student' alongside 'teacher' (applicant onboarding) keep the role-only check so applicants can apply.
+  const requireRole = (...roles) => (req, res, next) => {
+    if (!roles.includes(req.user.role)) return fail(res, 403, 'دسترسی برای این نقش مجاز نیست.', 'FORBIDDEN');
+    if (req.user.role === 'teacher' && !roles.includes('student')) {
+      const row = db.prepare('SELECT status FROM teacher_accounts WHERE user_id=?').get(req.user.id);
+      if (!row || row.status !== 'approved') return fail(res, 403, 'پروندهٔ مدرس هنوز تأیید نشده است.', 'TEACHER_NOT_APPROVED');
+    }
+    return next();
+  };
   const auth = (req, res, next) => {
     res.set('Cache-Control', 'no-store');
     const session = accessSession(req);
@@ -42,6 +55,10 @@ module.exports = function registerAuth(app, { db, config = S.config(), sendOtp, 
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !csrfValid(req, session)) return fail(res, 403, 'اعتبار درخواست منقضی شده است.', 'CSRF_REJECTED');
     const user = db.prepare('SELECT * FROM users WHERE id=?').get(session.user_id);
     if (!user) return fail(res, 401, 'کاربر پیدا نشد.', 'UNAUTHENTICATED');
+    // Stage 6.4: fail closed. Only the supported product roles may act; any other stored role value (for example a
+    // nonexistent 'editor' row) receives no privileged access on any authenticated route.
+    if (!SUPPORTED_ROLES.includes(user.role)) return fail(res, 403, 'دسترسی برای این نقش مجاز نیست.', 'FORBIDDEN');
+    if (cfg.production && isDefaultAccountMobile(user.mobile)) return fail(res, 401, 'نیاز به ورود دارید.', 'UNAUTHENTICATED');
     req.user = user;
     req.authSession = session;
     next();
@@ -50,6 +67,8 @@ module.exports = function registerAuth(app, { db, config = S.config(), sendOtp, 
   app.post('/api/auth/otp/request', async (req, res) => {
     const mobile = String(req.body?.mobile || '');
     if (!/^09\d{9}$/.test(mobile)) return fail(res, 400, 'شماره موبایل ۱۱ رقم است.', 'INVALID_MOBILE');
+    // Stage 6: placeholder/default accounts cannot receive or verify OTP in production (no SMS is sent).
+    if (cfg.production && isDefaultAccountMobile(mobile)) return fail(res, 403, 'ورود با این شماره مجاز نیست.', 'ACCOUNT_BLOCKED');
     db.prepare('DELETE FROM otp WHERE expires_at<=?').run(now());
     // Forwarded IPs are used only when trust proxy is explicitly configured.
     const ipKey = S.hash(req.ip || req.socket.remoteAddress || 'unknown');
@@ -71,8 +90,9 @@ module.exports = function registerAuth(app, { db, config = S.config(), sendOtp, 
   });
 
   app.post('/api/auth/otp/verify', (req, res) => {
-    const { mobile, code, role } = req.body || {};
+    const { mobile, code } = req.body || {}; // role is intentionally not read (Stage 5 policy)
     if (!/^09\d{9}$/.test(String(mobile)) || !/^\d{5}$/.test(String(code))) return fail(res, 400, 'شماره یا کد نامعتبر است.', 'INVALID_OTP');
+    if (cfg.production && isDefaultAccountMobile(mobile)) return fail(res, 403, 'ورود با این شماره مجاز نیست.', 'ACCOUNT_BLOCKED');
     const retry = limit(`verify-ip:${S.hash(req.ip || 'unknown')}`, 60, 15 * 60000);
     if (retry) return rateError(res, retry);
     const result = db.transaction(() => {
@@ -86,8 +106,9 @@ module.exports = function registerAuth(app, { db, config = S.config(), sendOtp, 
       db.prepare('DELETE FROM otp WHERE mobile=?').run(mobile);
       let user = db.prepare('SELECT * FROM users WHERE mobile=?').get(mobile);
       if (!user) {
-        const chosen = ['student', 'teacher', 'parent'].includes(role) ? role : 'student';
-        const info = db.prepare('INSERT INTO users (mobile,name,role,subtitle,letter) VALUES (?,?,?,?,?)').run(mobile, 'کاربر نیمکت', chosen, 'پروفایل کامل نشده', 'ک');
+        // Stage 5 policy: public sign-up is always a student. Teacher and parent roles are granted only by
+        // explicit approval (teacher application review) or an audited admin action. The request body is ignored.
+        const info = db.prepare('INSERT INTO users (mobile,name,role,subtitle,letter) VALUES (?,?,?,?,?)').run(mobile, 'کاربر نیمکت', 'student', 'پروفایل کامل نشده', 'ک');
         user = db.prepare('SELECT * FROM users WHERE id=?').get(info.lastInsertRowid);
       }
       const values = { access: S.random(), refresh: S.random(), csrf: S.random() };
@@ -139,7 +160,8 @@ module.exports = function registerAuth(app, { db, config = S.config(), sendOtp, 
       return res.json({ user: null });
     }
     const user = db.prepare('SELECT * FROM users WHERE id=?').get(session.user_id);
-    res.json({ user: user || null });
+    // Stage 6.4: an unsupported stored role is reported as signed out (fail closed), like a placeholder account in production.
+    res.json({ user: user && SUPPORTED_ROLES.includes(user.role) && !(cfg.production && isDefaultAccountMobile(user.mobile)) ? user : null });
   });
 
   app.post('/api/auth/logout', (req, res) => {

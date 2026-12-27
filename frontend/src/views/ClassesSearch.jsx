@@ -6,6 +6,7 @@ import {
   IconArrowLeft, IconChevronLeft, IconChevronRight, IconInfo, IconUsers, IconShield, IconX,
 } from '../components/icons.jsx';
 import { faNum, faPrice } from '../utils/fa.js';
+import { publicTeacherId } from '../utils/teacher-link.js';
 import { api } from '../api.js';
 import { toast } from '../utils/toast.js';
 import { useInitialEntity } from '../render/EntityContext.jsx';
@@ -29,19 +30,19 @@ function inferTeacherGender(item) {
   return FEMALE_NAMES.includes(first) ? 'خانم' : 'آقا';
 }
 
-function mapApiClass(c) {
+export function mapApiClass(c) {
   const t = c.teacher || {};
   const isPrivate = c.kind === 'private';
   return {
     id: c.id,
-    teacherId: t.id || c.teacher_id || 1,
+    teacherId: publicTeacherId(t.id) ?? publicTeacherId(c.teacher_id),
     kind: KIND_MAP[c.kind] || c.kind || 'گروهی',
     mode: c.mode || 'آنلاین',
     platform: c.platform || (c.mode === 'حضوری' ? 'منزل شاگرد' : 'اسکای‌روم'),
     grade: c.grade || 'یازدهم',
     field: c.field || 'ریاضی فیزیک',
     subject: c.subject || 'فیزیک',
-    teacher: t.name || 'سارا محمدی',
+    teacher: t.name || 'مدرس',
     teacherGender: c.teacher_gender || t.gender || undefined,
     letter: (t.name || 'س')[0],
     color: c.id % 2 ? 'orange' : 'green',
@@ -492,14 +493,8 @@ export default function ClassesSearch({ content = {}, preview = false } = {}) {
           </div>
 
           <div className="grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
-            {(suggested.length
-              ? suggested
-              : [
-                  { id: 1, name: 'سارا محمدی', subject: 'فیزیک', level: 'متخصص', rating: 4.9, reviews_count: 312, price: 450000 },
-                  { id: 2, name: 'امیر رضایی', subject: 'فیزیک', level: 'متخصص', rating: 4.95, reviews_count: 221, price: 520000 },
-                  { id: 4, name: 'کاوه مرادی', subject: 'فیزیک', level: 'کارشناس', rating: 4.8, reviews_count: 148, price: 350000 },
-                ]
-            ).map((s, idx) => (
+            {/* Stage 6.3: no hard-coded teacher fallback. Only teachers returned by the public API are shown. */}
+            {suggested.map((s, idx) => (
               <div
                 key={s.id || s.name}
                 className="card"
@@ -530,9 +525,11 @@ export default function ClassesSearch({ content = {}, preview = false } = {}) {
                     </span>
                   </div>
                 </div>
-                <Link to={`/teachers/${s.id || 1}`} className="btn btn-outline-green" style={{ padding: '9px 14px' }}>
-                  پروفایل
-                </Link>
+                {publicTeacherId(s.id) != null && (
+                  <Link to={`/teachers/${publicTeacherId(s.id)}`} className="btn btn-outline-green" style={{ padding: '9px 14px' }}>
+                    پروفایل
+                  </Link>
+                )}
               </div>
             ))}
           </div>
@@ -1103,9 +1100,13 @@ function ResultCard({ c }) {
       {/* middle: details */}
       <div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <Link to={`/teachers/${c.teacherId || 1}`} style={{ fontSize: 16.5, fontWeight: 800 }}>
-            {c.teacher}
-          </Link>
+          {c.teacherId != null ? (
+            <Link to={`/teachers/${c.teacherId}`} style={{ fontSize: 16.5, fontWeight: 800 }}>
+              {c.teacher}
+            </Link>
+          ) : (
+            <span style={{ fontSize: 16.5, fontWeight: 800 }}>{c.teacher}</span>
+          )}
           <span className="t-small t-muted">· {c.role}</span>
           {c.badges.map((b) => (
             <span
@@ -1199,17 +1200,21 @@ function ResultCard({ c }) {
             مشاهده جزئیات کلاس
           </Link>
         ) : isPrivate ? (
-          <Link to={`/teachers/${c.teacherId || 1}`} className="btn btn-primary btn-block">
-            پروفایل و زمان‌ها
-          </Link>
+          c.teacherId != null && (
+            <Link to={`/teachers/${c.teacherId}`} className="btn btn-primary btn-block">
+              پروفایل و زمان‌ها
+            </Link>
+          )
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
             <Link to={`/classes/${c.id}`} className="btn btn-primary btn-block">
               انتخاب نیمکت و رزرو
             </Link>
-            <Link to={`/teachers/${c.teacherId || 1}`} className="btn btn-outline btn-sm btn-block">
-              پروفایل استاد
-            </Link>
+            {c.teacherId != null && (
+              <Link to={`/teachers/${c.teacherId}`} className="btn btn-outline btn-sm btn-block">
+                پروفایل استاد
+              </Link>
+            )}
           </div>
         )}
       </div>

@@ -30,7 +30,7 @@ function panelModule(app, { db, auth, finance, club, now = Date.now }) {
 
   function buildProfileCompletion(uid) {
     const a = club.account(uid);
-    const u = db.prepare('SELECT id, name, mobile, role, subtitle, letter FROM users WHERE id=?').get(uid) || {};
+    const u = db.prepare('SELECT id, name, role, subtitle, letter FROM users WHERE id=?').get(uid) || {};
     let p = {};
     try {
       p = JSON.parse(a.profile || '{}') || {};
@@ -58,7 +58,6 @@ function panelModule(app, { db, auth, finance, club, now = Date.now }) {
       rewardClaimed,
       fields: {
         name: u.name || '',
-        mobile: u.mobile || '',
         subtitle: u.subtitle || '',
         alias: p.alias || '',
         province: p.province || '',

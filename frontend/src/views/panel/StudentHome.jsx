@@ -7,83 +7,29 @@ import TechnicalCheck from '../../components/TechnicalCheck.jsx';
 import {
   IconCrown, IconWallet, IconCheck, IconCalendar, IconLink, IconFile,
   IconVideo, IconClock, IconArrowLeft, IconChat, IconWifi, IconBook, IconInfo,
-  IconDownload, IconCoins,
+  IconDownload, IconCoins, IconBell,
 } from '../../components/icons.jsx';
 import { faNum, faPrice } from '../../utils/fa.js';
 
-const NOTIFS = [
-  { id: 1, icon: IconFile, title: 'پرداخت موفق', desc: 'رزرو ۸ جلسه فیزیک یازدهم · ۲٬۰۱۶٬۰۰۰ تومان', time: 'دیروز' },
-  { id: 2, icon: IconFile, title: 'جزوه‌ی جدید', desc: 'سارا محمدی «میدان الکتریکی - تمرین‌ها» را فرستاد', time: '۲ روز پیش' },
-  { id: 3, icon: IconCrown, title: '۲۰+ سکه', desc: 'برای شرکت در جلسه‌ی ۲ فیزیک', time: '۲ روز پیش' },
-  { id: 4, icon: IconClock, title: 'تغییر زمان', desc: 'کلاس زبان شنبه از ۱۶ به ۱۷ منتقل شد', time: '۳ روز پیش' },
-];
-
-const UPCOMING = [
-  {
-    id: 101, date: 'امروز', chip: '۴۵ دقیقه‌ی دیگر', title: 'فیزیک یازدهم', teacher: 'سارا محمدی · آنلاین',
-    time: 'ساعت ۱۶:۰۰', bar: 'orange',
-  },
-  {
-    id: 102, date: 'پنجشنبه ۱۰ مهر', title: 'ریاضی یازدهم · حسابان', teacher: 'کاوه مرادی · آنلاین',
-    time: 'ساعت ۱۰:۰۰', cancel: true, bar: '',
-  },
-  {
-    id: 103, date: 'شنبه ۱۲ مهر', title: 'زبان انگلیسی · مکالمه', teacher: 'نگار سلطانی · گروهی · ۶ نفر',
-    time: 'ساعت ۱۷:۰۰', cancel: true, bar: '',
-  },
-  {
-    id: 104, date: 'سه‌شنبه ۱۵ مهر', title: 'فیزیک یازدهم', teacher: 'سارا محمدی · آنلاین',
-    time: 'ساعت ۱۶:۰۰', cancel: true, bar: '',
-  },
-];
-
-const CHART = [
-  { m: 'فروردین', v: 14 },
-  { m: 'اردیبهشت', v: 15 },
-  { m: 'خرداد', v: 15.5 },
-  { m: 'تیر', v: null, label: 'تعطیلات' },
-  { m: 'مرداد', v: null, label: 'تعطیلات' },
-  { m: 'شهریور', v: 16.5 },
-  { m: 'مهر', v: 18, on: true },
-];
-
-const CHARTS = {
-  'فیزیک': CHART,
-  'ریاضی': [
-    { m: 'فروردین', v: 13.5 },
-    { m: 'اردیبهشت', v: 15 },
-    { m: 'خرداد', v: 14.5 },
-    { m: 'تیر', v: null, label: 'تعطیلات' },
-    { m: 'مرداد', v: null, label: 'تعطیلات' },
-    { m: 'شهریور', v: 14 },
-    { m: 'مهر', v: 16.5, on: true },
-  ],
-  'زبان': [
-    { m: 'فروردین', v: 17 },
-    { m: 'اردیبهشت', v: 18 },
-    { m: 'خرداد', v: 17.5 },
-    { m: 'تیر', v: null, label: 'تعطیلات' },
-    { m: 'مرداد', v: null, label: 'تعطیلات' },
-    { m: 'شهریور', v: 18 },
-    { m: 'مهر', v: 19, on: true },
-  ],
+const fmtDay = (t) => {
+  try {
+    return new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', weekday: 'long', day: 'numeric', month: 'long' }).format(t);
+  } catch { return ''; }
 };
-
-const FILES = [
-  { id: 'f1', title: 'میدان الکتریکی - تمرین‌ها', meta: 'فیزیک · ۲٫۴ مگابایت', type: 'PDF', tone: 'soft-error' },
-  { id: 'f2', title: 'خلاصه‌ی قانون کولن', meta: 'فیزیک · ۸۵۰ کیلوبایت', type: 'PDF', tone: 'soft-error' },
-  { id: 'f3', title: 'Unit 2 - Listening', meta: 'زبان · ۱۲ مگابایت', type: 'MP3', tone: 'soft-green' },
-];
+const fmtTime = (t) => faNum(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hour12: false }).format(t));
+const fmtRel = (t) => {
+  const d = Math.floor((Date.now() - t) / 86400000);
+  return d <= 0 ? 'امروز' : d === 1 ? 'دیروز' : `${faNum(d)} روز پیش`;
+};
+const isSameDay = (t) => new Date(t).toDateString() === new Date().toDateString();
 
 export default function StudentHome() {
   const [overview, setOverview] = useState(null);
-  const [notifs, setNotifs] = useState(NOTIFS);
-  const [upcoming, setUpcoming] = useState(UPCOMING);
-  const [balance, setBalance] = useState(120000);
-  const [clubCoins, setClubCoins] = useState(1120);
-  const [clubLevel, setClubLevel] = useState('نقره‌ای');
+  const [balance, setBalance] = useState(null);
+  const [clubCoins, setClubCoins] = useState(null);
+  const [clubLevel, setClubLevel] = useState('');
+  const [academic, setAcademic] = useState([]);
   const [charging, setCharging] = useState(false);
-  const [subject, setSubject] = useState('فیزیک');
   const [chargeAmount, setChargeAmount] = useState('500000');
   const [showTechCheck, setShowTechCheck] = useState(false);
   const [materials, setMaterials] = useState([]);
@@ -97,6 +43,11 @@ export default function StudentHome() {
         if (typeof d.wallet === 'number') setBalance(d.wallet);
         if (typeof d.club?.coins === 'number') setClubCoins(d.club.coins);
         if (d.club?.level) setClubLevel(d.club.level);
+      })
+      .catch(() => {});
+    api('/club/academic')
+      .then((d) => {
+        if (alive && Array.isArray(d.reports)) setAcademic(d.reports);
       })
       .catch(() => {});
     api('/materials/mine')
@@ -116,43 +67,69 @@ export default function StudentHome() {
     return cleanup;
   }, [loadData]);
 
-  const cancelUpcoming = (idx) => {
-    setUpcoming((us) => us.filter((_, i) => i !== idx));
-    toast('جلسه لغو شد؛ مبلغ به کیف پول برمی‌گردد');
-  };
+  // Derived from the real /api/panel/overview payload (no mock fallbacks).
+  const upcoming = (overview?.upcoming || []).slice(0, 4).map((u) => {
+    const mins = Math.round((u.starts_at - Date.now()) / 60000);
+    return {
+      id: u.id,
+      date: isSameDay(u.starts_at) ? 'امروز' : fmtDay(u.starts_at),
+      time: `ساعت ${fmtTime(u.starts_at)}`,
+      title: u.title,
+      teacher: [u.teacher_name, u.platform || u.mode].filter(Boolean).join(' · '),
+      bar: mins >= 0 && mins <= 60 ? 'orange' : '',
+      chip: mins > 0 && mins <= 60 ? `${faNum(mins)} دقیقه‌ی دیگر` : null,
+    };
+  });
+  const notifs = (overview?.notifications || []).slice(0, 4).map((n) => ({
+    id: n.id,
+    icon: IconBell,
+    title: n.title,
+    desc: n.body,
+    time: fmtRel(n.created_at),
+  }));
+  const next = overview?.upcoming?.[0] || null;
+  const userName = overview?.user?.name?.split(' ')[0] || '';
+  const profilePercent = overview?.profileCompletion?.percent ?? null;
+  const nextMins = next ? Math.round((next.starts_at - Date.now()) / 60000) : null;
 
+  // Wallet charge: the server creates a payment intent and returns a gateway redirect.
+  // The balance is NEVER increased locally; it is re-read from the server afterwards.
   const chargeWallet = async () => {
     const amount = Number(String(chargeAmount).replace(/[^\d]/g, ''));
     if (!amount || amount < 10000) {
       toast('مبلغ معتبر وارد کنید (حداقل ۱۰٬۰۰۰)', 'err');
       return;
     }
+    setCharging(true);
     try {
-      const r = await api('/wallet/charge', { method: 'POST', body: { amount } });
-      setBalance(typeof r.balance === 'number' ? r.balance : balance + amount);
-      setCharging(false);
-      toast(`کیف پول ${faNum(amount)} تومان شارژ شد ✓`);
+      const r = await api('/wallet/charge', {
+        method: 'POST',
+        body: { amount, idempotencyKey: crypto.randomUUID() },
+      });
+      if (r.payment?.status === 'pending' && r.payment.redirectUrl) {
+        window.location.assign(r.payment.redirectUrl);
+        return;
+      }
+      toast('پرداخت هنوز تأیید نشده است. موجودی پس از تأیید درگاه به‌روز می‌شود.', 'err');
     } catch (e) {
       toast(e.message || 'خطا در شارژ کیف پول', 'err');
+    } finally {
+      setCharging(false);
     }
   };
 
+  // Join uses the server classroom contract: POST /api/classroom/:occurrenceId/join -> { url }.
   const handleJoinClass = async () => {
-    const firstId = overview?.upcoming?.[0]?.id || 1;
+    if (!next) return;
     try {
-      const r = await api(`/classes/${firstId}/join`, { method: 'POST', body: {} });
-      if (r.joinUrl) {
-        window.open(r.joinUrl, '_blank', 'noopener,noreferrer');
-      } else {
-        toast(r.message || 'در حال اتصال به کلاس آنلاین…');
-      }
+      const r = await api(`/classroom/${next.id}/join`, { method: 'POST', body: {} });
+      if (r.url) window.open(r.url, '_blank', 'noopener,noreferrer');
+      else toast('نشانی ورود دریافت نشد.', 'err');
     } catch (e) {
-      toast(e.message || 'ورود به کلاس از ۱۵ دقیقه قبل از شروع فعال می‌شود');
+      toast(e.message || 'ورود به کلاس در حال حاضر ممکن نیست.', 'err');
     }
   };
 
-  const userName = overview?.user?.name?.split(' ')[0] || 'علی';
-  const profilePercent = overview?.profileCompletion?.percent ?? 70;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
@@ -206,13 +183,13 @@ export default function StudentHome() {
         </div>
         <div style={{ flex: 1, minWidth: 260 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-            <b style={{ fontSize: 15 }}>پروفایلت {faNum(profilePercent)}٪ کامل است</b>
+            <b style={{ fontSize: 15 }}>{profilePercent === null ? 'وضعیت پروفایل در حال بررسی است' : `پروفایلت ${faNum(profilePercent)}٪ کامل است`}</b>
             <span className="t-caption" style={{ color: 'var(--accent-800)', fontWeight: 700 }}>
               با تکمیلش ۱۰ سکه می‌گیری
             </span>
           </div>
           <div className="progress" style={{ marginTop: 12, background: 'rgba(255,255,255,.65)' }}>
-            <i style={{ width: `${profilePercent}%` }} />
+            <i style={{ width: `${profilePercent ?? 0}%` }} />
           </div>
           <div className="t-small" style={{ color: 'var(--accent-800)', marginTop: 8 }}>
             مانده: انتخاب درس‌های مورد علاقه · شماره‌ی والدین · عکس پروفایل
@@ -225,53 +202,47 @@ export default function StudentHome() {
 
       {/* next class (right in RTL) + kpis (left in RTL) */}
       <div className="p-grid-2" style={{ gridTemplateColumns: '1fr 340px' }}>
-        {/* next class */}
+        {/* next class — real data from /api/panel/overview */}
         <div className="next-class" style={{ gridColumn: 1, gridRow: 1 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
             <span className="chip" style={{ background: 'rgba(255,255,255,.12)', color: '#fff' }}>
-              <IconClock size={14} /> شروع تا ۴۵ دقیقه‌ی دیگر
-            </span>
-            <span className="t-caption num" style={{ opacity: 0.8 }}>
-              جلسه‌ی ۳ از ۸
+              <IconClock size={14} />{' '}
+              {!next ? 'بدون جلسه‌ی برنامه‌ریزی‌شده' : nextMins > 0 ? `شروع تا ${faNum(nextMins)} دقیقه‌ی دیگر` : 'در جریان یا گذشته'}
             </span>
           </div>
 
           <div style={{ marginTop: 14 }}>
-            <h2 style={{ fontSize: 24, fontWeight: 900 }}>فیزیک یازدهم · قانون کولن</h2>
-            <div className="t-small num" style={{ opacity: 0.85, marginTop: 6 }}>
-              امروز · ساعت ۱۶:۰۰ تا ۱۷:۳۰ · اسکای‌روم
-            </div>
+            {next ? (
+              <>
+                <h2 style={{ fontSize: 'var(--nk-fs-h3)', fontWeight: 900 }}>{next.title}</h2>
+                <div className="t-small num" style={{ opacity: 0.85, marginTop: 6 }}>
+                  {isSameDay(next.starts_at) ? 'امروز' : fmtDay(next.starts_at)} · ساعت {fmtTime(next.starts_at)} تا{' '}
+                  {fmtTime(next.ends_at)} · {next.mode}
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 style={{ fontSize: 'var(--nk-fs-h3)', fontWeight: 900 }}>کلاس بعدی ثبت نشده است</h2>
+                <div className="t-small" style={{ opacity: 0.85, marginTop: 6 }}>
+                  برای رزرو کلاس، به <Link to="/classes" style={{ textDecoration: 'underline', color: '#fff' }}>صفحهٔ کلاس‌ها</Link> بروید.
+                </div>
+              </>
+            )}
           </div>
 
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center', margin: '18px 0 4px' }}>
-            <div className="avatar sq-52" style={{ background: '#fff', color: 'var(--primary)' }}>
-              س
-            </div>
-            <div>
-              <b style={{ fontSize: 15 }}>سارا محمدی</b>
-              <div className="t-caption" style={{ opacity: 0.75 }}>
-                دبیر فیزیک · متخصص
+          {next && (
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center', margin: '18px 0 4px' }}>
+              <div className="avatar sq-52" style={{ background: '#fff', color: 'var(--primary)' }}>
+                {(next.teacher_name || '؟').trim().charAt(0)}
+              </div>
+              <div>
+                <b style={{ fontSize: 15 }}>{next.teacher_name}</b>
+                <div className="t-caption" style={{ opacity: 0.75 }}>
+                  {next.mode === 'in-person' || next.mode === 'حضوری' ? 'حضوری' : 'آنلاین'}
+                </div>
               </div>
             </div>
-          </div>
-
-          <div className="prep">
-            <b style={{ fontSize: 14 }}>برای این جلسه آماده باش</b>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
-              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
-                <IconCheck size={16} style={{ color: 'var(--secondary)' }} />
-                تکلیف جلسه‌ی ۲ تحویل شد · ۸ از ۱۰ تمرین
-              </span>
-              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
-                <IconFile size={16} style={{ opacity: 0.8 }} />
-                جزوه‌ی «میدان الکتریکی» را قبل از کلاس ببین
-              </span>
-              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
-                <IconBook size={16} style={{ opacity: 0.8 }} />
-                سؤال پین‌شده: «تمرین ۷ صفحه‌ی ۳۲»
-              </span>
-            </div>
-          </div>
+          )}
 
           <div style={{ display: 'flex', gap: 12, marginTop: 18, flexWrap: 'wrap' }}>
             <button
@@ -279,6 +250,7 @@ export default function StudentHome() {
               style={{ flex: 1, minWidth: 200 }}
               type="button"
               onClick={handleJoinClass}
+              disabled={!next}
             >
               <IconVideo size={19} /> ورود به کلاس
             </button>
@@ -309,7 +281,7 @@ export default function StudentHome() {
               <IconWallet size={22} />
             </span>
             <span className="l">موجودی کیف پول</span>
-            <span className="v num">{faPrice(balance)}</span>
+            <span className="v num">{balance === null ? '—' : faPrice(balance)}</span>
             <div className="sub">
               تومان ·{' '}
               <button
@@ -344,8 +316,8 @@ export default function StudentHome() {
               <IconCrown size={22} />
             </span>
             <span className="l">نیمکت کلاب</span>
-            <span className="v num">{faNum(clubCoins)}</span>
-            <span className="sub">سکه · سطح {clubLevel}</span>
+            <span className="v num">{clubCoins === null ? '—' : faNum(clubCoins)}</span>
+            <span className="sub">سکه{clubLevel ? ` · سطح ${clubLevel}` : ''}</span>
           </div>
           <div className="kpi">
             <span className="ic gray">
@@ -377,6 +349,9 @@ export default function StudentHome() {
               تقویم کامل <IconArrowLeft size={15} />
             </Link>
           </div>
+          {upcoming.length === 0 && (
+            <p className="t-small t-muted">جلسه‌ی برنامه‌ریزی‌شده‌ای ندارید.</p>
+          )}
           {upcoming.map((u, i) => (
             <div className="up-row" key={u.id || i}>
               <div style={{ width: 120 }}>
@@ -391,14 +366,9 @@ export default function StudentHome() {
               {u.chip ? (
                 <span className="chip soft-orange">{u.chip}</span>
               ) : (
-                <button
-                  type="button"
-                  className="t-caption t-muted"
-                  style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}
-                  onClick={() => cancelUpcoming(i)}
-                >
-                  ✕ لغو
-                </button>
+                <Link to="/panel/calendar" className="t-caption t-muted" style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
+                  جزئیات <IconArrowLeft size={13} />
+                </Link>
               )}
             </div>
           ))}
@@ -411,6 +381,7 @@ export default function StudentHome() {
               همه
             </Link>
           </div>
+          {notifs.length === 0 && <p className="t-small t-muted">اعلان جدیدی ندارید.</p>}
           {notifs.map((n, i) => (
             <div className="notif-row" key={n.id || i}>
               <span className="ic">
@@ -428,64 +399,36 @@ export default function StudentHome() {
         </div>
       </div>
 
-      {/* report */}
+      {/* report — real academic reports from /api/club/academic */}
       <div className="p-card" id="report">
         <div className="head">
           <div>
-            <h3>گزارش تحصیلی · {subject}</h3>
+            <h3>گزارش تحصیلی</h3>
             <div className="t-caption t-muted" style={{ marginTop: 4 }}>
               میانگین نمره‌ی آزمون‌ها از ۲۰
             </div>
           </div>
-          <div className="segmented">
-            {['فیزیک', 'ریاضی', 'زبان'].map((sb) => (
-              <button
-                key={sb}
-                className={subject === sb ? 'is-active' : ''}
-                type="button"
-                onClick={() => setSubject(sb)}
-              >
-                {sb}
-              </button>
-            ))}
-          </div>
+          <Link to="/panel/reports" className="link-more" style={{ fontSize: 13 }}>
+            همه‌ی گزارش‌ها <IconArrowLeft size={15} />
+          </Link>
         </div>
-
-        <div className="chart">
-          {(CHARTS[subject] || CHART).map((c) => (
-            <div className="col" key={c.m}>
-              {c.v !== null && <span className="vl num">{faNum(c.v)}</span>}
-              {c.v !== null ? (
-                <div className={`bar ${c.on ? 'on' : ''}`} style={{ height: `${(c.v / 20) * 100}%` }} />
-              ) : (
-                <div style={{ width: '100%', maxWidth: 44, textAlign: 'center' }}>
-                  <div
-                    style={{
-                      height: 3,
-                      background: 'var(--n200)',
-                      borderRadius: 2,
-                      margin: '0 auto 6px',
-                      width: 32,
-                    }}
-                  />
-                  <span className="lb">{c.label}</span>
+        {academic.filter((r) => typeof r.average === 'number').length === 0 ? (
+          <p className="t-small t-muted" style={{ marginTop: 16 }}>هنوز گزارش تحصیلی ثبت نشده است.</p>
+        ) : (
+          <div className="chart">
+            {academic
+              .filter((r) => typeof r.average === 'number')
+              .slice(0, 8)
+              .reverse()
+              .map((r, i) => (
+                <div className="col" key={i}>
+                  <span className="vl num">{faNum(r.average.toFixed(1)).replace('.', '٫')}</span>
+                  <div className="bar on" style={{ height: `${Math.min(100, (r.average / 20) * 100)}%` }} />
+                  <span className="lb">{fmtDay(r.created_at)}</span>
                 </div>
-              )}
-              <span className="lb">{c.m}</span>
-            </div>
-          ))}
-        </div>
-
-        <div
-          className="card-soft"
-          style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '16px 18px', marginTop: 18 }}
-        >
-          <IconInfo size={19} style={{ color: 'var(--accent-800)', flex: 'none', marginTop: 2 }} />
-          <p className="t-small" style={{ lineHeight: 2 }}>
-            <b>یادداشت استاد:</b> در مسائل میدان الکتریکی هنوز جهت بردار را جا می‌اندازد. تمرین ۴ تا ۹
-            جزوه‌ی جلسه‌ی ۲ را دوباره حل کند.
-          </p>
-        </div>
+              ))}
+          </div>
+        )}
       </div>
 
       {/* files */}
@@ -496,6 +439,7 @@ export default function StudentHome() {
             همه‌ی فایل‌ها <IconArrowLeft size={15} />
           </Link>
         </div>
+        {materials.length === 0 && <p className="t-small t-muted">هنوز فایلی برای شما منتشر نشده است.</p>}
         <div className="panel-files-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
           {(materials.length > 0
             ? materials.map((m) => ({
@@ -506,7 +450,7 @@ export default function StudentHome() {
                 tone: 'soft-error',
                 realId: m.id,
               }))
-            : FILES
+            : []
           ).map((f) => (
             <div
               key={f.id || f.title}

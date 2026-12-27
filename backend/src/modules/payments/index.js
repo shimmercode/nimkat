@@ -1,4 +1,5 @@
 const {voucherStore,isClubCode}=require('./vouchers');
+const {redeemableCouponPercent}=require('../../legacy-data-migration');
 const crypto = require('node:crypto');
 const error = (message, status = 400) => Object.assign(new Error(message), { status });
 const keyPattern = /^[a-zA-Z0-9_-]{16,100}$/;
@@ -39,6 +40,8 @@ function paymentModule(app, { db, auth, settings, providers, scheduling, onConfi
     if (!Number.isInteger(classId) || !Number.isInteger(sessions) || sessions < 1 || sessions > 32 || !Number.isInteger(people) || people < 1 || people > 5) throw error('کلاس، تعداد جلسات یا تعداد نفرات نامعتبر است.');
     const cls = db.prepare('SELECT * FROM classes WHERE id=?').get(classId);
     if (!cls) throw error('کلاس پیدا نشد.', 404);
+    // Stage 6.3: a class of a teacher hidden from the public (demo, or not approved) cannot be quoted or booked by id.
+    if (require('../../legacy-data-migration').hiddenTeacherIds(db).has(cls.teacher_id)) throw error('کلاس پیدا نشد.', 404);
     const gross = cls.price * sessions * people;
     if (!Number.isSafeInteger(gross) || gross < 1 || gross > 1000000000) throw error('مبلغ رزرو خارج از محدوده است.');
     const tierPercent = sessions >= 16 ? 15 : sessions >= 8 ? 10 : sessions >= 4 ? 5 : 0;
@@ -46,7 +49,7 @@ function paymentModule(app, { db, auth, settings, providers, scheduling, onConfi
     const friendOff = people >= 2 ? Math.floor((gross - tierOff) * .2) : 0;
     let couponPercent = 0,voucher=null;
     if (coupon) {
-      const item = isClubCode(coupon)?(voucher=vouchers.lookup(coupon,userId)):db.prepare('SELECT percent FROM coupons WHERE code=?').get(String(coupon).toUpperCase());
+      const item = isClubCode(coupon)?(voucher=vouchers.lookup(coupon,userId)):{ percent: redeemableCouponPercent(db, String(coupon).toUpperCase()) }; /* Stage 6.2: disabled coupons are not redeemable */
       if (!item || !Number.isInteger(item.percent) || item.percent < 0 || item.percent > 100) throw error('کد تخفیف معتبر نیست.');
       couponPercent = item.percent;
     }

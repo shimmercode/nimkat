@@ -365,14 +365,14 @@ export default function ClassDetail({ content = {}, preview = false, entityId } 
               <div className="avatar sq-64">{(teacherInfo?.name || 'س')[0]}</div>
               <div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <Link to={`/teachers/${teacherInfo?.id || classInfo?.teacher_id || 1}`} style={{ fontWeight: 800, fontSize: 16 }}>
-                    {teacherInfo?.name || 'سارا محمدی'}
+                  <Link to={`/teachers/${teacherInfo?.id || classInfo?.teacher_id}`} style={{ fontWeight: 800, fontSize: 16 }}>
+                    {teacherInfo?.name || 'مدرس'}
                   </Link>
                   <span className="chip soft-green">{teacherInfo?.level || 'متخصص'}</span>
                 </div>
                 <div className="t-small t-muted" style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 4 }}>
                   <IconStar size={13} style={{ color: 'var(--accent)' }} /> {faNum(teacherInfo?.rating || classInfo?.rating || 4.9)} از {faNum(teacherInfo?.reviews_count || classInfo?.reviews_count || 320)} نظر ·
-                  <Link to={`/teachers/${teacherInfo?.id || classInfo?.teacher_id || 1}`} style={{ color: 'var(--primary)', fontWeight: 700 }}>مشاهده‌ی پروفایل کامل</Link>
+                  <Link to={`/teachers/${teacherInfo?.id || classInfo?.teacher_id}`} style={{ color: 'var(--primary)', fontWeight: 700 }}>مشاهده‌ی پروفایل کامل</Link>
                 </div>
               </div>
             </div>

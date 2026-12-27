@@ -1,4 +1,6 @@
 /* Nimkat backend - Express API server */
+// Stage 6.4: refuse to start without an explicit, supported NODE_ENV. Must run before ./db (fixture gate).
+require('./runtime-env').assertRuntimeEnv(process.env);
 const express = require('express');
 const db = require('./db');
 
@@ -29,6 +31,8 @@ const finance = require('./modules/payments').paymentModule(app, { db, auth, set
 
 require('./modules/payments/refunds').refundsModule(app,{db,auth,settings,finance});
 const club = require('./modules/club').clubModule(app, { db, auth, requireRole, settings, finance, events });
+// NGL (Nimkat Game League): backend only. Routes are authenticated; admin routes are admin-gated. Tables are created by the module.
+require('./modules/gameleague').gameLeagueModule(app, { db, auth, requireRole, settings, finance, events, club });
 earnings=require('./modules/commerce/earnings').earningsModule(app,{db,auth,requireRole,settings,finance,commissionBenefit:club.commissionBenefit});
 require('./modules/commerce/shop').shopModule(app,{db,auth,requireRole,settings,finance});
 const friendly=require('./modules/commerce/friendly').friendlyModule(app,{db,auth,requireRole,settings,finance,scheduling,capture:earnings.capture,onConfirmed:chat.ensureClassRoom});
@@ -53,9 +57,12 @@ const teacherCard = (t) => ({
   price: t.price, month_badge: t.month_badge, badges: J(t.badges, []),
 });
 
+// Stage 6.2: demo teachers (record_flags demo_hidden) and their ratings never reach public surfaces.
+const { hiddenTeacherIds } = require('./legacy-data-migration');
 app.get('/api/teachers', (req, res) => {
   const { subject, sort } = req.query;
-  let rows = db.prepare('SELECT * FROM teachers').all();
+  const hiddenT = hiddenTeacherIds(db);
+  let rows = db.prepare('SELECT * FROM teachers').all().filter((t) => !hiddenT.has(t.id));
   if (subject && subject !== 'همه') rows = rows.filter((t) => t.subject === subject);
   if (sort === 'rating') rows.sort((a, b) => b.rating - a.rating);
   if (sort === 'price') rows.sort((a, b) => a.price - b.price);
@@ -65,7 +72,7 @@ app.get('/api/teachers', (req, res) => {
 
 app.get('/api/teachers/:id', (req, res) => {
   const t = db.prepare('SELECT * FROM teachers WHERE id=?').get(req.params.id);
-  if (!t) return res.status(404).json({ error: 'استاد پیدا نشد' });
+  if (!t || hiddenTeacherIds(db).has(t.id)) return res.status(404).json({ error: 'استاد پیدا نشد' });
   res.json({
     teacher: {
       ...teacherCard(t),
@@ -83,7 +90,8 @@ app.get('/api/teachers/:id', (req, res) => {
 /* ---------- classes ---------- */
 app.get('/api/classes', (req, res) => {
   const { kind, subject, grade, sort, maxPrice, minRating, mode } = req.query;
-  let rows = db.prepare('SELECT * FROM classes').all();
+  const hiddenT = hiddenTeacherIds(db);
+  let rows = db.prepare('SELECT * FROM classes').all().filter((c) => !hiddenT.has(c.teacher_id));
   if (kind && kind !== 'همه') rows = rows.filter((c) => c.kind === kind);
   if (subject && subject !== 'همه') rows = rows.filter((c) => c.subject === subject);
   if (grade && grade !== 'همه') rows = rows.filter((c) => c.grade === grade);
@@ -93,7 +101,7 @@ app.get('/api/classes', (req, res) => {
   if (sort === 'price') rows.sort((a, b) => a.price - b.price);
   else if (sort === 'rating') rows.sort((a, b) => b.rating - a.rating);
   else if (sort === 'soon') rows.sort((a, b) => a.taken / a.capacity - b.taken / b.capacity);
-  const teachers = db.prepare('SELECT * FROM teachers').all();
+  const teachers = db.prepare('SELECT * FROM teachers').all().filter((t) => !hiddenT.has(t.id));
   res.json({
     classes: rows.map((c) => ({
       ...c, badges: J(c.badges, []), syllabus: undefined, rules: undefined,
@@ -106,7 +114,7 @@ app.get('/api/classes', (req, res) => {
 
 app.get('/api/classes/:id', (req, res) => {
   const c = db.prepare('SELECT * FROM classes WHERE id=?').get(req.params.id);
-  if (!c) return res.status(404).json({ error: 'کلاس پیدا نشد' });
+  if (!c || hiddenTeacherIds(db).has(c.teacher_id)) return res.status(404).json({ error: 'کلاس پیدا نشد' });
   const t = db.prepare('SELECT * FROM teachers WHERE id=?').get(c.teacher_id);
   res.json({
     class: { ...c, badges: J(c.badges, []), syllabus: J(c.syllabus, []), rules: J(c.rules, []) },
@@ -154,8 +162,64 @@ app.post('/api/teacher/course-requests', auth, requireRole('teacher'), (req, res
   const status = b.submit ? 'pending' : 'draft';
   const tid = teacherIdFor(req.user);
   if (!tid) return res.status(403).json({ error: 'ابتدا پروندهٔ مدرس باید تأیید و به پروفایل متصل شود.' });
+  // Server-side contract validation: the client checks too, but the API must not trust it.
+  const text = (value) => (value === undefined || value === null ? '' : String(value).trim());
+  const name = text(b.name).slice(0, 151), subject = text(b.subject).slice(0, 101);
+  if (name.length < 2 || subject.length < 2 || name.length > 150 || subject.length > 100) return res.status(400).json({ error: 'نام دوره یا درس نامعتبر است (۲ تا ۱۵۰ / ۱۰۰ نویسه).' });
+  const extras = ['start', 'duration', 'min_max', 'price_range'].map((k) => text(b[k]));
+  if (extras.some((v) => v.length > 200)) return res.status(400).json({ error: 'یکی از فیلدهای درخواست بیش از حد طولانی است.' });
+  const sessions = b.sessions === undefined || b.sessions === null || b.sessions === '' ? 0 : Number(b.sessions);
+  if (!Number.isSafeInteger(sessions) || sessions < 0 || sessions > 200) return res.status(400).json({ error: 'تعداد جلسات باید عددی بین ۰ تا ۲۰۰ باشد.' });
   db.prepare('INSERT INTO course_requests (teacher_id,name,subject,start,duration,sessions,min_max,price_range,status) VALUES (?,?,?,?,?,?,?,?,?)')
-    .run(tid, b.name || '', b.subject || '', b.start || '', b.duration || '', b.sessions || 0, b.min_max || '', b.price_range || '', status);
+    .run(tid, name, subject, extras[0], extras[1], sessions, extras[2], extras[3], status);
+  res.json({ ok: true, status });
+});
+
+// Stage 5: teacher sees only their own requests and the persisted decision.
+const COURSE_REQUEST_COLUMNS = 'cr.id, cr.name, cr.subject, cr.sessions, cr.status, cr.created_at, cr.reviewed_at, cr.review_note';
+app.get('/api/teacher/course-requests', auth, requireRole('teacher'), (req, res) => {
+  const tid = teacherIdFor(req.user);
+  if (!tid) return res.status(403).json({ error: 'ابتدا پروندهٔ مدرس باید تأیید و به پروفایل متصل شود.' });
+  const requests = db.prepare(`SELECT ${COURSE_REQUEST_COLUMNS} FROM course_requests cr WHERE cr.teacher_id=? ORDER BY cr.id DESC LIMIT 100`).all(tid);
+  res.json({ requests });
+});
+
+// Stage 5: admin queue. Teachers and students are refused by requireRole('admin').
+const COURSE_REVIEW_STATUSES = ['pending', 'approved', 'rejected', 'draft'];
+app.get('/api/admin/course-requests', auth, requireRole('admin'), (req, res) => {
+  const status = req.query.status ? String(req.query.status) : 'pending';
+  if (!COURSE_REVIEW_STATUSES.includes(status)) return res.status(400).json({ error: 'وضعیت فیلتر نامعتبر است.' });
+  const requests = db.prepare(`SELECT ${COURSE_REQUEST_COLUMNS}, cr.teacher_id, t.name AS teacher_name, cr.reviewed_by
+    FROM course_requests cr LEFT JOIN teachers t ON t.id=cr.teacher_id WHERE cr.status=? ORDER BY cr.id ASC LIMIT 100`).all(status);
+  res.json({ requests });
+});
+app.get('/api/admin/course-requests/:id', auth, requireRole('admin'), (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) return res.status(404).json({ error: 'درخواست پیدا نشد.' });
+  const row = db.prepare(`SELECT ${COURSE_REQUEST_COLUMNS}, cr.teacher_id, t.name AS teacher_name, cr.reviewed_by
+    FROM course_requests cr LEFT JOIN teachers t ON t.id=cr.teacher_id WHERE cr.id=?`).get(id);
+  if (!row) return res.status(404).json({ error: 'درخواست پیدا نشد.' });
+  res.json({ request: row });
+});
+app.post('/api/admin/course-requests/:id/review', auth, requireRole('admin'), (req, res) => {
+  const id = Number(req.params.id);
+  const { status, note = '' } = req.body || {};
+  if (!Number.isSafeInteger(id) || id < 1) return res.status(404).json({ error: 'درخواست پیدا نشد.' });
+  if (!['approved', 'rejected'].includes(status) || typeof note !== 'string' || note.length > 1000) return res.status(400).json({ error: 'وضعیت یا یادداشت بررسی نامعتبر است.' });
+  if (status === 'rejected' && note.trim().length < 10) return res.status(400).json({ error: 'برای رد درخواست، توضیح حداقل ۱۰ نویسه لازم است.' });
+  const result = db.transaction(() => {
+    const row = db.prepare('SELECT id, status FROM course_requests WHERE id=?').get(id);
+    if (!row) return { code: 404 };
+    if (row.status !== 'pending') return { code: 409 };
+    // Guarded update: only a still-pending row can be decided (protects against a concurrent second review).
+    const info = db.prepare("UPDATE course_requests SET status=?, reviewed_by=?, reviewed_at=?, review_note=? WHERE id=? AND status='pending'")
+      .run(status, req.user.id, new Date().toISOString(), note.trim(), id);
+    if (info.changes !== 1) return { code: 409 };
+    settings.audit(req.user.id, 'course_request.review', String(id), { status });
+    return { code: 200 };
+  })();
+  if (result.code === 404) return res.status(404).json({ error: 'درخواست پیدا نشد.' });
+  if (result.code === 409) return res.status(409).json({ error: 'این درخواست قبلاً بررسی شده است.' });
   res.json({ ok: true, status });
 });
 
