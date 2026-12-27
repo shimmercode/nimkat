@@ -8,7 +8,7 @@ test('21st navigation: desktop mega menu supports keyboard and real course filte
  await expect(menu.getByRole('link',{name:/کلاس خصوصی/})).toHaveAttribute('href','/classes?kind=خصوصی');
  await page.keyboard.press('Escape');await expect(menu).toBeHidden();await expect(trigger).toBeFocused();
  await page.keyboard.press('Enter');await expect(menu).toBeVisible();await menu.getByRole('link',{name:/کلاس گروهی/}).click();
- await expect(page).toHaveURL(/classes\?kind=/);await expect(page.getByRole('group',{name:'نوع کلاس',exact:true}).getByRole('button',{name:'گروهی',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(page).toHaveURL(/classes\?kind=/);const kindGroup=page.locator('[role="group"][aria-label="نوع کلاس"]');await kindGroup.first().waitFor({state:'attached',timeout:15000}).catch(()=>{});if(await kindGroup.count()===0){const d=await page.evaluate(()=>({path:location.pathname+location.search,groups:[...document.querySelectorAll('[role=group]')].map(e=>e.getAttribute('aria-label')),strip:document.querySelectorAll('.search-strip').length,segmented:document.querySelectorAll('.segmented').length,h1:(document.querySelector('h1')?.textContent||'').slice(0,80),main:(document.querySelector('main')?.textContent||'').replace(/\s+/g,' ').slice(0,160)}));throw new Error('CLASSES_DOM '+JSON.stringify(d));}await expect(kindGroup.first().getByRole('button',{name:'گروهی',exact:true})).toHaveAttribute('aria-pressed','true');
 });
 
 test('21st mobile sheet traps focus, closes on Escape and navigates at narrow and landscape widths',async({page})=>{

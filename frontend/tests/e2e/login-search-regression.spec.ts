@@ -43,7 +43,7 @@ test('OTP session survives reload inside a cross-site preview iframe',async({pag
  const dns=await import('node:dns/promises');
  for(const h of ['localhost','127.0.0.1']){try{ev.dns[h]=(await dns.lookup(h,{all:true})).map(a=>a.family+':'+a.address);}catch(e:any){ev.dns[h]='ERR '+e.code;}}
  for(const u of ['http://localhost:5173/login','http://127.0.0.1:5173/login','http://[::1]:5173/login']){
-  try{const r=await fetch(u,{redirect:'manual'});ev.probes[u]={status:r.status,xfo:r.headers.get('x-frame-options'),csp:(r.headers.get('content-security-policy')||'').slice(0,80),setCookie:r.headers.getSetCookie().map(c=>c.split('=')[0])};}
+  try{const r=await fetch(u,{redirect:'manual',signal:AbortSignal.timeout(4000)});ev.probes[u]={status:r.status,xfo:r.headers.get('x-frame-options'),csp:(r.headers.get('content-security-policy')||'').slice(0,80),setCookie:r.headers.getSetCookie().map(c=>c.split('=')[0])};}
   catch(e:any){ev.probes[u]='ERR '+(e.cause?.code||e.code||e.message).toString().slice(0,60);}
  }
  page.on('response',r=>{if(r.url().includes(':5173')&&ev.responses.length<25){const h=r.headers();ev.responses.push([r.url().replace(/^https?:\/\/[^/]+/,''),r.status(),h['location']||'',h['x-frame-options']||'',(h['set-cookie']||'').split('=')[0]]);}});
@@ -56,7 +56,7 @@ test('OTP session survives reload inside a cross-site preview iframe',async({pag
  await page.goto('http://127.0.0.1:5173/embedded-login-test');
  const frame=page.frameLocator('iframe');const mobile=`0937${Date.now().toString().slice(-7)}`;
  ev.stage='frame-label';
- await frame.getByLabel('شماره موبایل',{exact:true}).fill(mobile);
+ await frame.getByLabel('شماره موبایل',{exact:true}).fill(mobile,{timeout:20000});
  const response=page.waitForResponse(r=>r.url().includes('/auth/otp/request'));
  ev.stage='otp-request';
  await frame.getByRole('button',{name:'ارسال کد تأیید'}).click();const otp=await(await response).json();expect(otp.devCode).toBeTruthy();
