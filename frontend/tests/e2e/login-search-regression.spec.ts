@@ -51,9 +51,11 @@ test('OTP session survives reload inside a cross-site preview iframe',async({pag
  page.on('console',m=>{if(m.type()==='error'&&ev.console.length<8)ev.console.push(m.text().slice(0,120));});
  page.on('framenavigated',f=>{if(ev.frameEvents.length<12)ev.frameEvents.push(f.url().replace(/^https?:\/\/[^/]+/,'').slice(0,60));});
  try{
- await page.route('http://127.0.0.1:5173/embedded-login-test',route=>route.fulfill({contentType:'text/html',body:'<iframe title="Preview" src="http://localhost:5173/login" style="width:100%;height:900px;border:0"></iframe>'}));
+ const embedServer=(await import('node:http')).createServer((_req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end('<iframe title="Preview" src="http://localhost:5173/login" style="width:100%;height:900px;border:0"></iframe>');});
+ await new Promise<void>(r=>embedServer.listen(0,'127.0.0.1',()=>r()));
+ const embedPort=(embedServer.address() as any).port;
  ev.stage='embed-goto';
- await page.goto('http://127.0.0.1:5173/embedded-login-test');
+ await page.goto(`http://127.0.0.1:${embedPort}/embedded-login-test`);
  const frame=page.frameLocator('iframe');const mobile=`0937${Date.now().toString().slice(-7)}`;
  ev.stage='frame-label';
  await frame.getByLabel('شماره موبایل',{exact:true}).fill(mobile,{timeout:20000});
@@ -81,7 +83,7 @@ test('OTP session survives reload inside a cross-site preview iframe',async({pag
   const sc=ev.responses.reduce((n:number,r:any)=>n+(r[4]?1:0),0);
   const parts=[`st=${ev.stage}`,`dl=${fam(ev.dns.localhost)}`,`d1=${fam(ev.dns['127.0.0.1'])}`,`pL=${ps(ev.probes['http://localhost:5173/login'])}`,`p1=${ps(ev.probes['http://127.0.0.1:5173/login'])}`,`p6=${ps(ev.probes['http://[::1]:5173/login'])}`,`rs=${docs||'none'}`,`sc=${sc}`,`rf=${ev.failed.length}`,`fe=${String(ev.failed[0]?.[1]||'none').replace(/^net::/,'').slice(0,30)}`,`fu=${String(ev.failed[0]?.[0]||'').slice(0,14)}`,`cn=${ev.console.length}`,`fr=${(ev.frames||[]).join('|')}`,`lb=${ev.localFrame?.labels??ev.localFrame}`];
   throw new Error('IFRAME_EV '+parts.join(' ').slice(0,240));
- }
+ }finally{embedServer.close();}
 });
 
 test('blocked cookies give a clear error instead of an endless panel/login bounce',async({page})=>{
