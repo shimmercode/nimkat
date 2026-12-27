@@ -20,7 +20,7 @@
   .hero-search { padding: 16px; }
   .hero-search .top, .search-bar { flex-wrap: wrap; gap: 12px; }
   .sfield { flex-basis: 40%; padding-inline: 8px; }
-  .hero-search-btn { margin-inline: 0; }
+  .hero-search-btn { margin-inline: 0; width: 100%; max-width: 100%; box-sizing: border-box; justify-content: center; }
   .result-card, .tp-card { padding: 20px; }
   .result-card .price-col { border-right: 0; border-top: 1px dashed var(--border); padding: 16px 0 0; }
   .tp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
