@@ -91,6 +91,26 @@ jobs:
           CI: ""
         run: bash scripts/run-e2e-isolated.sh
 
+      - name: Diagnostics (failure lines as annotations; secret-like lines removed)
+        if: always()
+        shell: bash
+        run: |
+          # Diagnostic only: surfaces the first failing lines of each log as check-run annotations
+          # (readable through the API). Lines that could contain credentials are dropped.
+          OUT="${{ github.workspace }}/e2e-evidence"
+          shopt -s nullglob
+          for f in "$OUT"/*.log "$OUT"/*.api.log; do
+            n=0
+            grep -aE "Error|error|✘|failed|Timeout|expect|ECONN|EADDR|429|Cannot|not found|exit" "$f" \
+              | grep -aviE "otp|token|secret|password|cookie|authorization|bearer|code[:=]" \
+              | while IFS= read -r line; do
+                  n=$((n+1)); [ $n -gt 25 ] && break
+                  line=$(printf '%s' "$line" | cut -c1-700 | tr -d '\r')
+                  echo "::error title=$(basename "$f")::$line"
+                done
+          done
+          echo "diagnostic step done"
+
       - name: Stop frontend
         if: always()
         run: pkill -f "next start" || true
