@@ -98,6 +98,7 @@ jobs:
         run: |
           # Diagnostic only. GitHub keeps about ten annotations per step, so everything is packed into
           # at most nine notices of ~3.6 KB each. Credential-like lines are withheld, not shown.
+          set +e +o pipefail   # a diagnostic must never fail the job; each part is best-effort
           OUT="${{ github.workspace }}/e2e-evidence"
           SECRETISH="devCode|password|secret|cookie|authorization|bearer|token[:=]|otp[:=]|code[:=]"
           R="$RUNNER_TEMP/diag-report.txt"; : > "$R"
