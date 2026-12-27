@@ -98,16 +98,22 @@ jobs:
           # Diagnostic only: surfaces the first failing lines of each log as check-run annotations
           # (readable through the API). Lines that could contain credentials are dropped.
           OUT="${{ github.workspace }}/e2e-evidence"
+          SECRETISH="otp|token|secret|password|cookie|authorization|bearer|code[:=]"
+          emit() {
+            while IFS= read -r line; do
+              line=$(printf '%s' "$line" | cut -c1-700 | tr -d '\r')
+              echo "::error title=$1::$line"
+            done
+          }
+          echo "evidence dir listing:"
+          ls -la "$OUT" 2>&1 | head -40 || true
           shopt -s nullglob
-          for f in "$OUT"/*.log "$OUT"/*.api.log; do
-            n=0
-            grep -aE "Error|error|✘|failed|Timeout|expect|ECONN|EADDR|429|Cannot|not found|exit" "$f" \
-              | grep -aviE "otp|token|secret|password|cookie|authorization|bearer|code[:=]" \
-              | while IFS= read -r line; do
-                  n=$((n+1)); [ $n -gt 25 ] && break
-                  line=$(printf '%s' "$line" | cut -c1-700 | tr -d '\r')
-                  echo "::error title=$(basename "$f")::$line"
-                done
+          for f in "$OUT"/*.log "$OUT"/*.api.log "$RUNNER_TEMP"/frontend.log; do
+            name=$(basename "$f")
+            { grep -aE "Error|error|✘|failed|Timeout|expect|ECONN|EADDR|429|Cannot|not found|exit" "$f" || true; } \
+              | { grep -aviE "$SECRETISH" || true; } | head -25 | emit "$name"
+            echo "tail of $name:"
+            { tail -n 20 "$f" || true; } | { grep -aviE "$SECRETISH" || true; } | emit "tail-$name"
           done
           echo "diagnostic step done"
 
