@@ -61,8 +61,9 @@ test('cross-site preview iframe: OTP verify reports a missing login cookie grace
    for(const line of String(e.headers?.['set-cookie']??'').split('\n')){if(line.trim())ev.setCookie.push(meta(line.trim()));}
   };
   const onResp=(e:any)=>{if(String(e.response?.url||'').includes('/auth/otp/verify'))ev.verifyStatus.push(String(e.response.status));};
-  // Frame target and page target, so same-process and out-of-process iframe requests are both observed.
-  for(const target of [childFrame!,page]){const c=await page.context().newCDPSession(target);await c.send('Network.enable');c.on('Network.responseReceivedExtraInfo',onExtra);c.on('Network.responseReceived',onResp);}
+  // Run 52181256647: the localhost iframe is same-process, so a frame-level CDP session is not available.
+  // The page-level session covers its network events.
+  const c=await page.context().newCDPSession(page);await c.send('Network.enable');c.on('Network.responseReceivedExtraInfo',onExtra);c.on('Network.responseReceived',onResp);
   const otpResponse=page.waitForResponse(r=>r.url().includes('/auth/otp/request'));
   await frame.getByRole('button',{name:'ارسال کد تأیید'}).click();
   const otp=await(await otpResponse).json();expect(otp.devCode).toBeTruthy();
