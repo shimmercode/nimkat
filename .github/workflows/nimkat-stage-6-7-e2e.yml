@@ -111,8 +111,8 @@ jobs:
           shopt -s nullglob
           for j in "$OUT"/*.json; do
             jn=$(basename "$j")
-            { jq -c '.stats' "$j" 2>&1; jq -r '.errors[]?.message // empty' "$j" 2>&1; \
-              jq -r '.. | objects | select(has("error")) | .error.message? // empty' "$j" 2>&1; } | emit "json-$jn"
+            { jq -c '.stats' "$j" 2>&1; \
+              jq -c '[.. | objects | select(has("specs")) | .specs[]] | map(select(.ok==false)) | .[] | {t:.title, f:.file, l:.line, r:[.tests[].results[] | select(.status!="passed" and .status!="skipped") | {s:.status, e:((.error.message//"")|.[0:450]), loc:.error.location}]}' "$j" 2>&1; } | emit "json-$jn"
           done
           for f in "$OUT"/*.log "$OUT"/*.api.log "$RUNNER_TEMP"/frontend.log; do
             name=$(basename "$f")
