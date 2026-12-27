@@ -1,3 +1,8 @@
+> **اصلاح وضعیت — ۲۰۲۶-۱۲-۲۷ (Stage 6.7 Continuation)**
+> `releases/nimkat-final-release/` یک **آرشیو تاریخی و منجمد** است و **منبع معتبر تحویل آینده نیست**. ادعای «همگام ۱:۱ با ریشهٔ مخزن» در این سند **برای وضعیت فعلی نادرست است**: در بررسی ۲۰۲۶-۱۲-۲۷ شانزده ورودی بک‌اند متفاوت بود و `backend/src/runtime-env.js` (دروازهٔ محیط تولید Stage 6.4) در آن وجود نداشت.
+> از این بسته نباید برای نصب یا انتشار تولید استفاده شود. تحویل آینده باید از منبع فعلی تأییدشدهٔ مالک، پس از پذیرش نهایی، ساخته شود و نیازمند ساخت مستقل، مانیفست، بررسی امنیتی و تأیید پذیرش باشد.
+> *English:* The `releases/nimkat-final-release/` bundle is a frozen historical archive, not the authoritative delivery source; it is not 1:1 synchronized with the repository root and must not be used for a new production release. The text below is historical and is preserved unchanged.
+
 # نقشهٔ مخزن، شاخه‌ها، تگ‌ها و نسخه‌ها (`FINAL-REPOSITORY-AND-VERSION-MAP.md`)
 
 ## ۱. مشخصات مخزن و منبع حقیقت (`Source of Truth`)
@@ -7,7 +12,7 @@
 - **مسیر منبع حقیقت در محیط کار:** `/home/user/nimkat`
   - **بک‌اند اصلی:** `/home/user/nimkat/backend` (۱۴ ماژول دامنه + ۱۰۱ جدول SQLite + ۱۱۸ تست خودکار)
   - **فرانت‌اند اصلی:** `/home/user/nimkat/frontend` (Next.js 16.4.2 App Router + React 19 + Tailwind 4 + ۵۸ مسیر کامپایل‌شده + ۲۳ تست واحد)
-  - **بستهٔ تحویل همگام‌شده:** `/home/user/nimkat/releases/nimkat-final-release` (کپی ۱:۱ و همگام با ریشهٔ مخزن همراه با `SHA256SUMS`)
+  - **آرشیو تاریخی (منجمد، غیرمعتبر برای تحویل):** `/home/user/nimkat/releases/nimkat-final-release` — ادعای همگامی ۱:۱ اصلاح شده است؛ نگاه کنید به بلوک اصلاح بالای سند.
 
 ---
 
@@ -29,5 +34,5 @@
 ## ۳. مقایسهٔ مسیرهای بررسی‌شده
 
 1. `/home/user/nimkat` (ریشهٔ مخزن): کامل‌ترین نسخهٔ معتبر محصول و **منبع حقیقت (`Source of Truth`)**.
-2. `/home/user/nimkat/releases/nimkat-final-release`: بستهٔ تحویل مستقل داخل مخزن که اکنون ۱:۱ با `/home/user/nimkat/backend` و `/home/user/nimkat/frontend` همگام‌سازی شده و دارای `SHA256SUMS` به‌روز (`291` فایل) است.
+2. `/home/user/nimkat/releases/nimkat-final-release`: آرشیو تاریخی و منجمد. **همگام ۱:۱ نیست** (شانزده ورودی بک‌اند متفاوت؛ `runtime-env.js` غایب) و منبع تحویل نیست. `SHA256SUMS` آن ۳۲۳ خط دارد و عدد قدیمی «۲۹۱» در این سند نادرست است.
 3. مسیرهای فرضی نام‌برده‌شده در سرنخ‌ها (`nimkat-1.2.0-recovered`، `NIMKAT NODE`، `Nimkat-v1.1.0-rc.2-stage4e.20261021`، `nimkat-source`): پوشه‌هایی با این نام‌ها در سیستم‌فایل فعلی وجود ندارند؛ معادل‌های تاریخی آن‌ها در کامیت‌های گیت (`55e5bba`، `a0dfd2d`، `0f26796` و `99c6d69`) شناسایی و تحلیل شدند.

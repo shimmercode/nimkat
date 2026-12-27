@@ -17,7 +17,8 @@ Node 22، ابزار ساخت native dependencyها و فضای writable برا�
 cd backend
 npm ci --omit=dev
 # NIMKAT_SECRET را یک secret تصادفی قوی و خارج از مخزن قرار دهید.
-npm start
+# Stage 6.4: NODE_ENV=production is REQUIRED. The API refuses to start without it.
+NODE_ENV=production npm start
 
 # در ترمینال جدا
 cd frontend
@@ -31,6 +32,34 @@ npm start
 
 نام دامنهٔ واقعی را در `SITE_URL` تنظیم کنید تا sitemap میزبان اشتباه معرفی نکند.
 `API_INTERNAL_URL` نباید NEXT_PUBLIC شود و نباید به مرورگر کاربر ارسال شود.
+
+## Production runtime mode (Stage 6.4)
+
+- **Required:** the live API must run with `NODE_ENV=production`. Set it in the service environment
+  (systemd `Environment=`, the process manager, or the shell that starts `npm start`).
+  Example unit fragment (a template, not installed by this repository):
+
+  ```ini
+  [Service]
+  WorkingDirectory=/opt/nimkat/backend
+  Environment=NODE_ENV=production
+  Environment=NIMKAT_DATA_DIR=/var/lib/nimkat/data
+  ExecStart=/usr/bin/node src/server.js
+  ```
+
+- **`backend/.env` is not loaded.** The API does not read `.env` files (no dotenv dependency). A value written only in
+  `backend/.env` is not in the process environment.
+- **Missing or invalid value fails closed.** An unset, empty or unsupported `NODE_ENV` (for example `Production`,
+  `prod`, `staging`) makes `node src/server.js` exit with `refusing to start: NODE_ENV ...` before the database is opened.
+  No database file is created and no demo fixture is seeded.
+- **Accepted values:** `production` (live), `development` and `test` (local work and automated tests only).
+- **Verify without exposing secrets:** `curl -s -X POST -H 'Content-Type: application/json' -d '{"mobile":"0912XXXXXXX"}' http://127.0.0.1:8000/api/auth/otp/request`
+  must not contain `devCode`; `POST /api/admin/bootstrap` must return 404. Do not paste secrets into tickets or logs.
+- **Disabled in production:** demo fixture teachers, classes, coupons and the placeholder administrator (never created);
+  placeholder mobiles (refused at OTP, session and `/auth/me`); returned OTP codes (`devCode`); the HTTP bootstrap route
+  (none exists; the administrator is created only by the operator CLI); relaxed cookie settings.
+- **Not a deployment claim.** This repository change does not update any live server. Confirm the running service environment
+  after deployment; repository tests use disposable databases only.
 
 ## نمونهٔ Nginx
 

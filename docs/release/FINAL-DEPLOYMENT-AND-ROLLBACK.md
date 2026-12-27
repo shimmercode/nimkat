@@ -41,6 +41,11 @@ npm run dev
 ## ۳. متغیرهای محیطی تولید (`Production Environment Variables`)
 
 ### ۳.۱ بک‌اند (`backend/.env`)
+> **Stage 6.4 note (added, the original list below is unchanged):** the API does not read `backend/.env`. Set
+> `NODE_ENV=production` and the other backend variables in the **service environment** (systemd `Environment=`, the process
+> manager, or the shell). The API refuses to start if `NODE_ENV` is unset or unsupported. See `docs/deploy.md`, section
+> "Production runtime mode (Stage 6.4)".
+
 - `NODE_ENV=production`
 - `PORT=8000`
 - `NIMKAT_SECRET`: رشتهٔ تصادفی حداقل ۳۲ کاراکتری برای امضای نشست‌ها و رمزنگاری

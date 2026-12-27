@@ -1,10 +1,15 @@
+> **اصلاح وضعیت — ۲۰۲۶-۱۲-۲۷ (Stage 6.7 Continuation)**
+> `releases/nimkat-final-release/` یک **آرشیو تاریخی و منجمد** است و **منبع معتبر تحویل آینده نیست**. ادعای «همگام ۱:۱ با ریشهٔ مخزن» در این سند **برای وضعیت فعلی نادرست است**: در بررسی ۲۰۲۶-۱۲-۲۷ شانزده ورودی بک‌اند متفاوت بود و `backend/src/runtime-env.js` (دروازهٔ محیط تولید Stage 6.4) در آن وجود نداشت.
+> از این بسته نباید برای نصب یا انتشار تولید استفاده شود. تحویل آینده باید از منبع فعلی تأییدشدهٔ مالک، پس از پذیرش نهایی، ساخته شود و نیازمند ساخت مستقل، مانیفست، بررسی امنیتی و تأیید پذیرش باشد.
+> *English:* The `releases/nimkat-final-release/` bundle is a frozen historical archive, not the authoritative delivery source; it is not 1:1 synchronized with the repository root and must not be used for a new production release. The text below is historical and is preserved unchanged.
+
 # ممیزی جامع، ریشه‌یابی و بازیابی نهایی محصول نیمکت (`FINAL-RECOVERY-AUDIT.md`)
 
 - **تاریخ ممیزی:** `2026-10-25` (`Asia/Tehran`)
 - **مخزن رسمی:** `https://github.com/shimmercode/nimkat`
 - **شاخه فعال (Active Branch):** `arena/c1a746f9-nimkat`
 - **تگ انتشار نهایی:** `v1.3.0` (`https://github.com/shimmercode/nimkat/releases/tag/v1.3.0`)
-- **مسیر منبع حقیقت (Source of Truth):** `/home/user/nimkat` (`backend/` + `frontend/`، همگام‌شده ۱:۱ با `releases/nimkat-final-release/`)
+- **مسیر منبع حقیقت (Source of Truth):** `/home/user/nimkat` (`backend/` + `frontend/`). `releases/nimkat-final-release/` آرشیو تاریخی منجمد است و ۱:۱ همگام نیست (اصلاح ۲۰۲۶-۱۲-۲۷).
 - **تصمیم نهایی انتشار کد (`GitHub Release Readiness`):** `READY FOR RELEASE` (برای انتشار سورس، بیلد و تگ در GitHub؛ استقرار تجاری Production نیازمند کلیدهای عملیاتی سرویس‌های خارجی است)
 
 ---

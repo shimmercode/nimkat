@@ -1,3 +1,8 @@
+> **اصلاح وضعیت — ۲۰۲۶-۱۲-۲۷ (Stage 6.7 Continuation)**
+> `releases/nimkat-final-release/` یک **آرشیو تاریخی و منجمد** است و **منبع معتبر تحویل آینده نیست**. ادعای «همگام ۱:۱ با ریشهٔ مخزن» در این سند **برای وضعیت فعلی نادرست است**: در بررسی ۲۰۲۶-۱۲-۲۷ شانزده ورودی بک‌اند متفاوت بود و `backend/src/runtime-env.js` (دروازهٔ محیط تولید Stage 6.4) در آن وجود نداشت.
+> از این بسته نباید برای نصب یا انتشار تولید استفاده شود. تحویل آینده باید از منبع فعلی تأییدشدهٔ مالک، پس از پذیرش نهایی، ساخته شود و نیازمند ساخت مستقل، مانیفست، بررسی امنیتی و تأیید پذیرش باشد.
+> *English:* The `releases/nimkat-final-release/` bundle is a frozen historical archive, not the authoritative delivery source; it is not 1:1 synchronized with the repository root and must not be used for a new production release. The text below is historical and is preserved unchanged.
+
 # فهرست جامع تغییرات نسخه نهایی (`FINAL-CHANGELOG.md`)
 
 ## نسخه `v1.3.0` — بازیابی کامل محصول، احیای مسیرها، همگام‌سازی مخزن و تکمیل تست‌ها (`2026-10-25`)
