@@ -50,10 +50,10 @@ test('OTP session survives reload inside a cross-site preview iframe',async({pag
  page.on('requestfailed',r=>{if(ev.failed.length<10)ev.failed.push([r.url().replace(/^https?:\/\/[^/]+/,''),(r.failure()?.errorText||'').slice(0,40)]);});
  page.on('console',m=>{if(m.type()==='error'&&ev.console.length<8)ev.console.push(m.text().slice(0,120));});
  page.on('framenavigated',f=>{if(ev.frameEvents.length<12)ev.frameEvents.push(f.url().replace(/^https?:\/\/[^/]+/,'').slice(0,60));});
- try{
  const embedServer=(await import('node:http')).createServer((_req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end('<iframe title="Preview" src="http://localhost:5173/login" style="width:100%;height:900px;border:0"></iframe>');});
  await new Promise<void>(r=>embedServer.listen(0,'127.0.0.1',()=>r()));
  const embedPort=(embedServer.address() as any).port;
+ try{
  ev.stage='embed-goto';
  await page.goto(`http://127.0.0.1:${embedPort}/embedded-login-test`);
  const frame=page.frameLocator('iframe');const mobile=`0937${Date.now().toString().slice(-7)}`;
