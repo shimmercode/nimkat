@@ -78,7 +78,8 @@ jobs:
       - name: Start frontend (production build) on 5173
         working-directory: frontend
         run: |
-          nohup npm run start > "$RUNNER_TEMP/frontend.log" 2>&1 &
+          # E2E-only canonical origin (RSS, robots and sitemap require one in production). .invalid is never resolved.
+          SITE_URL=https://nimkat-e2e.invalid nohup npm run start > "$RUNNER_TEMP/frontend.log" 2>&1 &
           for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:5173/ && break; sleep 1; done
           curl -s -o /dev/null -w "frontend HTTP %{http_code}\n" http://127.0.0.1:5173/
 
@@ -91,43 +92,41 @@ jobs:
           CI: ""
         run: bash scripts/run-e2e-isolated.sh
 
-      - name: Diagnostics (one annotation per source; credential-like lines withheld)
+      - name: Diagnostics (packed notices; credential-like lines withheld)
         if: always()
         shell: bash
         run: |
-          # Diagnostic only. GitHub shows at most ~10 error annotations per step, so each source is one
-          # notice annotation with its lines joined (newlines escaped). Credential-like lines are withheld.
+          # Diagnostic only. GitHub keeps about ten annotations per step, so everything is packed into
+          # at most nine notices of ~3.6 KB each. Credential-like lines are withheld, not shown.
           OUT="${{ github.workspace }}/e2e-evidence"
           SECRETISH="devCode|password|secret|cookie|authorization|bearer|token[:=]|otp[:=]|code[:=]"
-          clean() { while IFS= read -r l; do l=$(printf '%s' "$l" | cut -c1-500 | tr -d '\r'); if printf '%s' "$l" | grep -aqiE "$SECRETISH"; then echo "[line withheld: credential keyword]"; else echo "$l"; fi; done; }
-          emit() {
-            local title="$1" body
-            body=$(head -c 3500 | iconv -c -f UTF-8 -t UTF-8 | clean)
-            body=${body//'%'/%25}; body=${body//$'\n'/%0A}
-            echo "::notice title=${title}::${body}"
-          }
-          { ls -la "$OUT" 2>&1 || echo "no evidence dir"; } | emit listing
-          if [ -f "$OUT/summary.txt" ]; then emit summary < "$OUT/summary.txt"; else echo "no summary.txt" | emit summary; fi
+          R="$RUNNER_TEMP/diag-report.txt"; : > "$R"
+          clean() { while IFS= read -r l; do l=$(printf '%s' "$l" | cut -c1-400 | tr -d '\r'); if printf '%s' "$l" | grep -aqiE "$SECRETISH"; then echo "[line withheld: credential keyword]"; else echo "$l"; fi; done; }
+          echo "== SUMMARY" >> "$R"; { cat "$OUT/summary.txt" 2>/dev/null || echo "no summary.txt"; } | clean >> "$R"
           shopt -s nullglob
           for j in "$OUT"/*.json; do
             jn=$(basename "$j")
-            { jq -r '.stats | tostring' "$j" 2>&1
+            { echo "== JSON $jn"; jq -r '.stats | tostring' "$j" 2>&1
               jq -r '[.. | objects | select(has("specs")) | .specs[]] | map(select(.ok==false)) | .[]
                 | "SPEC \(.file):\(.line) \(.title)",
                   (.tests[].results[] | select(.status!="passed" and .status!="skipped")
                    | "  \(.status) at \(.error.location.file // "?"):\(.error.location.line // "?") :: "
                      + (((.error.message // "") | gsub("\u001b\\[[0-9;]*m"; "") | split("\n") | .[0:4] | join(" / ")) | .[0:500]))' "$j" 2>&1
-            } | emit "json-$jn"
+            } | clean >> "$R"
           done
           find "$OUT" -name error-context.md 2>/dev/null | sort | while read -r ec; do
-            d=$(basename "$(dirname "$ec")")
-            emit "ctx-${d:0:60}" < "$ec"
+            echo "== CTX $(basename "$(dirname "$ec")")" >> "$R"
+            head -c 1000 "$ec" | iconv -c -f UTF-8 -t UTF-8 | clean >> "$R"
           done
-          for f in "$OUT"/*.log "$OUT"/*.api.log "$RUNNER_TEMP"/frontend.log; do
-            name=$(basename "$f")
-            { echo "lines=$(wc -l < "$f")"; head -n 8 "$f"; echo "...."; tail -n 25 "$f"; } | emit "$name"
+          split -b 3500 -d -a 1 "$R" "$RUNNER_TEMP/diag-part-"
+          i=0
+          for part in "$RUNNER_TEMP"/diag-part-*; do
+            i=$((i+1)); [ $i -gt 9 ] && break
+            body=$(iconv -c -f UTF-8 -t UTF-8 < "$part")
+            body=${body//'%'/%25}; body=${body//$'\n'/%0A}; body=${body//$'\r'/}
+            echo "::notice title=diag-$i of ${i}::${body}"
           done
-          echo "diagnostic step done"
+          echo "diagnostic step done (parts=$i)"
 
       - name: Stop frontend
         if: always()
