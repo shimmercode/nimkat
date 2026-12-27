@@ -38,18 +38,45 @@ for(const width of [320,375,768,1024,1440])test(`hero fields work and inherit Ye
 });
 
 test('OTP session survives reload inside a cross-site preview iframe',async({page})=>{
+ // Diagnostic evidence (names/status only, no cookie values or secrets). Surfaced in the failure message.
+ const ev:Record<string,any>={stage:'start',dns:{},probes:{},responses:[],failed:[],console:[],frameEvents:[]};
+ const dns=await import('node:dns/promises');
+ for(const h of ['localhost','127.0.0.1']){try{ev.dns[h]=(await dns.lookup(h,{all:true})).map(a=>a.family+':'+a.address);}catch(e:any){ev.dns[h]='ERR '+e.code;}}
+ for(const u of ['http://localhost:5173/login','http://127.0.0.1:5173/login','http://[::1]:5173/login']){
+  try{const r=await fetch(u,{redirect:'manual'});ev.probes[u]={status:r.status,xfo:r.headers.get('x-frame-options'),csp:(r.headers.get('content-security-policy')||'').slice(0,80),setCookie:r.headers.getSetCookie().map(c=>c.split('=')[0])};}
+  catch(e:any){ev.probes[u]='ERR '+(e.cause?.code||e.code||e.message).toString().slice(0,60);}
+ }
+ page.on('response',r=>{if(r.url().includes(':5173')&&ev.responses.length<25){const h=r.headers();ev.responses.push([r.url().replace(/^https?:\/\/[^/]+/,''),r.status(),h['location']||'',h['x-frame-options']||'',(h['set-cookie']||'').split('=')[0]]);}});
+ page.on('requestfailed',r=>{if(ev.failed.length<10)ev.failed.push([r.url().replace(/^https?:\/\/[^/]+/,''),(r.failure()?.errorText||'').slice(0,40)]);});
+ page.on('console',m=>{if(m.type()==='error'&&ev.console.length<8)ev.console.push(m.text().slice(0,120));});
+ page.on('framenavigated',f=>{if(ev.frameEvents.length<12)ev.frameEvents.push(f.url().replace(/^https?:\/\/[^/]+/,'').slice(0,60));});
+ try{
  await page.route('http://127.0.0.1:5173/embedded-login-test',route=>route.fulfill({contentType:'text/html',body:'<iframe title="Preview" src="http://localhost:5173/login" style="width:100%;height:900px;border:0"></iframe>'}));
+ ev.stage='embed-goto';
  await page.goto('http://127.0.0.1:5173/embedded-login-test');
  const frame=page.frameLocator('iframe');const mobile=`0937${Date.now().toString().slice(-7)}`;
+ ev.stage='frame-label';
  await frame.getByLabel('شماره موبایل',{exact:true}).fill(mobile);
  const response=page.waitForResponse(r=>r.url().includes('/auth/otp/request'));
+ ev.stage='otp-request';
  await frame.getByRole('button',{name:'ارسال کد تأیید'}).click();const otp=await(await response).json();expect(otp.devCode).toBeTruthy();
  for(let i=0;i<5;i++)await frame.locator('.otp-boxes input').nth(i).fill(otp.devCode[i]);
+ ev.stage='otp-verify';
  await frame.getByRole('button',{name:'تأیید و ورود'}).click();
+ ev.stage='panel';
  await expect(frame.locator('.panel-page')).toBeVisible();
  const child=page.frames().find(f=>f.url().includes('localhost:5173/panel'))!;
+ ev.stage='reload';
  await Promise.all([child.waitForNavigation({waitUntil:'load'}),child.evaluate(()=>window.location.reload())]);await expect(frame.locator('.panel-page')).toBeVisible();
+ ev.stage='me';
  const me=await child.evaluate(async()=>await(await fetch('/api/auth/me')).json());expect(me.user.mobile).toBe(mobile);
+ ev.stage='passed';
+ }catch(e:any){
+  ev.frames=page.frames().map(f=>f.url().replace(/^https?:\/\/[^/]+/,'').slice(0,50));
+  const local=page.frames().find(f=>f.url().includes('localhost:5173'));
+  ev.localFrame=local?{labels:await local.locator('label').count().catch(()=>-1),inputs:await local.locator('input').count().catch(()=>-1),bodyLen:(await local.content().catch(()=>'')).length}:'none';
+  throw new Error('IFRAME_EVIDENCE '+JSON.stringify(ev).slice(0,1700)+' :: '+String(e?.message||e).slice(0,160));
+ }
 });
 
 test('blocked cookies give a clear error instead of an endless panel/login bounce',async({page})=>{

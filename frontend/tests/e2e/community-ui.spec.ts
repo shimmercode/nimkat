@@ -8,7 +8,7 @@ test('21st navigation: desktop mega menu supports keyboard and real course filte
  await expect(menu.getByRole('link',{name:/کلاس خصوصی/})).toHaveAttribute('href','/classes?kind=خصوصی');
  await page.keyboard.press('Escape');await expect(menu).toBeHidden();await expect(trigger).toBeFocused();
  await page.keyboard.press('Enter');await expect(menu).toBeVisible();await menu.getByRole('link',{name:/کلاس گروهی/}).click();
- await expect(page).toHaveURL(/classes\?kind=/);await expect(page.locator('.kind-switch .radio-card').filter({hasText:'کلاس گروهی'})).toHaveAttribute('class',/is-active/);
+ await expect(page).toHaveURL(/classes\?kind=/);await expect(page.getByRole('group',{name:'نوع کلاس',exact:true}).getByRole('button',{name:'گروهی',exact:true})).toHaveAttribute('aria-pressed','true');
 });
 
 test('21st mobile sheet traps focus, closes on Escape and navigates at narrow and landscape widths',async({page})=>{

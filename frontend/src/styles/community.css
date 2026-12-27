@@ -131,3 +131,5 @@
 
 /* In the builder there is no site header to overlap. */
 .nk-hero.nk-hero-editor {margin-top:0;padding-top:32px;}
+/* Stage 6.7: the 21ST header skin must wrap on narrow screens (the previous .site-header rules wrapped too). */
+@media(max-width:720px) {.nk-header .inner {height:auto;min-height:72px;flex-wrap:wrap;}.nk-header .header-actions {width:100%;flex-wrap:wrap;justify-content:space-between;}}
