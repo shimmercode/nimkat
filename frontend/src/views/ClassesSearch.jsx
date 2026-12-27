@@ -806,7 +806,7 @@ export default function ClassesSearch({ content = {}, preview = false } = {}) {
                 <p className="t-small t-muted" style={{ marginTop: 8 }}>
                   فیلترهای درس، مقطع، محدودهٔ قیمت یا بستر برگزاری را تغییر دهید یا همه‌ی فیلترها را پاک کنید.
                 </p>
-                <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 14 }}>
+                <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginTop: 14 }}>
                   <button type="button" className="btn btn-primary" onClick={clearFilters}>
                     پاک کردن همه فیلترها
                   </button>

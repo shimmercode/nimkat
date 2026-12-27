@@ -199,7 +199,7 @@ export default function Materials() {
       {items === null && !error && <p role="status">دریافت فایل‌ها…</p>}
       {items?.length === 0 && (
         <div className="card-soft" style={{ padding: 20, marginTop: 12 }}>
-          <p className="t-small t-muted">هنوز فایل بررسی‌شده‌ای برای این بخش منتشر نشده است.</p>
+          <p className="t-small t-muted">هنوز فایل بررسی‌شده‌ای برای این جلسه منتشر نشده است.</p>
         </div>
       )}
 
