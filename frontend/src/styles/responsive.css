@@ -4,7 +4,7 @@
 @media (max-width: 1100px) {
   .main-nav { display: none; }
   .grid[style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
-  .grid > [style*="grid-column"], .sc-layout > [style*="grid-column"] {
+  .grid > [style*="grid-column"], .sc-layout > [style*="grid-column"], .filter-layout > [style*="grid-column"] {
     grid-column: auto !important; grid-row: auto !important;
   }
   .hero-grid, .filter-layout, .sc-layout, .club-hero { grid-template-columns: minmax(0, 1fr); }
