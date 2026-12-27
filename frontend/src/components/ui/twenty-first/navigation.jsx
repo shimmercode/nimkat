@@ -13,10 +13,10 @@ const courses = [
   { title: 'کلاس حضوری', text: 'نزدیک به خانه و مدرسه', href: '/classes?mode=حضوری', icon: IconMapPin },
 ];
 const NavigationLink = ({to,...props}) => to.includes('#') ? <Link to={to} {...props}/> : <NavLink to={to} {...props}/>;
-const links = [{ title:'نیمکت کلاب', href:'/club' }, { title:'ویژه والدین', href:'/#parents' }, { title:'مجله نیمکت', href:'/blog' }];
+const links = [{ title:'نیمکت کلاب', href:'/club' }, { title:'ویژه والدین', href:'/parent-guide' }, { title:'مجله نیمکت', href:'/blog' }];
 
 export function DesktopNavigation({user}) {
-  const desktopLinks=[...links.slice(0,1),{title:'نیم‌چت',href:user?'/panel/chat':'/login?next=/panel/chat'},...links.slice(1)];
+  const desktopLinks=[...links.slice(0,1),{title:'نیم‌چت',href:user?(user.role==='teacher'?'/teacher/chat':'/panel/chat'):'/login?next=/panel/chat'},...links.slice(1)];
   return <NavigationMenu.Root dir="rtl" className="main-nav nk-navigation" aria-label="منوی اصلی" delayDuration={100}>
     <NavigationMenu.List className="nk-nav-list">
       <NavigationMenu.Item>

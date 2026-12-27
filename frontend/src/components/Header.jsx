@@ -1,8 +1,8 @@
 'use client';
-import { NavLink, Link, useNavigate } from '../routing/navigation';
+import { Link, useNavigate } from '../routing/navigation';
 import { useAuth } from '../auth.jsx';
 import { IconBench, IconSearch, IconUser } from './icons.jsx';
-import { MobileNavigation } from './ui/twenty-first/navigation.jsx';
+import { DesktopNavigation, MobileNavigation } from './ui/twenty-first/navigation.jsx';
 
 export function Brand({ dark = false }) {
   return (
@@ -36,33 +36,12 @@ export default function Header() {
           ? '/parent'
           : '/panel';
 
-  const chatPath = user
-    ? user.role === 'teacher'
-      ? '/teacher/chat'
-      : '/panel/chat'
-    : '/login?next=/panel/chat';
-
   return (
-    <header className="site-header">
+    <header className="site-header nk-header">
       <div className="container inner">
         <Brand />
 
-        <nav className="main-nav" aria-label="منوی اصلی">
-          <NavLink to="/classes" className={({ isActive }) => (isActive ? 'active' : '')}>
-            کلاس‌ها و اساتید
-          </NavLink>
-          <Link to="/classes?kind=گروهی">کلاس‌های گروهی</Link>
-          <Link to={chatPath}>نیم‌چت</Link>
-          <NavLink to="/club" className={({ isActive }) => (isActive ? 'active' : '')}>
-            نیمکت کلاب
-          </NavLink>
-          <NavLink to="/parent-guide" className={({ isActive }) => (isActive ? 'active' : '')}>
-            ویژه والدین
-          </NavLink>
-          <NavLink to="/blog" className={({ isActive }) => (isActive ? 'active' : '')}>
-            مجله
-          </NavLink>
-        </nav>
+        <DesktopNavigation user={user} />
 
         <div className="header-actions">
           <button

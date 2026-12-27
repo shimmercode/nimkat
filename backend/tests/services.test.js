@@ -452,3 +452,26 @@ test('withdrawal reserves only earned income, encrypts IBAN and releases a rejec
 test('club commission requires a bounded budget and can cover actual fees only once per teacher/session',async t=>{const f=await commerceFixture(t),cfg=f.club.configuration(),r=cfg.rewards.find(r=>r.id==='t-commission2');Object.assign(r,{enabled:true,stock:1,cost:0,valueToman:3000});cfg.budgetToman=3000;f.club.save(cfg.version,cfg,3);const c=f.club.claim(4,r.id,'commission_claim_001');assert.equal(c.status,'fulfilled');assert.equal(f.club.spent(),3000);assert.equal(f.club.commissionBenefit(4,f.oid,2000),2000);assert.equal(f.club.commissionBenefit(4,f.oid,2000),0);assert.equal(f.club.commissionBenefit(4,f.oid+1,2000),1000);assert.equal(f.club.commissionBenefit(4,f.oid+2,2000),0);assert.equal(f.db.prepare('SELECT remaining_toman FROM loyalty_commission_entitlements').get().remaining_toman,0);const bad=f.club.configuration();bad.rewards.find(x=>x.id==='t-commission2').valueToman=0;assert.throws(()=>f.club.save(bad.version,bad,3),{status:422});});
 test('affiliate pays five percent of cash for exactly the first three verified sessions, independently of club referrals',async t=>{const f=await commerceFixture(t);assert.equal((await f.request('/affiliate/apply',{consent:true},2)).status,200);let a=(await f.request('/affiliate',undefined,2)).data.account;assert.equal((await f.request(`/admin/affiliates/2/review`,{status:'active',version:a.version,note:'حساب همکاری واقعی برای آزمون تأیید و فعال شد.'},3)).status,200);assert.equal((await f.request('/affiliate/attribute',{code:a.code})).status,200);await f.request('/admin/earnings/terms',{teacherId:1,bps:8000,version:0,note:'شرایط سهم هشتاد درصدی مدرس صرفاً برای آزمون همکاری مالی.'},3);await f.request('/earnings/terms/accept',{version:1,consent:true},4);const ids=[f.oid];for(let n=1;n<4;n++){const o=await f.request('/admin/schedule/batches',{classId:1,occurrences:[{startsAt:f.start+n*86400000,endsAt:f.end+n*86400000}],key:`affiliate_schedule_000${n}`},3);assert.equal(o.status,200);ids.push(o.data.ids[0]);}const b=await f.request('/bookings',{classId:1,sessions:4,occurrenceIds:ids,method:'wallet',idempotencyKey:'affiliate_first_three'});assert.equal(b.status,200,JSON.stringify(b.data));f.advance(5*86400000);for(const id of ids){assert.equal((await f.request(`/admin/club/sessions/${id}/verify`,{presentUserIds:[1],attendedMinutes:60,note:'حضور کامل مدرس و شاگرد جلسه برای همکاری مالی تأیید شد.'},3)).status,200);}assert.equal(f.earnings.settle().settled,4);assert.equal(f.earnings.balance('affiliate:2'),14250);assert.equal(f.earnings.settle().settled,0);const view=(await f.request('/earnings',undefined,2)).data;assert.equal(view.earnings.every(e=>e.teacher_rial===undefined),true);assert.equal(f.db.prepare('SELECT COUNT(*) n FROM loyalty_referrals').get().n,0);assert.equal(f.db.prepare('SELECT SUM(amount_rial) n FROM ledger_entries').get().n,0);});
 test('club customization delivers a brand-only private profile frame and expires without refunding spent coins',async t=>{const f=await commerceFixture(t),cfg=f.club.configuration(),r=cfg.rewards.find(x=>x.id==='t-profile');Object.assign(r,{enabled:true,stock:1,cost:0});f.club.save(cfg.version,cfg,3);f.club.claim(4,r.id,'profile_style_000001');assert.equal(f.club.snapshot(4).customization.style,'fresh');assert.equal(f.club.snapshot(1).customization,null);f.advance(4*86400000);assert.equal(f.club.snapshot(4).customization,null);const bad=f.club.configuration();bad.rewards.find(x=>x.id===r.id).style='url(evil)';assert.throws(()=>f.club.save(bad.version,bad,3),{status:422});});
+
+test('community chat pages back through 120 posts with ?before in order and without duplicates', async (t) => {
+  const f = await fixture(t);
+  await f.request('/chats/community/join', {});
+  await f.request('/chats/community/join', {}, 2);
+  // Alternate two members so each stays within the per-user send limit (60 per minute).
+  for (let i = 0; i < 120; i++) {
+    const uid = i % 2 === 0 ? 1 : 2;
+    const r = await f.request('/chats/community/messages', { text: `صفحه بندی ${i}`, clientId: `paging_message_${String(i).padStart(4, '0')}` }, uid);
+    assert.equal(r.status, 200);
+  }
+  const first = (await f.request('/chats/community', undefined, 2)).data;
+  assert.equal(first.messages.length, 50);
+  const second = (await f.request(`/chats/community?before=${first.messages[0].id}`, undefined, 2)).data;
+  assert.equal(second.messages.length, 50);
+  const third = (await f.request(`/chats/community?before=${second.messages[0].id}`, undefined, 2)).data;
+  assert.equal(third.messages.length, 20);
+  const all = [...third.messages, ...second.messages, ...first.messages].map((m) => m.id);
+  assert.equal(new Set(all).size, 120);
+  assert.deepEqual(all, [...all].sort((a, b) => a - b));
+  const exhausted = (await f.request(`/chats/community?before=${third.messages[0].id}`, undefined, 2)).data;
+  assert.equal(exhausted.messages.length, 0);
+});

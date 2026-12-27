@@ -89,4 +89,65 @@ function cleanupNonDemoFixture(db, { tag }) {
   return { tag, removed: true, teacherId: t?.id ?? null, classId: c?.id ?? null };
 }
 
-module.exports = { DEMO_IDS, assertDisposableTarget, assertTag, createNonDemoFixture, cleanupNonDemoFixture };
+// ---- Parent-role fixture (test-only) -------------------------------------------------------------------------
+// The product never creates a parent account through a public path (public OTP sign-up always makes a student,
+// and role changes happen only by admin/approval flows). This helper creates a parent USER and an ACTIVE
+// parent_links row directly in the disposable database, so the family-invitation scenario can be exercised with
+// real endpoints. It is never reachable over HTTP and never changes runtime code.
+// Mobile numbers use a reserved test range (09990000000-09999999999) that OTP never issues to real people.
+const PARENT_MOBILE_BASE = 9990000000;
+
+function parentMobileFor(tag) {
+  // Deterministic per tag, always inside the reserved range.
+  let h = 0;
+  for (const ch of tag) h = (h * 31 + ch.charCodeAt(0)) % 9000000;
+  return '0' + String(PARENT_MOBILE_BASE + h);
+}
+
+// Creates a parent user (role=parent) and, unless `unlinked`, an active link to `studentId` with `scopes`.
+// Refuses unless the student exists and is a student, and refuses demo teacher IDs by construction.
+function createParentFixture(db, { tag, studentId, scopes = ['schedule'], now = Date.now, unlinked = false }) {
+  assertTag(tag);
+  if (!Number.isSafeInteger(studentId) || studentId < 1) throw new Error('fixture refused: studentId must be a positive integer');
+  const student = db.prepare('SELECT id, role FROM users WHERE id=?').get(studentId);
+  if (!student || student.role !== 'student') throw new Error('fixture refused: studentId must reference an existing student');
+  if (!Array.isArray(scopes) || !scopes.length) throw new Error('fixture refused: scopes must be a non-empty list');
+  const parentName = `والد آزمون ${tag}`;
+  const mobile = parentMobileFor(tag);
+  return db.transaction(() => {
+    const existing = db.prepare('SELECT id FROM users WHERE mobile=?').get(mobile);
+    if (existing) throw new Error('fixture refused: parent fixture already exists for this tag');
+    const parentId = Number(insertRow(db, 'users', { mobile, name: parentName, role: 'parent' }));
+    if (unlinked) return { tag, parentId, studentId, linkId: null, parentName, mobile };
+    const linkId = `fixture-${tag}-${parentId}`;
+    db.prepare("INSERT INTO parent_links(id,parent_id,student_id,scopes,status,version,created_at) VALUES(?,?,?,?,'active',1,?)")
+      .run(linkId, parentId, studentId, JSON.stringify(scopes), now());
+    return { tag, parentId, studentId, linkId, parentName, mobile };
+  })();
+}
+
+// Removes the parent user and its link only when nothing else references the parent (invitations, audit, etc.).
+function cleanupParentFixture(db, { tag }) {
+  assertTag(tag);
+  const mobile = parentMobileFor(tag);
+  const parent = db.prepare('SELECT id FROM users WHERE mobile=? AND role=?').get(mobile, 'parent');
+  if (!parent) return { tag, removed: false, reason: 'no parent fixture found' };
+  const refs = [];
+  const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT IN ('users','parent_links')").all().map((r) => r.name);
+  for (const table of tables) {
+    const cols = db.prepare(`PRAGMA table_info(${table})`).all().map((x) => x.name);
+    for (const col of ['user_id', 'parent_id']) {
+      if (!cols.includes(col)) continue;
+      const n = db.prepare(`SELECT COUNT(*) n FROM ${table} WHERE ${col}=?`).get(parent.id).n;
+      if (n) refs.push(`${table}.${col}:${n}`);
+    }
+  }
+  if (refs.length) return { tag, removed: false, reason: 'dependent records exist; retained', refs };
+  db.transaction(() => {
+    db.prepare('DELETE FROM parent_links WHERE parent_id=?').run(parent.id);
+    db.prepare('DELETE FROM users WHERE id=? AND role=?').run(parent.id, 'parent');
+  })();
+  return { tag, removed: true, parentId: parent.id };
+}
+
+module.exports = { DEMO_IDS, assertDisposableTarget, assertTag, createNonDemoFixture, cleanupNonDemoFixture, createParentFixture, cleanupParentFixture, parentMobileFor };

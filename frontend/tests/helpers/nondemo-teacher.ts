@@ -22,9 +22,9 @@ function requireDisposableEnv() {
   if (!env.NIMKAT_DATA_DIR || !path.isAbsolute(env.NIMKAT_DATA_DIR)) throw new Error('Fixture refused: NIMKAT_DATA_DIR must be the absolute disposable database directory');
 }
 
-function runCli(action: 'create' | 'cleanup', tag: string): any {
+function runCli(action: 'create' | 'cleanup' | 'create-parent' | 'cleanup-parent', tag: string, extra: string[] = []): any {
   requireDisposableEnv();
-  const r = spawnSync(process.execPath, [cliPath, action, tag], {env: process.env, encoding: 'utf8'});
+  const r = spawnSync(process.execPath, [cliPath, action, tag, ...extra], {env: process.env, encoding: 'utf8'});
   if (r.status !== 0) throw new Error(`fixture ${action} failed (exit ${r.status}): ${r.stderr}`);
   return JSON.parse(r.stdout.trim().split('\n').pop() as string);
 }
@@ -105,4 +105,23 @@ export async function approveFixtureTeacher(baseURL: string, admin: AdminHandle,
   const review = await admin.api.post(`/api/admin/teaching/applications/${uid}/review`, {headers: admin.headers, data: {status: 'approved', teacherId: profileId, version: application.version, profileVerified: true, note: ''}});
   expect(review.ok(), `${label}: real admin review approved the fixture profile`).toBeTruthy();
   return {api, cookies, headers, uid};
+}
+
+export type ParentFixture = {tag: string; parentId: number; studentId: number; linkId: string | null; parentName: string; mobile: string};
+
+/**
+ * TEST-ONLY parent-role fixture. Creates a parent USER (role=parent) in the disposable database for an existing student.
+ * The product has no public path that creates a parent, so this is the only way to exercise the real parent panel.
+ * It is never reachable over HTTP; the CLI runs only with NODE_ENV test/development and NIMKAT_E2E_FIXTURES=1.
+ * Pass `unlinked` to create the user without an access link, so the family invitation flow creates the link.
+ */
+export function createParentFixture(tag: string, studentId: number, {unlinked = false}: {unlinked?: boolean} = {}): ParentFixture {
+  if (!Number.isSafeInteger(studentId) || studentId < 1) throw new Error('Fixture refused: studentId must be a positive integer');
+  const f = runCli('create-parent', tag, [String(studentId), ...(unlinked ? ['unlinked'] : [])]);
+  return f as ParentFixture;
+}
+
+/** Removes the parent fixture only when nothing references it. Referenced rows are retained (reported by the CLI). */
+export function cleanupParentFixture(tag: string) {
+  return runCli('cleanup-parent', tag);
 }

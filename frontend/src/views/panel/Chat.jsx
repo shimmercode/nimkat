@@ -1,9 +1,10 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from '../../routing/navigation';
 import { api } from '../../api.js';
 import { useAuth } from '../../auth.jsx';
 import { faNum } from '../../utils/fa.js';
+import { PAGE_SIZE, mergeMessages, prependOlder } from './chatPaging.js';
 import {
   IconSearch, IconSend, IconFlag, IconClip, IconDots, IconX, IconCheck, IconFile, IconBell,
 } from '../../components/icons.jsx';
@@ -48,6 +49,9 @@ export default function Chat() {
   const [tab, setTab] = useState('all');
   const [typing, setTyping] = useState('');
   const [error, setError] = useState('');
+  const [hasOlder, setHasOlder] = useState(false);
+  const [olderBusy, setOlderBusy] = useState(false);
+  const [olderError, setOlderError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [connState, setConnState] = useState('connecting');
@@ -76,6 +80,18 @@ export default function Chat() {
   const roomsLoadSeq = useRef(0);
   const typingTimer = useRef(null);
   const retryKey = useRef({ room: '', text: '', key: '' });
+  const messageView = useRef({ room: '', search: '' });
+  const chatBodyRef = useRef(null);
+  const pendingScroll = useRef(null);
+
+  // After older posts are prepended, keep the visible posts where they were.
+  useLayoutEffect(() => {
+    const el = chatBodyRef.current;
+    if (el && pendingScroll.current !== null) {
+      el.scrollTop += el.scrollHeight - pendingScroll.current;
+    }
+    pendingScroll.current = null;
+  }, [messages]);
   activeRef.current = active;
   searchRef.current = q;
 
@@ -91,14 +107,41 @@ export default function Chat() {
     }
   }
 
+  // Loads the page of posts older than the oldest visible one. Current posts stay in place; duplicates are skipped.
+  async function loadOlder() {
+    const oldest = messages[0];
+    const roomId = active;
+    if (!oldest || !roomId || olderBusy) return;
+    const search = searchRef.current;
+    setOlderBusy(true);
+    setOlderError('');
+    try {
+      const d = await api(`/chats/${roomId}?q=${encodeURIComponent(search)}&before=${oldest.id}`);
+      if (activeRef.current !== roomId || messageView.current.room !== roomId) return;
+      const older = d.messages || [];
+      const el = chatBodyRef.current;
+      pendingScroll.current = el && older.length ? el.scrollHeight : null;
+      setMessages((prev) => prependOlder(prev, older));
+      setHasOlder(older.length >= PAGE_SIZE);
+    } catch (e) {
+      setOlderError(e.message || 'بارگذاری پیام‌های قدیمی‌تر ناموفق بود.');
+    } finally {
+      setOlderBusy(false);
+    }
+  }
+
   async function selectRoom(id, search = searchRef.current) {
     if (!id) return;
     const seq = ++roomLoadSeq.current;
     setActive(id);
     const d = await api(`/chats/${id}?q=${encodeURIComponent(search)}`);
     if (seq !== roomLoadSeq.current) return;
+    const fresh = d.messages || [];
+    const sameView = messageView.current.room === id && messageView.current.search === search;
     setRoom({ ...d.chat, closed: d.closed });
-    setMessages(d.messages || []);
+    setMessages((prev) => (sameView ? mergeMessages(prev, fresh) : fresh));
+    if (!sameView) setHasOlder(fresh.length >= PAGE_SIZE);
+    messageView.current = { room: id, search };
     setMembers(d.members || []);
     if (d.settings) setChatSettings(d.settings);
     const last = d.messages?.at(-1);
@@ -517,7 +560,19 @@ export default function Chat() {
               </p>
             )}
 
-            <div className="chat-body">
+            <div className="chat-body" ref={chatBodyRef}>
+              {hasOlder && (
+                <div style={{ textAlign: 'center', marginBottom: 12 }}>
+                  <button type="button" className="btn btn-outline btn-sm" disabled={olderBusy} onClick={loadOlder}>
+                    {olderBusy ? 'در حال بارگذاری…' : `نمایش ${faNum(PAGE_SIZE)} پیام قدیمی‌تر`}
+                  </button>
+                  {olderError && (
+                    <p role="alert" className="support-error" style={{ marginTop: 8 }}>
+                      {olderError}
+                    </p>
+                  )}
+                </div>
+              )}
               {messages.length === 0 && (
                 <p className="t-small t-muted" style={{ textAlign: 'center', padding: 24 }}>
                   هنوز پیامی در این گفتگو ثبت نشده است.

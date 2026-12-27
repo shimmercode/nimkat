@@ -93,10 +93,16 @@ describe('Phase 1–9 Frontend Product Recovery & Route Integrity', () => {
 
   it('Header, Footer, PanelLayout, Home, StudentHome, and TeacherHome match the attached UI PDFs', () => {
     const header = fs.readFileSync(path.join(ROOT, 'src/components/Header.jsx'), 'utf8');
-    expect(header).toContain('<header className="site-header">');
-    expect(header).not.toContain('nk-header');
-    for (const navLabel of ['کلاس‌ها و اساتید', 'کلاس‌های گروهی', 'نیم‌چت', 'نیمکت کلاب', 'ویژه والدین', 'مجله']) {
-      expect(header).toContain(navLabel);
+    expect(header).toContain('<header className="site-header nk-header">');
+    expect(header).toContain('<DesktopNavigation user={user} />');
+    // Nav labels are rendered by the mounted DesktopNavigation (navigation.jsx); the header only mounts it.
+    const nav = fs.readFileSync(path.join(ROOT, 'src/components/ui/twenty-first/navigation.jsx'), 'utf8');
+    // Chat link keeps the role-specific route the previous header used (teachers -> /teacher/chat).
+    expect(nav).toContain("user.role==='teacher'?'/teacher/chat':'/panel/chat'");
+    expect(nav).toContain("'/login?next=/panel/chat'");
+    // Group classes are reached from the mega menu course list (کلاس گروهی → /classes?kind=گروهی).
+    for (const navLabel of ['کلاس‌ها و اساتید', 'کلاس گروهی', 'نیم‌چت', 'نیمکت کلاب', 'ویژه والدین', 'مجله']) {
+      expect(header + nav).toContain(navLabel);
     }
 
     const footer = fs.readFileSync(path.join(ROOT, 'src/components/Footer.jsx'), 'utf8');
