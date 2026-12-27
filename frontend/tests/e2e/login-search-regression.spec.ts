@@ -81,8 +81,10 @@ test('OTP session survives reload inside a cross-site preview iframe',async({pag
   const fam=(a:any)=>Array.isArray(a)?a.map((x:string)=>x.split(':')[0]).join(','):String(a);
   const docs=ev.responses.slice(0,4).map((r:any)=>r[1]+(r[2]?'L':'')).join('/');
   const sc=ev.responses.reduce((n:number,r:any)=>n+(r[4]?1:0),0);
-  const parts=[`st=${ev.stage}`,`dl=${fam(ev.dns.localhost)}`,`d1=${fam(ev.dns['127.0.0.1'])}`,`pL=${ps(ev.probes['http://localhost:5173/login'])}`,`p1=${ps(ev.probes['http://127.0.0.1:5173/login'])}`,`p6=${ps(ev.probes['http://[::1]:5173/login'])}`,`rs=${docs||'none'}`,`sc=${sc}`,`rf=${ev.failed.length}`,`fe=${String(ev.failed[0]?.[1]||'none').replace(/^net::/,'').slice(0,30)}`,`fu=${String(ev.failed[0]?.[0]||'').slice(0,14)}`,`cn=${ev.console.length}`,`fr=${(ev.frames||[]).join('|')}`,`lb=${ev.localFrame?.labels??ev.localFrame}`];
-  throw new Error('IFRAME_EV '+parts.join(' ').slice(0,240));
+  const ckAll=await page.context().cookies('http://localhost:5173').catch(()=>[] as any[]);
+  const alertText=await page.frames().find(f=>f.url().includes('localhost:5173'))?.locator('[role="alert"]').first().textContent({timeout:1000}).catch(()=>null);
+  const parts=[`ck=${ckAll.length}`,`sx=${ckAll.some((c:any)=>/sess|auth|tok/i.test(c.name))?1:0}`,`al=${String(alertText||'').replace(/\s+/g,' ').slice(0,36)}`,`st=${ev.stage}`,`dl=${fam(ev.dns.localhost)}`,`d1=${fam(ev.dns['127.0.0.1'])}`,`pL=${ps(ev.probes['http://localhost:5173/login'])}`,`p1=${ps(ev.probes['http://127.0.0.1:5173/login'])}`,`p6=${ps(ev.probes['http://[::1]:5173/login'])}`,`rs=${docs||'none'}`,`sc=${sc}`,`rf=${ev.failed.length}`,`fe=${String(ev.failed[0]?.[1]||'none').replace(/^net::/,'').slice(0,30)}`,`fu=${String(ev.failed[0]?.[0]||'').slice(0,14)}`,`cn=${ev.console.length}`,`fr=${(ev.frames||[]).join('|')}`,`lb=${ev.localFrame?.labels??ev.localFrame}`];
+  throw new Error('IFRAME_EV '+parts.join(' ').slice(0,250));
  }finally{embedServer.close();}
 });
 
