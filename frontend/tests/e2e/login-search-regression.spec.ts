@@ -81,7 +81,10 @@ test('cross-site preview iframe: OTP verify reports a missing login cookie grace
   embedServer.close();
   // TEMPORARY diagnostic (remove after the evidence is read): surfaces Chromium cookie decisions in the failure text.
   const alertText=await page.frames().find(f=>f.url().includes('localhost:5173'))?.locator('[role="alert"]').first().textContent({timeout:500}).catch(()=>null);
-  throw new Error(`IFRAME_CK err=${ev.err} fr=${ev.frame} vs=${ev.verifyStatus.join(',')||'none'} sc=${ev.setCookie.join(',')||'none'} bk=${ev.blocked.join(',')||'none'} al=${String(alertText||'').replace(/\s+/g,' ').slice(0,20)}`);
+  const dec=(x:string)=>Buffer.from(x,'base64').toString();
+  const scNames=ev.setCookie.map((x:string)=>b64(dec(x).split('|')[0])).join(',')||'none';
+  const scAttrs=ev.setCookie[0]?dec(ev.setCookie[0]).split('|')[1]:'none';
+  throw new Error(`IFRAME_CK bk=${ev.blocked.join(',')||'none'} al=${String(alertText||'').replace(/\s+/g,' ').slice(0,30)} e=${String(ev.err).slice(0,40)} vs=${ev.verifyStatus.join(',')||'none'} sn=${scNames} sa=${scAttrs}`);
  }
 });
 
