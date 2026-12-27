@@ -25,6 +25,15 @@ function classroomModule(app,{db,auth,requireRole,settings,fetcher=fetch,now=Dat
   const current=occurrence(o.id);participant(current,req.user.id);if(now()>current.ends_at+900000||current.starts_at!==o.starts_at||current.ends_at!==o.ends_at)fail('زمان جلسه تغییر کرده؛ برنامه را تازه کنید.',409);
   res.set('Cache-Control','no-store');settings.audit(req.user.id,'classroom.join',String(o.id),{role});res.json({url:parsed.href,expiresInSeconds:Math.min(900,Math.ceil((o.ends_at+900000-now())/1000))});
  }));
+  // Session end: only the approved teacher of the occurrence can record it, and only after the start.
+  // Skyroom's own room menu ends the live session; this records the outcome in Nimkat (no attendance is inferred).
+  app.post('/api/classroom/:id/end',auth,safe((req,res)=>{
+    const o=occurrence(Number(req.params.id));if(participant(o,req.user.id)!=='teacher')fail('فقط استاد این جلسه می‌تواند پایان آن را ثبت کند.',403);
+    if(now()<o.starts_at)fail('جلسه هنوز شروع نشده است.',409);
+    const changed=db.prepare("UPDATE class_occurrences SET status='completed' WHERE id=? AND status='scheduled'").run(o.id).changes;
+    if(changed!==1)fail('این جلسه قبلاً پایان یافته یا لغو شده است.',409);
+    settings.audit(req.user.id,'classroom.ended',String(o.id),{endedAt:now()});res.json({ok:true,status:'completed'});
+  }));
  // This is the documented Nimkat bridge contract, NOT a claim that Skyroom sends
  // this webhook natively. A provider polling/bridge worker must sign normalized events.
  app.post('/api/classroom/attendance/events',safe((req,res)=>{

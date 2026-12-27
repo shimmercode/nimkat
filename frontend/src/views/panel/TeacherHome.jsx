@@ -136,6 +136,15 @@ export default function TeacherHome() {
       toast(e.message || 'ورود به کلاس در حال حاضر ممکن نیست.', 'err');
     }
   };
+  // Session end: POST /api/classroom/:occurrenceId/end (teacher-only, after start). Records the outcome; it does not infer attendance.
+  const handleEndClass = async (occurrenceId) => {
+    try {
+      await api(`/classroom/${occurrenceId}/end`, { method: 'POST', body: {} });
+      toast('پایان جلسه ثبت شد ✓');
+    } catch (e) {
+      toast(e.message || 'ثبت پایان جلسه ممکن نیست.', 'err');
+    }
+  };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       {loadError && <p role="alert" className="t-small" style={{ color: 'var(--error)' }}>{loadError}</p>}
@@ -280,9 +289,14 @@ export default function TeacherHome() {
                   <div className="t-caption t-muted">{c.sub}</div>
                 </div>
                 {c.action ? (
+                  <>
                   <button className="btn btn-primary btn-sm" type="button" onClick={handleJoinClass}>
                     <IconVideo size={15} /> ورود به کلاس
                   </button>
+                  <button className="btn btn-ghost btn-sm" type="button" onClick={() => handleEndClass(c.id)}>
+                    پایان جلسه
+                  </button>
+                  </>
                 ) : c.chipText ? (
                   <span className="chip">{c.chipText}</span>
                 ) : (

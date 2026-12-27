@@ -299,6 +299,17 @@ test('classroom fails closed before configuration and only admits eligible parti
  const f=await scheduledFixture(t,{classroom:true});assert.equal((await f.request(`/classroom/${f.oid}/join`,{},2)).status,403);assert.equal((await f.request(`/classroom/${f.oid}/join`,{},4)).status,409);f.advance(110*60000);assert.equal((await f.request(`/classroom/${f.oid}/join`,{},4)).status,503);
  classroomConfig(f);const joined=await f.request(`/classroom/${f.oid}/join`,{},4);assert.equal(joined.status,200);assert.ok(joined.data.url.startsWith('https://www.skyroom.online/'));const retry=await f.request(`/classroom/${f.oid}/join`,{},4);assert.equal(retry.status,200);assert.equal(f.classroomCalls.filter(c=>c.action==='getRoom').length,1);const login=f.classroomCalls.find(c=>c.action==='createLoginUrl');assert.ok(login,'documented createLoginUrl action is used');assert.equal(login.params.access,3,'teacher joins as operator (documented access 3)');assert.equal(login.params.concurrent,1);assert.ok(Number.isInteger(login.params.ttl)&&login.params.ttl>0&&login.params.ttl<=900,'documented ttl is set and capped');assert.equal(login.params.operator,undefined,'undocumented operator flag is not sent');
 });
+test('session end is teacher-only, starts after the scheduled start, is recorded once, and closes joining',async t=>{
+ const f=await scheduledFixture(t,{classroom:true});classroomConfig(f);
+ const teacherId=f.db.prepare("SELECT user_id FROM teacher_accounts WHERE teacher_id=1 AND status='approved'").get().user_id;
+ assert.equal((await f.request(`/classroom/${f.oid}/end`,{},2)).status,403);
+ assert.equal((await f.request(`/classroom/${f.oid}/end`,{},teacherId)).status,409);
+ f.advance(121*60000);
+ const ended=await f.request(`/classroom/${f.oid}/end`,{},teacherId);assert.equal(ended.status,200);
+ assert.equal(f.db.prepare('SELECT status FROM class_occurrences WHERE id=?').get(f.oid).status,'completed');
+ assert.equal((await f.request(`/classroom/${f.oid}/end`,{},teacherId)).status,404);
+ assert.equal((await f.request(`/classroom/${f.oid}/join`,{},teacherId)).status,404);
+});
 test('provider join URL cannot redirect outside the allowlisted HTTPS host',async t=>{
  const f=await scheduledFixture(t,{classroom:true,joinUrl:'https://skyroom.online.evil.test/steal'});classroomConfig(f);f.advance(110*60000);assert.equal((await f.request(`/classroom/${f.oid}/join`,{},4)).status,502);
 });
