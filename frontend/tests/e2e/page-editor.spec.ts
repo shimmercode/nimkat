@@ -1,3 +1,4 @@
+import { overflowCulprits } from '../helpers/layout';
 import { test, expect } from '@playwright/test';
 import { adminSession } from '../helpers/admin-session';
 import { createFixtureProfile, approveFixtureTeacher, ensurePublishedAgreement, restoreUnpublishedAgreement, fixtureMobile, newFixtureTag, type FixtureProfile } from '../helpers/nondemo-teacher';
@@ -135,7 +136,7 @@ test('five public pages stay within mobile, tablet and desktop widths', async ({
       await page.goto(path);
       await expect(page.locator('h1')).toBeVisible();
       const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
-      expect(scroll, `${path} overflows viewport ${width}`).toBeLessThanOrEqual(width + 1);
+      expect(scroll, `${path} overflows viewport ${width}: ${await overflowCulprits(page)}`).toBeLessThanOrEqual(width + 1);
     }
   }
 });

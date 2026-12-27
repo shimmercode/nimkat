@@ -1,3 +1,4 @@
+import { overflowCulprits } from '../helpers/layout';
 import {adminSession} from '../helpers/admin-session';
 import { test, expect, request as requestFactory, type APIRequestContext } from '@playwright/test';
 const baseURL=process.env.TEST_BASE_URL||'http://localhost:5173';
@@ -87,7 +88,7 @@ test('teaching desk and reservation schedule remain usable from 320px to desktop
   await expect(page.getByRole('heading',{name:'مدیریت مدرس و برنامه جلسات'})).toBeVisible();
   await expect(page.getByRole('button',{name:'بررسی تداخل و انتشار'})).toBeVisible();await noOverflow(page,'.teaching-page');
   await page.goto('/classes/5');await expect(page.getByText('انتخاب زمان جلسات',{exact:true})).toBeVisible();
-  await noOverflow(page,'.booking-box');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+  await noOverflow(page,'.booking-box');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), await overflowCulprits(page)).toBeTruthy();
  }
 });
 

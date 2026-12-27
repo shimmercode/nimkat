@@ -1,3 +1,4 @@
+import { overflowCulprits } from '../helpers/layout';
 import {test,expect} from '@playwright/test';
 
 test('late anonymous bootstrap cannot undo a completed OTP login',async({page})=>{
@@ -18,7 +19,7 @@ test('late anonymous bootstrap cannot undo a completed OTP login',async({page})=
   await expect(page.getByRole('button',{name:'باز کردن پشتیبانی نیمکت'})).toBeVisible();
   await page.reload();await expect(page).toHaveURL(/\/panel$/);
   const me=await page.evaluate(async()=>await(await fetch('/api/auth/me')).json());expect(me.user?.mobile).toBe(mobile);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), await overflowCulprits(page)).toBeTruthy();
 });
 for(const width of [320,375,768,1024,1440])test(`hero fields work and inherit Yekan at ${width}`,async({page})=>{
   await page.setViewportSize({width,height:900});await page.goto('/');
@@ -33,7 +34,7 @@ for(const width of [320,375,768,1024,1440])test(`hero fields work and inherit Ye
   expect(new URL(page.url()).searchParams.get('subject')).toBe('ریاضی');
   await expect(page.getByRole('combobox',{name:'درس',exact:true})).toHaveValue('ریاضی');
   await expect(page.getByRole('button',{name:'حضوری',exact:true}).first()).toHaveClass(/is-active/);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), await overflowCulprits(page)).toBeTruthy();
 });
 
 test('OTP session survives reload inside a cross-site preview iframe',async({page})=>{

@@ -1,12 +1,13 @@
+import { overflowCulprits } from '../helpers/layout';
 import {test,expect} from '@playwright/test';
 
 test('blog is SSR, semantic, searchable, responsive and exposes RSS without drafts',async({page,request})=>{
  const archive=await request.get('/blog');expect(archive.ok()).toBeTruthy();const html=await archive.text();expect(html).toContain('برنامهٔ درسی‌ای');expect(html).toContain('application/rss+xml');
  for(const width of [320,375,768,1024,1440]){
   await page.setViewportSize({width,height:900});await page.goto('/blog');await expect(page.getByRole('heading',{level:1})).toHaveCount(1);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), await overflowCulprits(page)).toBeTruthy();
   await page.goto('/blog/weekly-study-plan');await expect(page.getByRole('heading',{level:1})).toContainText('برنامهٔ درسی');await expect(page.getByRole('navigation',{name:'فهرست مقاله'})).toBeVisible();
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), await overflowCulprits(page)).toBeTruthy();
  }
  const article=await(await request.get('/blog/weekly-study-plan')).text();expect(article).toContain('BlogPosting');expect(article).toContain('BreadcrumbList');expect(article).toContain('property="og:type" content="article"');expect(article).toContain('name="description"');
  await page.goto('/blog');await page.getByRole('textbox',{name:'جستجوی مقاله',exact:true}).fill('پرسش');await page.getByRole('button',{name:'جستجوی مقاله',exact:true}).click();await expect(page).toHaveURL(/q=/);
@@ -22,6 +23,6 @@ test('phone-first chatbot accepts guests, answers, escalates and isolates the tr
  await expect(dialog.locator('.support-message-list')).toContainText('صفحهٔ کلاس‌ها');await dialog.getByLabel('پیام پشتیبانی',{exact:true}).fill('این یک پیام مهمان برای کارشناس است.');await dialog.getByRole('button',{name:'ارسال پیام',exact:true}).click();await expect(dialog.locator('.support-message-list')).toContainText('این یک پیام مهمان برای کارشناس است.');
  await dialog.getByRole('button',{name:/ارجاع به کارشناس/}).click();await expect(dialog.locator('.support-conversation-meta')).toContainText('در صف کارشناس');
  expect((await request.get(`/api/support/guest/threads/${started.thread.id}`)).status()).toBe(401);
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), await overflowCulprits(page)).toBeTruthy();
  await dialog.getByRole('button',{name:'بستن پشتیبانی'}).click();await page.getByRole('button',{name:'باز کردن پشتیبانی نیمکت'}).click();await expect(dialog.locator('.support-message-list')).toContainText('این یک پیام مهمان');
 });

@@ -26,6 +26,8 @@ for spec in "${SPECS[@]}"; do
   PLAYWRIGHT_JSON_OUTPUT_NAME="$OUT/$name.json" NODE_ENV=test NIMKAT_E2E_FIXTURES=1 NIMKAT_DATA_DIR="$DB" \
     timeout 1500 npx playwright test "$spec" --reporter=list,json > "$OUT/$name.log" 2>&1
   rc=$?
+  # Keep this spec's Playwright artifacts (error-context.md, traces) before the next spec clears test-results/.
+  if [ -d test-results ]; then rm -rf "$OUT/$name-results"; cp -r test-results "$OUT/$name-results"; fi
   kill "$API" 2>/dev/null; wait "$API" 2>/dev/null
   rm -rf "$DB"
   counts=$(jq -r '"expected=\(.stats.expected) unexpected=\(.stats.unexpected) skipped=\(.stats.skipped) flaky=\(.stats.flaky)"' "$OUT/$name.json" 2>/dev/null || echo "no-json")
