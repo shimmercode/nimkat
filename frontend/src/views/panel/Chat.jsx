@@ -635,6 +635,7 @@ export default function Chat() {
               <input
                 value={text}
                 disabled={room.closed}
+                aria-label="متن پیام"
                 onChange={(e) => {
                   setText(e.target.value);
                   api(`/chats/${active}/typing`, { method: 'POST', body: {} }).catch(() => {});
