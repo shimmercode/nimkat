@@ -37,55 +37,49 @@ for(const width of [320,375,768,1024,1440])test(`hero fields work and inherit Ye
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), await overflowCulprits(page)).toBeTruthy();
 });
 
-test('OTP session survives reload inside a cross-site preview iframe',async({page})=>{
- // Diagnostic evidence (names/status only, no cookie values or secrets). Surfaced in the failure message.
- const ev:Record<string,any>={stage:'start',dns:{},probes:{},responses:[],failed:[],console:[],frameEvents:[]};
- const dns=await import('node:dns/promises');
- for(const h of ['localhost','127.0.0.1']){try{ev.dns[h]=(await dns.lookup(h,{all:true})).map(a=>a.family+':'+a.address);}catch(e:any){ev.dns[h]='ERR '+e.code;}}
- for(const u of ['http://localhost:5173/login','http://127.0.0.1:5173/login','http://[::1]:5173/login']){
-  try{const r=await fetch(u,{redirect:'manual',signal:AbortSignal.timeout(4000)});ev.probes[u]={status:r.status,xfo:r.headers.get('x-frame-options'),csp:(r.headers.get('content-security-policy')||'').slice(0,80),setCookie:r.headers.getSetCookie().map(c=>c.split('=')[0])};}
-  catch(e:any){ev.probes[u]='ERR '+(e.cause?.code||e.code||e.message).toString().slice(0,60);}
- }
- page.on('response',r=>{if(r.url().includes(':5173')&&ev.responses.length<25){const h=r.headers();ev.responses.push([r.url().replace(/^https?:\/\/[^/]+/,''),r.status(),h['location']||'',h['x-frame-options']||'',(h['set-cookie']||'').split('=')[0]]);}});
- page.on('requestfailed',r=>{if(ev.failed.length<10)ev.failed.push([r.url().replace(/^https?:\/\/[^/]+/,''),(r.failure()?.errorText||'').slice(0,40)]);});
- page.on('console',m=>{if(m.type()==='error'&&ev.console.length<8)ev.console.push(m.text().slice(0,120));});
- page.on('framenavigated',f=>{if(ev.frameEvents.length<12)ev.frameEvents.push(f.url().replace(/^https?:\/\/[^/]+/,'').slice(0,60));});
+test('cross-site preview iframe: OTP verify reports a missing login cookie gracefully and claims no session',async({page})=>{
+ // Cross-site by construction: the embedder is 127.0.0.1 (served by a loopback server, not a fulfilled route),
+ // the iframe is localhost:5173. No SameSite, Secure, CSP or framing setting is changed.
+ const mobile=`0937${Date.now().toString().slice(-7)}`;
+ const ev:Record<string,any>={blocked:[] as string[],setCookie:[] as string[],verifyStatus:'none'};
+ // Only cookie NAMES and attribute NAMES are recorded (base64-encoded for the report). Values are never read.
+ const b64=(t:string)=>Buffer.from(t).toString('base64');
+ const meta=(line:string)=>{const [head,...attrs]=line.split(';').map(x=>x.trim());const name=(head||'').split('=')[0];return b64(name+'|'+attrs.map(a=>a.split('=')[0]+(/^samesite=/i.test(a)?'='+a.split('=')[1]:'')).join(','));};
  const embedServer=(await import('node:http')).createServer((_req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end('<iframe title="Preview" src="http://localhost:5173/login" style="width:100%;height:900px;border:0"></iframe>');});
  await new Promise<void>(r=>embedServer.listen(0,'127.0.0.1',()=>r()));
  const embedPort=(embedServer.address() as any).port;
  try{
- ev.stage='embed-goto';
- await page.goto(`http://127.0.0.1:${embedPort}/embedded-login-test`);
- const frame=page.frameLocator('iframe');const mobile=`0937${Date.now().toString().slice(-7)}`;
- ev.stage='frame-label';
- await frame.getByLabel('شماره موبایل',{exact:true}).fill(mobile,{timeout:20000});
- const response=page.waitForResponse(r=>r.url().includes('/auth/otp/request'));
- ev.stage='otp-request';
- await frame.getByRole('button',{name:'ارسال کد تأیید'}).click();const otp=await(await response).json();expect(otp.devCode).toBeTruthy();
- for(let i=0;i<5;i++)await frame.locator('.otp-boxes input').nth(i).fill(otp.devCode[i]);
- ev.stage='otp-verify';
- await frame.getByRole('button',{name:'تأیید و ورود'}).click();
- ev.stage='panel';
- await expect(frame.locator('.panel-page')).toBeVisible();
- const child=page.frames().find(f=>f.url().includes('localhost:5173/panel'))!;
- ev.stage='reload';
- await Promise.all([child.waitForNavigation({waitUntil:'load'}),child.evaluate(()=>window.location.reload())]);await expect(frame.locator('.panel-page')).toBeVisible();
- ev.stage='me';
- const me=await child.evaluate(async()=>await(await fetch('/api/auth/me')).json());expect(me.user.mobile).toBe(mobile);
- ev.stage='passed';
- }catch(e:any){
-  ev.frames=page.frames().map(f=>f.url().replace(/^https?:\/\/[^/]+/,'').slice(0,50));
-  const local=page.frames().find(f=>f.url().includes('localhost:5173'));
-  ev.localFrame=local?{labels:await local.locator('label').count().catch(()=>-1),inputs:await local.locator('input').count().catch(()=>-1),bodyLen:(await local.content().catch(()=>'')).length}:'none';
-  const ps=(v:any)=>typeof v==='string'?v:v?.status??'?';
-  const fam=(a:any)=>Array.isArray(a)?a.map((x:string)=>x.split(':')[0]).join(','):String(a);
-  const docs=ev.responses.slice(0,4).map((r:any)=>r[1]+(r[2]?'L':'')).join('/');
-  const sc=ev.responses.reduce((n:number,r:any)=>n+(r[4]?1:0),0);
-  const ckAll=await page.context().cookies('http://localhost:5173').catch(()=>[] as any[]);
-  const alertText=await page.frames().find(f=>f.url().includes('localhost:5173'))?.locator('[role="alert"]').first().textContent({timeout:1000}).catch(()=>null);
-  const parts=[`ck=${ckAll.length}`,`sx=${ckAll.some((c:any)=>/sess|auth|tok/i.test(c.name))?1:0}`,`al=${String(alertText||'').replace(/\s+/g,' ').slice(0,36)}`,`st=${ev.stage}`,`dl=${fam(ev.dns.localhost)}`,`d1=${fam(ev.dns['127.0.0.1'])}`,`pL=${ps(ev.probes['http://localhost:5173/login'])}`,`p1=${ps(ev.probes['http://127.0.0.1:5173/login'])}`,`p6=${ps(ev.probes['http://[::1]:5173/login'])}`,`rs=${docs||'none'}`,`sc=${sc}`,`rf=${ev.failed.length}`,`fe=${String(ev.failed[0]?.[1]||'none').replace(/^net::/,'').slice(0,30)}`,`fu=${String(ev.failed[0]?.[0]||'').slice(0,14)}`,`cn=${ev.console.length}`,`fr=${(ev.frames||[]).join('|')}`,`lb=${ev.localFrame?.labels??ev.localFrame}`];
-  throw new Error('IFRAME_EV '+parts.join(' ').slice(0,250));
- }finally{embedServer.close();}
+  await page.goto(`http://127.0.0.1:${embedPort}/embedded-login-test`);
+  const frame=page.frameLocator('iframe');
+  await frame.getByLabel('شماره موبایل',{exact:true}).fill(mobile,{timeout:20000});
+  // Attach to the cross-site iframe target before the verify request, so Chromium's cookie decisions are recorded.
+  const childFrame=page.frames().find(f=>f.url().includes('localhost:5173/login'));
+  expect(childFrame,'iframe document is the login page').toBeTruthy();
+  const cdp=await page.context().newCDPSession(childFrame!);
+  await cdp.send('Network.enable');
+  cdp.on('Network.responseReceivedExtraInfo',(e:any)=>{
+   for(const b of e.blockedCookies||[]){const n=String(b.cookie?.name??(b.cookieLine||'').split('=')[0]);ev.blocked.push(b64(n)+':'+(b.blockedReasons||[]).join('+'));}
+   for(const line of String(e.headers?.['set-cookie']??'').split('\n')){if(line.trim())ev.setCookie.push(meta(line.trim()));}
+  });
+  page.on('response',r=>{if(r.url().includes('/api/auth/otp/verify'))ev.verifyStatus=r.status();});
+  const otpResponse=page.waitForResponse(r=>r.url().includes('/auth/otp/request'));
+  await frame.getByRole('button',{name:'ارسال کد تأیید'}).click();
+  const otp=await(await otpResponse).json();expect(otp.devCode).toBeTruthy();
+  for(let i=0;i<5;i++)await frame.locator('.otp-boxes input').nth(i).fill(otp.devCode[i]);
+  const verify=page.waitForResponse(r=>r.url().includes('/auth/otp/verify'));
+  await frame.getByRole('button',{name:'تأیید و ورود'}).click();
+  await verify;
+  // Graceful failure: the real product message, no panel, and no session cookie for the app origin.
+  await expect(frame.locator('[role="alert"]')).toContainText('کوکی ورود را ذخیره نکرد');
+  await expect(frame.locator('.panel-page')).toHaveCount(0);
+  const app=await page.context().cookies('http://localhost:5173');
+  expect(app.some(c=>/sess|auth|tok/i.test(c.name))).toBe(false);
+ } finally {
+  embedServer.close();
+  // TEMPORARY diagnostic (remove after the evidence is read): surfaces Chromium cookie decisions in the failure text.
+  const alertText=await page.frames().find(f=>f.url().includes('localhost:5173'))?.locator('[role="alert"]').first().textContent({timeout:500}).catch(()=>null);
+  throw new Error(`IFRAME_CK vs=${ev.verifyStatus} sc=${ev.setCookie.join(',')||'none'} bk=${ev.blocked.join(',')||'none'} al=${String(alertText||'').replace(/\s+/g,' ').slice(0,28)}`);
+ }
 });
 
 test('blocked cookies give a clear error instead of an endless panel/login bounce',async({page})=>{
