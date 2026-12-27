@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "noEmit": true, "allowJs": true, "esModuleInterop": true, "module": "esnext",
+    "target": "es2020", "moduleResolution": "bundler", "skipLibCheck": true, "strict": false,
+    "noImplicitAny": false, "types": ["node"]
+  },
+  "include": ["tests/helpers/**/*.ts", "tests/e2e/**/*.ts"]
+}

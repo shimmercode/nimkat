@@ -1,32 +1,44 @@
 import { test, expect } from '@playwright/test';
+import { adminSession } from '../helpers/admin-session';
+import { createFixtureProfile, approveFixtureTeacher, ensurePublishedAgreement, restoreUnpublishedAgreement, fixtureMobile, newFixtureTag, type FixtureProfile } from '../helpers/nondemo-teacher';
 
 // Run against a development/test database, never production.
-const cases = [
-  { slug: 'classes', href: '/classes', key: 'title', text: 'جستجوی قابل ویرایش نیمکت' },
-  { slug: 'teacher-profile', href: '/teachers/1', key: 'aboutTitle', text: 'معرفی قابل ویرایش استاد' },
-  { slug: 'class-detail', href: '/classes/5', key: 'descriptionTitle', text: 'توضیحات قابل ویرایش کلاس' },
-  { slug: 'club', href: '/club', key: 'title', text: 'باشگاه قابل ویرایش نیمکت' },
-];
+// Stage 6.7: the teacher and class come from a non-demo fixture approved through the real admin review (disposable DB).
+let fx: FixtureProfile;
+let agreementChanged = false;
+let cases: { slug: string; href: string; key: string; text: string }[] = [];
+function buildCases() {
+  return [
+    { slug: 'classes', href: '/classes', key: 'title', text: 'جستجوی قابل ویرایش نیمکت' },
+    { slug: 'teacher-profile', href: `/teachers/${fx.teacherId}`, key: 'aboutTitle', text: 'معرفی قابل ویرایش استاد' },
+    { slug: 'class-detail', href: `/classes/${fx.classId}`, key: 'descriptionTitle', text: 'توضیحات قابل ویرایش کلاس' },
+    { slug: 'club', href: '/club', key: 'title', text: 'باشگاه قابل ویرایش نیمکت' },
+  ];
+}
 let sessionCookies: Awaited<ReturnType<import('@playwright/test').APIRequestContext['storageState']>>['cookies'];
 let authHeaders: Record<string, string>;
 const originals = new Map<string, any>();
 
-test.beforeAll(async ({ request }) => {
-  const otp = await (await request.post('/api/auth/otp/request', { data: { mobile: '09120000000' } })).json();
-  if (!otp.devCode) throw new Error('E2E tests require development OTP mode.');
-  const login = await (await request.post('/api/auth/otp/verify', { data: { mobile: '09120000000', code: otp.devCode } })).json();
-  expect(login.token).toBeUndefined();
-  sessionCookies = (await request.storageState()).cookies;
+test.beforeAll(async ({ request, baseURL }) => {
+  // Shared helper: validates a persisted admin session first, so a worker restart does not request another OTP.
+  const admin = await adminSession(baseURL || 'http://localhost:5173');
+  sessionCookies = admin.cookies;
   authHeaders = {
     Cookie: sessionCookies.map((c) => `${c.name}=${c.value}`).join('; '),
-    'X-CSRF-Token': sessionCookies.find((c) => c.name === 'nk_csrf')!.value,
+    'X-CSRF-Token': admin.headers['X-CSRF-Token'],
   };
+  const adminHandle = { api: request, headers: authHeaders };
+  agreementChanged = (await ensurePublishedAgreement(adminHandle)).changed;
+  fx = createFixtureProfile(newFixtureTag('pe'));
+  await approveFixtureTeacher(baseURL || 'http://localhost:5173', adminHandle, fx.teacherId, fixtureMobile(), 'page-editor');
+  cases = buildCases();
   for (const row of cases) {
     const res = await request.get(`/api/pages/${row.slug}?preview=1`, { headers: authHeaders });
     originals.set(row.slug, (await res.json()).page);
   }
 });
 test.afterAll(async ({ request }) => {
+  if (agreementChanged) await restoreUnpublishedAgreement({ api: request, headers: authHeaders });
   // Restore content/status of existing pages. Test-created drafts remain unpublished.
   for (const row of cases) {
     const old = originals.get(row.slug);
@@ -36,8 +48,9 @@ test.afterAll(async ({ request }) => {
   }
 });
 
-for (const row of cases) {
-  test(`${row.slug}: live edit → draft → publish → SSR and browser`, async ({ page, request }) => {
+for (const slug of ['classes', 'teacher-profile', 'class-detail', 'club']) {
+  test(`${slug}: live edit → draft → publish → SSR and browser`, async ({ page, request }) => {
+    const row = cases.find((c) => c.slug === slug)!;
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.context().addCookies(sessionCookies);
@@ -72,10 +85,10 @@ for (const row of cases) {
 test('public pages have real SSR content and RTL, without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('/teachers/2');
+  await page.goto(`/teachers/${fx.teacherId}`);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('h1')).toBeVisible();
-  await expect(page.locator('h1')).toHaveText('امیر رضایی');
+  await expect(page.locator('h1')).toHaveText(fx.teacherName);
   await context.close();
 });
 
@@ -118,7 +131,7 @@ test('saving and restoring drafts never leaks changes to the published page', as
 test('five public pages stay within mobile, tablet and desktop widths', async ({ page }) => {
   for (const width of [375, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
-    for (const path of ['/', '/classes', '/teachers/1', '/classes/5', '/club']) {
+    for (const path of ['/', '/classes', `/teachers/${fx.teacherId}`, `/classes/${fx.classId}`, '/club']) {
       await page.goto(path);
       await expect(page.locator('h1')).toBeVisible();
       const scroll = await page.evaluate(() => document.documentElement.scrollWidth);

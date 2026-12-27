@@ -1,4 +1,5 @@
 import {adminSession} from '../helpers/admin-session';
+import {createFixtureProfile,approveFixtureTeacher,ensurePublishedAgreement,restoreUnpublishedAgreement,fixtureMobile,newFixtureTag} from '../helpers/nondemo-teacher';
 import {test,expect,request as factory} from '@playwright/test';
 const baseURL=process.env.TEST_BASE_URL||'http://localhost:5173';
 async function login(mobile:string,role='student'){if(mobile==='09120000000')return adminSession(baseURL);
@@ -17,6 +18,30 @@ test('admin analytics uses live ledger definitions and student publication conse
  const admin=await login('09120000000'),student=await login('0928'+Date.now().toString().slice(-7));const ac=await browser.newContext({baseURL,viewport:{width:390,height:844}}),sc=await browser.newContext({baseURL,viewport:{width:320,height:740}});await ac.addCookies(admin.cookies);await sc.addCookies(student.cookies);const page=await ac.newPage(),child=await sc.newPage();
  try{await page.goto('/admin/analytics');await expect(page.getByRole('heading',{name:'تعریف دقیق شاخص‌ها',exact:true})).toBeVisible();await expect(page.getByText(/مخرج فقط خریدارانی/)).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();await child.goto('/panel/reviews');await expect(child.getByText('نظرسنجی ثبت‌شده‌ای برای این صفحه وجود ندارد.',{exact:true})).toBeVisible();expect((await student.api.get('/api/admin/analytics')).status()).toBe(403);await page.goto('/admin/reviews');await expect(page.getByRole('heading',{name:'بررسی انتشار رضایت‌ها',exact:true})).toBeVisible();}finally{await admin.api.dispose();await student.api.dispose();await ac.close();await sc.close();}
 });
-test('public teacher SSR no longer invents reviews or verified counts',async({browser})=>{
- const ctx=await browser.newContext({baseURL,javaScriptEnabled:false,viewport:{width:375,height:812}});try{const page=await ctx.newPage();await page.goto('/teachers/1');await expect(page.getByRole('heading',{name:'رضایت‌های منتشرشدهٔ شاگردها',exact:true})).toBeVisible();await expect(page.getByText(/نمایندهٔ همهٔ نظرات یا رتبه‌بندی بی‌طرفانه نیست/)).toBeVisible();await expect(page.getByText('زهرا کریمی',{exact:true})).toHaveCount(0);await expect(page.getByText('همه‌ی ۳۲۰ نظر',{exact:true})).toHaveCount(0);}finally{await ctx.close();}
+test('public teacher SSR no longer invents reviews or verified counts (hidden fixture negative + approved fixture control)',async({browser})=>{
+ test.setTimeout(120000);
+ const admin=await adminSession(baseURL);
+ // Negative: an UNAPPROVED non-demo profile must stay hidden. Control: a REAL-approved non-demo profile renders the honest review section.
+ const hidden=createFixtureProfile(newFixtureTag('nsh')),approved=createFixtureProfile(newFixtureTag('nsa'));
+ const agreementState=await ensurePublishedAgreement(admin);
+ try{
+  await approveFixtureTeacher(baseURL,admin,approved.teacherId,fixtureMobile(),'zz-next-ssr');
+  const ctx=await browser.newContext({baseURL,javaScriptEnabled:false,viewport:{width:375,height:812}});
+  try{
+   const page=await ctx.newPage();
+   const hiddenResponse=await page.goto(`/teachers/${hidden.teacherId}`);
+   expect(hiddenResponse?.status()).toBe(404);
+   await expect(page.getByRole('heading',{name:'رضایت‌های منتشرشدهٔ شاگردها',exact:true})).toHaveCount(0);
+   await expect(page.getByText('زهرا کریمی',{exact:true})).toHaveCount(0);
+   await expect(page.getByText('همه‌ی ۳۲۰ نظر',{exact:true})).toHaveCount(0);
+   await page.goto(`/teachers/${approved.teacherId}`);
+   await expect(page.getByRole('heading',{name:'رضایت‌های منتشرشدهٔ شاگردها',exact:true})).toBeVisible();
+   await expect(page.getByText(/نمایندهٔ همهٔ نظرات یا رتبه‌بندی بی‌طرفانه نیست/)).toBeVisible();
+   await expect(page.getByText('زهرا کریمی',{exact:true})).toHaveCount(0);
+   await expect(page.getByText('همه‌ی ۳۲۰ نظر',{exact:true})).toHaveCount(0);
+  }finally{await ctx.close();}
+ }finally{
+  if(agreementState.changed)await restoreUnpublishedAgreement(admin);
+  await admin.api.dispose();
+ }
 });
