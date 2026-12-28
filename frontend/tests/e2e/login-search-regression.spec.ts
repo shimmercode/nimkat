@@ -37,54 +37,45 @@ for(const width of [320,375,768,1024,1440])test(`hero fields work and inherit Ye
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), await overflowCulprits(page)).toBeTruthy();
 });
 
-test('cross-site preview iframe: OTP verify reports a missing login cookie gracefully and claims no session',async({page})=>{
- // Cross-site by construction: the embedder is 127.0.0.1 (served by a loopback server, not a fulfilled route),
- // the iframe is localhost:5173. No SameSite, Secure, CSP or framing setting is changed.
- const mobile=`0937${Date.now().toString().slice(-7)}`;
- const ev:Record<string,any>={blocked:[] as string[],setCookie:[] as string[],verifyStatus:[] as string[],frame:'none',err:''};
- // Only cookie NAMES and attribute NAMES are recorded (base64-encoded for the report). Values are never read.
- const b64=(t:string)=>Buffer.from(t).toString('base64');
- const meta=(line:string)=>{const [head,...attrs]=line.split(';').map(x=>x.trim());const name=(head||'').split('=')[0];return b64(name+'|'+attrs.map(a=>a.split('=')[0]+(/^samesite=/i.test(a)?'='+a.split('=')[1]:'')).join(','));};
- const embedServer=(await import('node:http')).createServer((_req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end('<iframe title="Preview" src="http://localhost:5173/login" style="width:100%;height:900px;border:0"></iframe>');});
- await new Promise<void>(r=>embedServer.listen(0,'127.0.0.1',()=>r()));
- const embedPort=(embedServer.address() as any).port;
- try{
+test('cross-site preview iframe: OTP verify shows the browser cookie message and claims no session', async ({ page }) => {
+ // Cross-site by construction: the embedder is 127.0.0.1 (loopback server), the iframe is localhost:5173.
+ // No SameSite, Secure, CSP or framing setting is changed. Cookie values are never read or logged.
+ const mobile = `0937${Date.now().toString().slice(-7)}`;
+ const blockedReasons: string[] = [];
+ const embedServer = (await import('node:http')).createServer((_req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+  res.end('<iframe title="Preview" src="http://localhost:5173/login" style="width:100%;height:900px;border:0"></iframe>');
+ });
+ await new Promise<void>((r) => embedServer.listen(0, '127.0.0.1', () => r()));
+ const embedPort = (embedServer.address() as any).port;
+ try {
   await page.goto(`http://127.0.0.1:${embedPort}/embedded-login-test`);
-  const frame=page.frameLocator('iframe');
-  await frame.getByLabel('شماره موبایل',{exact:true}).fill(mobile,{timeout:20000});
-  // Attach to the cross-site iframe target before the verify request, so Chromium's cookie decisions are recorded.
-  const childFrame=page.frames().find(f=>f.url().includes('localhost:5173/login'));
-  expect(childFrame,'iframe document is the login page').toBeTruthy();
-  ev.frame=childFrame!.url().replace(/^https?:\/\/[^/]+/,'').slice(0,20);
-  const onExtra=(e:any)=>{
-   for(const b of e.blockedCookies||[]){const n=String(b.cookie?.name??(b.cookieLine||'').split('=')[0]);ev.blocked.push(b64(n)+':'+(b.blockedReasons||[]).join('+'));}
-   for(const line of String(e.headers?.['set-cookie']??'').split('\n')){if(line.trim())ev.setCookie.push(meta(line.trim()));}
-  };
-  const onResp=(e:any)=>{if(String(e.response?.url||'').includes('/auth/otp/verify'))ev.verifyStatus.push(String(e.response.status));};
-  // Run 52181256647: the localhost iframe is same-process, so a frame-level CDP session is not available.
-  // The page-level session covers its network events.
-  const c=await page.context().newCDPSession(page);await c.send('Network.enable');c.on('Network.responseReceivedExtraInfo',onExtra);c.on('Network.responseReceived',onResp);
-  const otpResponse=page.waitForResponse(r=>r.url().includes('/auth/otp/request'));
-  await frame.getByRole('button',{name:'ارسال کد تأیید'}).click();
-  const otp=await(await otpResponse).json();expect(otp.devCode).toBeTruthy();
-  for(let i=0;i<5;i++)await frame.locator('.otp-boxes input').nth(i).fill(otp.devCode[i]);
-  const verify=page.waitForResponse(r=>r.url().includes('/auth/otp/verify'));
-  await frame.getByRole('button',{name:'تأیید و ورود'}).click();
+  const frame = page.frameLocator('iframe');
+  await frame.getByLabel('شماره موبایل', { exact: true }).fill(mobile, { timeout: 20000 });
+  // Page-level CDP session: a frame-level session is not allowed for the same-process localhost iframe.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Network.enable');
+  cdp.on('Network.responseReceivedExtraInfo', (e: any) => {
+   for (const b of e.blockedCookies || []) for (const r of b.blockedReasons || []) blockedReasons.push(String(r));
+  });
+  const otpResponse = page.waitForResponse((r) => r.url().includes('/auth/otp/request'));
+  await frame.getByRole('button', { name: 'ارسال کد تأیید' }).click();
+  const otp = await (await otpResponse).json();
+  expect(otp.devCode).toBeTruthy();
+  for (let i = 0; i < 5; i++) await frame.locator('.otp-boxes input').nth(i).fill(otp.devCode[i]);
+  const verify = page.waitForResponse((r) => r.url().includes('/auth/otp/verify'));
+  await frame.getByRole('button', { name: 'تأیید و ورود' }).click();
   await verify;
-  // Graceful failure: the real product message, no panel, and no session cookie for the app origin.
-  await expect(frame.locator('[role="alert"]')).toContainText('کوکی ورود را ذخیره نکرد');
+  // Graceful failure: the product's own cookie message is shown (scoped to the alert role).
+  await expect(frame.getByRole('alert').filter({ hasText: 'کوکی ورود را ذخیره نکرد' })).toBeVisible({ timeout: 15000 });
+  // Chromium's policy reason, by enum name only (no cookie names or values).
+  await expect.poll(() => blockedReasons.includes('SchemefulSameSiteLax'), { timeout: 5000 }).toBe(true);
+  // No panel, and no app session cookie stored for the app origin.
   await expect(frame.locator('.panel-page')).toHaveCount(0);
-  const app=await page.context().cookies('http://localhost:5173');
-  expect(app.some(c=>/sess|auth|tok/i.test(c.name))).toBe(false);
- }catch(e:any){ev.err=String(e?.message||e).split('\n')[0].slice(0,110);}
- finally {
+  const app = await page.context().cookies('http://localhost:5173');
+  expect(app.some((c) => /^bmtf_(access|refresh)$/.test(c.name))).toBe(false);
+ } finally {
   embedServer.close();
-  // TEMPORARY diagnostic (remove after the evidence is read): surfaces Chromium cookie decisions in the failure text.
-  const alertText=await page.frames().find(f=>f.url().includes('localhost:5173'))?.locator('[role="alert"]').first().textContent({timeout:500}).catch(()=>null);
-  const dec=(x:string)=>Buffer.from(x,'base64').toString();
-  const scNames=ev.setCookie.map((x:string)=>b64(dec(x).split('|')[0])).join(',')||'none';
-  const scAttrs=ev.setCookie[0]?dec(ev.setCookie[0]).split('|')[1]:'none';
-  throw new Error(`IFRAME_CK bk=${ev.blocked.join(',')||'none'} al=${String(alertText||'').replace(/\s+/g,' ').slice(0,30)} e=${String(ev.err).slice(0,40)} vs=${ev.verifyStatus.join(',')||'none'} sn=${scNames} sa=${scAttrs}`);
  }
 });
 
