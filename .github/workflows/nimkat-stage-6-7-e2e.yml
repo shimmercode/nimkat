@@ -92,43 +92,6 @@ jobs:
           CI: ""
         run: bash scripts/run-e2e-isolated.sh
 
-      - name: Diagnostics (packed notices; credential-like lines withheld)
-        if: always()
-        shell: bash
-        run: |
-          # Diagnostic only. GitHub keeps about ten annotations per step, so everything is packed into
-          # at most nine notices of ~3.6 KB each. Credential-like lines are withheld, not shown.
-          set +e +o pipefail   # a diagnostic must never fail the job; each part is best-effort
-          OUT="${{ github.workspace }}/e2e-evidence"
-          SECRETISH="devCode|password|secret|cookie|authorization|bearer|token[:=]|otp[:=]|code[:=]"
-          R="$RUNNER_TEMP/diag-report.txt"; : > "$R"
-          clean() { while IFS= read -r l; do l=$(printf '%s' "$l" | cut -c1-400 | tr -d '\r'); if printf '%s' "$l" | grep -aqiE "$SECRETISH"; then echo "[line withheld: credential keyword]"; else echo "$l"; fi; done; }
-          echo "== SUMMARY" >> "$R"; { cat "$OUT/summary.txt" 2>/dev/null || echo "no summary.txt"; } | clean >> "$R"
-          shopt -s nullglob
-          for j in "$OUT"/*.json; do
-            jn=$(basename "$j")
-            { echo "== JSON $jn"; jq -r '.stats | tostring' "$j" 2>&1
-              jq -r '[.. | objects | select(has("specs")) | .specs[]] | map(select(.ok==false)) | .[]
-                | "SPEC \(.file):\(.line) \(.title)",
-                  (.tests[].results[] | select(.status!="passed" and .status!="skipped")
-                   | "  \(.status) at \(.error.location.file // "?"):\(.error.location.line // "?") :: "
-                     + (((.error.message // "") | gsub("\u001b\\[[0-9;]*m"; "") | split("\n") | .[0:4] | join(" / ")) | .[0:500]))' "$j" 2>&1
-            } | clean >> "$R"
-          done
-          find "$OUT" -name error-context.md 2>/dev/null | sort | while read -r ec; do
-            echo "== CTX $(basename "$(dirname "$ec")")" >> "$R"
-            head -c 1000 "$ec" | iconv -c -f UTF-8 -t UTF-8 | clean >> "$R"
-          done
-          split -b 3500 -d -a 1 "$R" "$RUNNER_TEMP/diag-part-"
-          i=0
-          for part in "$RUNNER_TEMP"/diag-part-*; do
-            i=$((i+1)); [ $i -gt 9 ] && break
-            body=$(iconv -c -f UTF-8 -t UTF-8 < "$part")
-            body=${body//'%'/%25}; body=${body//$'\n'/%0A}; body=${body//$'\r'/}
-            echo "::notice title=diag-$i of ${i}::${body}"
-          done
-          echo "diagnostic step done (parts=$i)"
-
       - name: Stop frontend
         if: always()
         run: pkill -f "next start" || true
